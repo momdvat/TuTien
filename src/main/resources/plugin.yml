@@ -1,0 +1,43 @@
+name: TuTien
+version: 1.6.2
+main: vn.devducthangtech.tutien.TuTienPlugin
+api-version: '1.20'
+author: DevDucThangTech
+description: Tu tien v1.6.2 - Fix loi Tag.TALL_FLOWERS tren Paper 1.21.11 + Phap Bao, Tui Tru Vat, Luyen Dan, Nhiem Vu, NPC, Noi Tai, Lien Chieu, NoCD test
+softdepend: [Vault, PlaceholderAPI, LuckPerms, Essentials, EssentialsChat, Geyser-Spigot, floodgate]
+commands:
+  tutien: {description: Tro giup va lenh co ban, aliases: [tt]}
+  ttop: {description: Lenh OP rieng cho Tu Tien, aliases: [ttadmin], permission: tutien.admin}
+  menu: {description: Bang menu tong hop Tu Tien, aliases: [ttmenu]}
+  hd: {description: Huong dan tan thu Tu Tien, aliases: [huongdan, help_tt]}
+  sachhd: {description: Nhan sach huong dan tan thu, aliases: [sach, guide]}
+  luuphai: {description: Chon ngu dai luu phai tu luyen, aliases: [lp, phai]}
+  tangkinh: {description: Tang Kinh Cac mua cong phap chuyen tu, aliases: [congphap, chuyentu]}
+  quayruong: {description: Linh Bao Cac quay ruong ky ngo, aliases: [gacha, ruong]}
+  rtp: {description: Random spawn the gioi chinh 10M block, aliases: [randomspawn]}
+  spam: {description: Dich chuyen ve Chu Thanh (Trieu Khong Gian), aliases: [chuthanh, spawnthanh]}
+  khonggian: {description: Menu Trieu Khong Gian, aliases: [tkg, trieukhonggian]}
+  danhhieu: {description: Chon danh hieu chat va tab, aliases: [dh, title]}
+  nangcap: {description: Lo cuong hoa trang bi Luyen Khi, aliases: [cuonghoa, upgrade]}
+  diemdanh: {description: Diem danh nhan qua hang ngay, aliases: [dd, daily]}
+  bxh: {description: Bang xep hang tu vi, aliases: [top_tt, toptuvi]}
+  tuvi: {description: Bang thong tin tu vi va chi so, aliases: [thongtin, chiso]}
+  tuluyen: {description: Ngoi thien tu luyen (kem /sit ngoi cung), aliases: [tl]}
+  sit: {description: Ngoi xuong, aliases: [ngoi]}
+  phihanh: {description: Phi hanh (Ngu Khi / Truc Co / Ngu Kiem / Kim Dan), aliases: [ngukhi, ngukiem, bay]}
+  dotpha: {description: Dot pha Truc Co}
+  dokiep: {description: Do loi kiep}
+  kynang: {description: Bang ky nang va nang cap, aliases: [skill, skills]}
+  nghe: {description: Bang 10 ky nghe, aliases: [kynghe]}
+  tushop: {description: Cua hang tu tien, aliases: [shoptt]}
+  choden: {description: Cho den, aliases: [blackmarket, cd]}
+  linhthach: {description: Vi linh thach va doi tien te, aliases: [lt, vi]}
+  phabao: {description: Phap Bao Cac luyen che va te luyen phap bao, aliases: [pb, phapbao]}
+  khamngoc: {description: Kham va thao linh ngoc tren phap bao, aliases: [kham]}
+  tui: {description: Tui tru vat ca nhan, aliases: [bag, tuitruvat]}
+  luyendan: {description: Lo luyen dan, aliases: [dan, alchemy]}
+  nhiemvu: {description: Nhiem vu ngay va tuan, aliases: [quest, nv]}
+  noitai: {description: Noi tai bi dong va lien chieu, aliases: [bidong, passive]}
+  bangtuvi: {description: Bat tat bang ben phai}
+permissions:
+  tutien.admin: {description: Lenh admin/OP rieng, default: op}

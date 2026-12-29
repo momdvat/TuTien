@@ -1,0 +1,191 @@
+# ===== TU TIÊN v1.6.0 - DevDucThangTech =====
+# Mọi text tu tiên được dịch từ tiếng Trung -> VietPhrase (xem PROMPT_VIETPHRASE.md)
+# Sửa xong gõ: /ttop reload
+
+random-spawn:
+  bat: true
+  ban-kinh: 10000000          # phạm vi ±10,000,000 block ở thế giới chính
+  hoi-chieu-giay: 30
+
+nghiep-luc:
+  giet-nguoi: 35              # giết 1 người chơi +35 nghiệp lực
+  nguong-nhap-ma: 100         # đạt 100 nghiệp lực sẽ bị cưỡng ép nhập ma
+
+chuyen-tu:
+  gia-lt: 200                 # giá mua 1 quyển Công Pháp Chuyển Tu tại Tàng Kinh Các
+
+pham-nhan:
+  tong-cap-dai-thanh: 100     # tổng cấp 10 kỹ nghệ để Phàm Nhân Đại Thành
+  mau-dau: 12                 # 12 = 6 tim (gà yếu)
+  mau-dai-thanh: 20
+  sat-thuong-dau: 0.7
+  sat-thuong-dai-thanh: 1.0
+  xp-ky-nghe-goc: 10          # xp lên cấp = goc + moi-cap * cấp hiện tại
+  xp-ky-nghe-moi-cap: 6
+
+# ti-le: % ra khi mở giấy | truc-co: % đột phá Trúc Cơ | toc-do: nhân tốc độ tu luyện
+linh-can:
+  CUC_PHAM:    {ti-le: 1,  truc-co: 50, toc-do: 3.0}
+  THUONG_PHAM: {ti-le: 7,  truc-co: 35, toc-do: 2.2}
+  TRUNG_PHAM:  {ti-le: 22, truc-co: 22, toc-do: 1.6}
+  HA_PHAM:     {ti-le: 35, truc-co: 12, toc-do: 1.2}
+  PHE_PHAM:    {ti-le: 35, truc-co: 5,  toc-do: 1.0}
+
+# tu-vi: tu vi cần ở tầng 1, mỗi tầng nhân he-so
+# tu-luyen: tu vi mỗi phút | do-kiep: % thành công ở tia sét CUỐI để lên cảnh giới kế
+# Tính toán cân bằng AFK 24/24 (1,440 phút) gốc (Phế Phẩm, không buff):
+#   Luyện Khí 1->2: 2,800 | 2->3: 4,480 | 3->4: 7,168 => Tổng = 14,448 XP (~24.08 giờ AFK = lên Luyện Khí tầng 4!)
+canh-gioi:
+  - {ten: "Luyện Khí", mau: "&a", tu-vi: 2800,     he-so: 1.6, tu-luyen: 10,  hp: 24,   hp-tang: 8,   st: 1.2,  st-tang: 0.25, pn: 2,  pn-tang: 2.5, ll: 80,    ll-tang: 40,   do-kiep: 0}
+  - {ten: "Trúc Cơ",   mau: "&b", tu-vi: 120000,   he-so: 1.6, tu-luyen: 40,  hp: 110,  hp-tang: 20,  st: 3.5,  st-tang: 0.60, pn: 22, pn-tang: 3.0, ll: 450,   ll-tang: 120,  do-kiep: 15}
+  - {ten: "Kim Đan",   mau: "&6", tu-vi: 900000,   he-so: 1.6, tu-luyen: 120, hp: 300,  hp-tang: 45,  st: 9.0,  st-tang: 1.40, pn: 42, pn-tang: 3.0, ll: 1600,  ll-tang: 350,  do-kiep: 12}
+  - {ten: "Nguyên Anh", mau: "&d", tu-vi: 6000000, he-so: 1.6, tu-luyen: 320, hp: 700,  hp-tang: 90,  st: 22.0, st-tang: 3.00, pn: 60, pn-tang: 2.5, ll: 5000,  ll-tang: 900,  do-kiep: 9}
+  - {ten: "Hóa Thần",  mau: "&c", tu-vi: 35000000, he-so: 1.6, tu-luyen: 800, hp: 1500, hp-tang: 180, st: 50.0, st-tang: 6.00, pn: 72, pn-tang: 1.5, ll: 14000, ll-tang: 2200, do-kiep: 0}
+
+diem-moi-tang: {ky-nang: 1, tiem-nang: 2}
+
+tiem-nang:
+  gia-tay: 50                 # phí tẩy toàn bộ điểm tiềm năng
+  tien-tay: LINH_THACH        # LINH_THACH hoặc VAULT
+
+ky-nang:
+  tien-nang: LINH_THACH       # LINH_THACH hoặc VAULT (loại tiền để nâng cấp kỹ năng)
+  he-so-gia: 1                # nhân thêm giá nâng cấp (ví dụ nếu dùng VAULT có thể đặt 100)
+  chong-anticheat: true       # bật chế độ an toàn với GrimAC/Vulcan/Matrix/Spartan (không bị kick Fly/Reach)
+  shift-q-doi-chieu: true     # Shift+Q khi cầm kiếm/pháp bảo: đổi kỹ năng thay vì ném đồ
+
+phi-hanh:
+  luyen-khi:
+    thoi-gian-giay: 6          # Ngự Khí bay ngắn ở Luyện Khí (+1s mỗi 2 cấp kỹ năng)
+    toc-do: 0.12
+  truc-co:
+    xp-moi-giay: 2             # Phi hành dài ở Trúc Cơ tốn XP gốc của game
+    linh-luc-moi-giay: 8.0     # ...kèm linh khí bản thân
+    toc-do: 0.20
+  ngu-kiem:
+    xp-moi-giay: 1             # Học Ngự Kiếm + cầm kiếm chuột giữa ở Trúc Cơ
+    linh-luc-moi-giay: 6.0
+    toc-do: 0.24
+  kim-dan:
+    xp-moi-giay: 0             # Kim Đan trở lên trực tiếp phi hành tới (mặc định không tốn XP gốc)
+    linh-luc-moi-giay: 2.0
+    toc-do: 0.30
+
+tu-luyen:
+  do-cao-ghe: 0.0             # chỉnh nếu nhân vật ngồi lơ lửng / lún đất
+  lenh-sit-ngoai: ""          # tùy chọn: lệnh /sit plugin ngoài (vd "gsit:sit") nếu muốn gọi kèm
+  cong-huong-ngu-hanh: 0.3    # +30% khi địa hình hợp hệ linh căn
+  nui-cao: 0.2                # +20% khi y >= 120
+  ban-dem: 0.1
+  moi-khoi-thach-anh-tim: 0.02 # khối amethyst quanh chỗ ngồi
+  toi-da-thach-anh-tim: 0.5
+
+dot-pha:
+  truc-co-dan: 20             # Trúc Cơ Đan cộng 20%
+  that-bai-mat-tu-vi: 30      # % tu vi tầng hiện tại bị mất
+  hoi-chieu-phut: 10
+
+do-kiep:
+  so-tia-set: 9
+  giay-moi-tia: 20
+  sat-thuong-dau: 30          # % máu tối đa ở tia 1
+  sat-thuong-tang: 5          # mỗi tia sau thêm 5%
+  phong-ngu-giam-toi-da: 30   # phòng ngự giảm được tối đa bao nhiêu % sát thương sét
+  ti-loi-dan-giam: 30
+  truc-co-dan: 5              # Trúc Cơ Đan dùng từ Trúc Cơ trở lên: cộng % vào tia sét cuối
+  ban-kinh: 30                # chạy ra ngoài = thất bại
+  hoi-chieu-phut: 30
+
+# % rơi khi đào quặng kim cương TỰ NHIÊN (quặng tự đặt lại hoặc Silk Touch không tính)
+linh-thach:
+  roi: {HA: 1.0, TRUNG: 0.1, THUONG: 0.01, CUC: 0.001}
+  hap-thu: {HA: 30, TRUNG: 300, THUONG: 3000, CUC: 30000}  # tu vi nhận khi chuột phải
+  gia-ban: 100                # bán 1 hạ phẩm được bao nhiêu tiền server (Vault/EssentialsX)
+  gia-mua: 120                # mua 1 hạ phẩm mất bao nhiêu tiền server (0 = tắt mua)
+
+chat:
+  bat: true
+  # {rank} lấy từ LuckPerms/Vault, {danhhieu} từ /danhhieu, {tuvi} là cảnh giới
+  dinh-dang: "{rank}{danhhieu} {tuvi} &f{ten}&7 » &f{noidung}"
+tab: {bat: true}
+bang-ben-phai: {bat: true}
+thanh-tu-vi: {bat: true}
+
+trieu-khong-gian:
+  bat: true
+  world: trieu_khong_gian
+  da-xay: false
+
+nang-cap:
+  ti-le-goc: 95.0
+  giam-moi-cap: 7.5
+  gia-lt-goc: 10
+
+# Tỉ lệ % rơi khi giết quái thù địch (quái mạnh/boss tự nhân x2.2)
+quai-roi:
+  linh-thach-ha: 1.0
+  linh-thach-trung: 0.1
+  linh-thach-thuong: 0.01
+  linh-bi: 25.0
+  yeu-dan-so: 20.0
+  tinh-thiet: 15.0
+  moc-linh: 12.0
+  huyen-ngoc: 4.0
+  hon-thach: 1.5
+  phu-nang-cap: 6.0
+  phu-bao-ho: 1.0
+  tinh-thiet-dao-quang: 8.0
+  moc-linh-chat-go: 5.0
+
+# ===== v1.6.0 (server cũ không có các mục này vẫn chạy đúng bằng số mặc định bên dưới) =====
+# % rơi linh thảo. Hoa, cỏ, lá do người chơi đặt không tính
+linh-thao: {hoa: 8.0, co: 3.0, la-cay: 1.5, mua-mang: 5.0, quai: 5.0}
+
+luyen-dan:
+  he-so-ti-le: 1.0            # nhân tỉ lệ thành công gốc của mọi đan phương
+
+phap-bao:
+  gia-luyen: 120              # hạ phẩm LT mỗi lần luyện chế
+  gia-ngoc: 40                # ngưng tụ 1 linh ngọc
+  phi-thao-ngoc: 20
+  gia-te-luyen: 30            # nhân 1.4 mỗi cấp và nhân hệ số phẩm chất
+  roi-ngoc-quai: 0.6          # % rơi linh ngọc từ quái thù địch
+  roi-ngoc-quang: 3.0         # % từ quặng kim cương/ngọc lục bảo/mảnh vỡ cổ đại
+  roi-quai-manh: 0.4          # % rơi pháp bảo từ quái mạnh/boss
+
+nhiem-vu:
+  so-ngay: 3                  # tối đa 4
+  so-tuan: 2                  # tối đa 4
+  he-so-thuong: 1.0           # nhân linh thạch thưởng
+  tuan-phap-bao: 20           # % nhận thêm pháp bảo khi xong nhiệm vụ tuần
+
+combo: {bat: true, cua-so-giay: 6}
+
+# tien: VAULT (tiền server) hoặc LINH_THACH (hạ phẩm, trừ trong ví)
+shop:
+  - {vat-pham: HOI_XUAN_DAN, gia: 500,   tien: VAULT}
+  - {vat-pham: HOI_LINH_DAN, gia: 500,   tien: VAULT}
+  - {vat-pham: LINH_THACH_HA, gia: 120,  tien: VAULT}
+  - {vat-pham: LINH_THACH_TRUNG, gia: 12000, tien: VAULT}
+  - {vat-pham: TU_LINH_DAN,  gia: 10,    tien: LINH_THACH}
+  - {vat-pham: HO_MACH_DAN,  gia: 30,    tien: LINH_THACH}
+  - {vat-pham: TRUC_CO_DAN,  gia: 50,    tien: LINH_THACH}
+  - {vat-pham: TI_LOI_DAN,   gia: 80,    tien: LINH_THACH}
+  - {vat-pham: TAY_LINH_DAN, gia: 500,   tien: LINH_THACH}
+  - {vat-pham: TINH_TAM_DAN, gia: 60,    tien: LINH_THACH}
+
+cho-den:
+  doi-hang-phut: 60
+  so-mon: 7
+  chi-mo-ban-dem: false
+  hang:
+    - {vat-pham: TRUC_CO_DAN,  gia-tu: 25,    gia-den: 75,    gia-goc: 50,    kho: 2, trong-so: 20, tien: LINH_THACH}
+    - {vat-pham: TU_LINH_DAN,  gia-tu: 5,     gia-den: 14,    gia-goc: 10,    kho: 8, trong-so: 30, tien: LINH_THACH}
+    - {vat-pham: TI_LOI_DAN,   gia-tu: 45,    gia-den: 110,   gia-goc: 80,    kho: 2, trong-so: 15, tien: LINH_THACH}
+    - {vat-pham: HO_MACH_DAN,  gia-tu: 15,    gia-den: 45,    gia-goc: 30,    kho: 3, trong-so: 20, tien: LINH_THACH}
+    - {vat-pham: TAY_LINH_DAN, gia-tu: 250,   gia-den: 650,   gia-goc: 500,   kho: 1, trong-so: 6,  tien: LINH_THACH}
+    - {vat-pham: LINH_THACH_HA, gia-tu: 80,   gia-den: 150,   gia-goc: 120,   kho: 15, trong-so: 20, tien: VAULT}
+    - {vat-pham: LINH_THACH_TRUNG, gia-tu: 8000, gia-den: 15000, gia-goc: 12000, kho: 2, trong-so: 8, tien: VAULT}
+    - {vat-pham: LINH_THACH_THUONG, gia-tu: 600000, gia-den: 1100000, gia-goc: 1000000, kho: 1, trong-so: 2, tien: VAULT}
+    - {vat-pham: TOTEM_OF_UNDYING, gia-tu: 40, gia-den: 120,  gia-goc: 80,    kho: 1, trong-so: 8,  tien: LINH_THACH}
+    - {vat-pham: ENCHANTED_GOLDEN_APPLE, gia-tu: 60, gia-den: 150, gia-goc: 100, kho: 1, trong-so: 8, tien: LINH_THACH}

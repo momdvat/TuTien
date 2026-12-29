@@ -1,0 +1,7 @@
+target/
+*.jar
+*.class
+*.log
+.env
+*.key
+.DS_Store
