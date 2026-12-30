@@ -10,7 +10,7 @@ enum LuuPhai {
     THE_TU(Material.GOLDEN_CHESTPLATE, "&6", "path_body_name", "path_body_short", "path_body_desc",
             "gongfa_body", 1.10, 1.35, 12.0, 0.60, 0.90, 2.0, 0.0, "CRIT", "FLAME"),
     DAO_TU(Material.AMETHYST_SHARD, "&3", "path_dao_name", "path_dao_short", "path_dao_desc",
-            "gongfa_dao", 1.0, 1.05, 4.0, 1.45, 1.60, 3.0, 0.0, "ENCHANTMENT_TABLE", "SOUL_FIRE_FLAME"),
+            "gongfa_dao", 1.0, 1.05, 4.0, 1.45, 1.25, 3.0, 0.0, "ENCHANTMENT_TABLE", "SOUL_FIRE_FLAME"),
     PHAT_TU(Material.TOTEM_OF_UNDYING, "&e", "path_buddha_name", "path_buddha_short", "path_buddha_desc",
             "gongfa_buddha", 0.95, 1.20, 18.0, 1.10, 0.0, 0.0, 0.0, "WAX_ON", "TOTEM"),
     MA_TU(Material.WITHER_ROSE, "&4", "path_demon_name", "path_demon_short", "path_demon_desc",

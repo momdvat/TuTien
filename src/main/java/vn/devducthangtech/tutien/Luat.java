@@ -50,8 +50,15 @@ final class Luat {
         if (n.daHocCongPhap) cdMul += 0.08;
         hp *= cdMul;
         st *= cdMul;
+        // Rụng Kim Đan: yếu xuống dưới mức Kim Đan tầng 1 (hồi phục khi lên lại tầng 2)
+        if (n.canhGioi == 3 && n.rungKimDan) {
+            hp *= 0.65;
+            st *= 0.65;
+            ll *= 0.60;
+            pn = Math.max(0, pn - 15.0);
+        }
         double kn = st * (n.he.contains(NguHanh.HOA) ? 1 + k : 1) * (lp == LuuPhai.DAO_TU ? 1.25 : 1.0);
-        return new ChiSo(Math.min(1024, Math.rint(hp)), st, Math.min(85, pn), Math.rint(ll), kn);
+        return new ChiSo(Math.min(2048, Math.rint(hp)), st, Math.min(85, pn), Math.rint(ll), kn);
     }
     private double noi(String a, double da, String b, double db, double t) { double x = cf.getDouble(a, da); return x + (cf.getDouble(b, db) - x) * t; }
 
@@ -68,21 +75,25 @@ final class Luat {
         if (n.canhGioi == 0 || !(x > 0)) return 0;
         int len = 0;
         n.tuVi += x;
-        while (n.tang < CanhGioi.TANG_MAX && n.tuVi >= can(n)) { n.tuVi -= can(n); n.tang++; len++; thuong(n); }
+        while (n.tang < CanhGioi.TANG_MAX && n.tuVi >= can(n)) {
+            n.tuVi -= can(n);
+            n.tang++;
+            len++;
+            if (n.canhGioi == 3 && n.rungKimDan && n.tang >= 2) n.rungKimDan = false;
+            thuong(n);
+        }
         if (n.tang >= CanhGioi.TANG_MAX) n.tuVi = Math.min(n.tuVi, can(n));
         return len;
     }
 
-    /** Chỉ phát điểm khi vượt đỉnh cũ, tránh rớt tầng rồi cày lại điểm. */
+    /** Chỉ phát điểm khi vượt đỉnh cũ, tránh rớt tầng rồi cày lại điểm. Không tự mở skill/bị động (phải mua Bí Tịch hoặc làm Nhiệm Vụ Chính Tuyến). */
     void thuong(NguoiChoi n) {
         int moc = (n.canhGioi - 1) * CanhGioi.TANG_MAX + n.tang;
         while (n.dinh < moc) { n.dinh++; n.diemKyNang += cf.getInt("diem-moi-tang.ky-nang", 1); n.diemTiemNang += cf.getInt("diem-moi-tang.tiem-nang", 2); }
-        for (KyNang k : KyNang.values()) if (moKhoa(n, k)) n.kyNang.putIfAbsent(k, 1);
-        NoiTai.mo(n);
     }
     static boolean moKhoa(NguoiChoi n, KyNang k) { return n.canhGioi > k.canhGioi || n.canhGioi == k.canhGioi && n.tang >= k.tang; }
 
-    void lenCanhGioi(NguoiChoi n) { n.canhGioi++; n.tang = 1; n.tuVi = 0; thuong(n); }
+    void lenCanhGioi(NguoiChoi n) { n.canhGioi++; n.tang = 1; n.tuVi = 0; n.rungKimDan = false; thuong(n); }
 
     boolean canDotPha(NguoiChoi n) { return n.canhGioi == 1 && n.tang >= CanhGioi.TANG_MAX && n.tuVi >= can(n); }
     double tiLeTrucCo(NguoiChoi n) { return n.linhCan == null ? 0 : Math.min(100, n.linhCan.trucCo + (n.trucCoDan ? cf.getDouble("dot-pha.truc-co-dan", 20) : 0)); }
@@ -107,7 +118,8 @@ final class Luat {
         CanhGioi c = cg(n);
         LuuPhai lp = n.layLuuPhai();
         String pBadge = lp == null ? "" : lp.tagNgan() + " ";
-        return pBadge + c.mau() + "&l[" + c.ten() + "·" + n.tang + "]";
+        String rdBadge = (n.canhGioi == 3 && n.rungKimDan) ? "&c[Rụng Đan] " : "";
+        return pBadge + rdBadge + c.mau() + "&l[" + c.ten() + "·" + n.tang + "]";
     }
 
     String fullTag(NguoiChoi n) {
@@ -120,7 +132,7 @@ final class Luat {
         ChiSo g = chiSo(n);
         TrangBi.ChiSoTrangBi tb = TrangBi.congDon(p);
         return new ChiSo(
-                Math.min(1024, Math.rint(g.hp() + tb.hp())),
+                Math.min(2048, Math.rint(g.hp() + tb.hp())),
                 g.satThuong(),
                 Math.min(88, g.phongNgu() + tb.phongNgu()),
                 Math.rint(g.linhLuc() + tb.linhLuc()),

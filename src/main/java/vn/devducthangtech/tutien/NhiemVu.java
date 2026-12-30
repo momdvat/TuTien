@@ -2,6 +2,7 @@ package vn.devducthangtech.tutien;
 
 import org.bukkit.*;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
@@ -28,6 +29,26 @@ final class NhiemVu {
         Muc(boolean tuan, Viec viec, int can, String ten, Material icon, int cg, long lt, double phut, VatPham qua, int sl) {
             this.tuan = tuan; this.viec = viec; this.can = can; this.ten = ten; this.icon = icon; this.canhGioi = cg; this.lt = lt; this.phut = phut; this.qua = qua; this.slQua = sl;
         }
+    }
+
+    /** Nhiệm vụ Chính Tuyến nối tiếp: hoàn thành nhận Sách Bí Tịch Pháp Thuật / Thần Thông / Bị Động. */
+    enum ChinhTuyen {
+        CT1("Bước Đầu Nhập Đạo", "Đạt cảnh giới Luyện Khí Tầng 1", 1, 1, "KN_HOA_CAU", 20),
+        CT2("Thân Pháp Sơ Thành", "Đạt Luyện Khí Tầng 3", 1, 3, "KN_LANG_BA", 30),
+        CT3("Tự Hồi Linh Khí", "Đạt Luyện Khí Tầng 5", 1, 5, "NT_TU_HOI_LINH", 45),
+        CT4("Ngự Phong Khởi Bước", "Đạt Luyện Khí Tầng 7", 1, 7, "KN_NGU_PHONG", 60),
+        CT5("Trúc Cơ Đắc Đạo", "Đột phá thành công Trúc Cơ Tầng 1", 2, 1, "KN_NGU_KIEM", 120),
+        CT6("Thiên Phạt Giáng Lâm", "Đạt Trúc Cơ Tầng 3", 2, 3, "TT_THIEN_PHAT_LOI", 180),
+        CT7("Vạn Kiếm Quy Tông", "Đạt Trúc Cơ Tầng 6", 2, 6, "TT_VAN_KIEM_QUY_TONG", 250),
+        CT8("Kim Đan Bất Hủ", "Độ kiếp lên Kim Đan Tầng 1", 3, 1, "TT_PHA_KHONG_DON", 500);
+
+        final String ten, moTa, maSach;
+        final int cg, tang;
+        final long lt;
+        ChinhTuyen(String ten, String moTa, int cg, int tang, String maSach, long lt) {
+            this.ten = ten; this.moTa = moTa; this.cg = cg; this.tang = tang; this.maSach = maSach; this.lt = lt;
+        }
+        boolean dat(NguoiChoi n) { return n.canhGioi > cg || (n.canhGioi == cg && n.tang >= tang); }
     }
 
     private final TuTienPlugin pl; private final Random r = new Random();
@@ -112,7 +133,50 @@ final class NhiemVu {
                 menu(p);
             });
         }
+        m.dat(38, Menu.o(Material.ENCHANTED_BOOK, "&d&lNhiệm Vụ Chính Tuyến",
+                "&7Tiến độ: &e" + n.chinhTuyen + "/" + ChinhTuyen.values().length,
+                n.chinhTuyen < ChinhTuyen.values().length ? "&7Kế tiếp: &f" + ChinhTuyen.values()[n.chinhTuyen].ten : "&aĐã hoàn thành tất cả!",
+                "&eBấm để mở danh sách & nhận Bí Tịch"), t -> menuChinhTuyen(p));
         m.dat(40, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> pl.giaoDien.menuTong(p));
         pl.giaoDien.vien(m, 5); p.openInventory(m.getInventory());
+    }
+
+    void menuChinhTuyen(Player p) {
+        NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
+        Menu m = new Menu("&d&l✦ NHIỆM VỤ CHÍNH TUYẾN (BÍ TỊCH) ✦", 4);
+        ChinhTuyen[] all = ChinhTuyen.values();
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 22};
+        for (int i = 0; i < all.length && i < slots.length; i++) {
+            final int idx = i;
+            ChinhTuyen ct = all[i];
+            boolean daNhan = idx < n.chinhTuyen;
+            boolean hienTai = idx == n.chinhTuyen;
+            boolean du = ct.dat(n);
+            ItemStack sach = BiTich.taoTuMa(ct.maSach);
+            String tenSach = sach != null && sach.hasItemMeta() ? sach.getItemMeta().getDisplayName() : ct.maSach;
+            Material icon = daNhan ? Material.BOOK : (hienTai && du ? Material.ENCHANTED_BOOK : (hienTai ? Material.WRITABLE_BOOK : Material.GRAY_DYE));
+            m.dat(slots[i], Menu.o(icon,
+                    (daNhan ? "&a✔ " : hienTai && du ? "&e★ " : "&7") + "Chương " + (idx + 1) + ": &f" + ct.ten,
+                    "&7Yêu cầu: &e" + ct.moTa,
+                    "&6Phần thưởng:",
+                    "&7• " + tenSach,
+                    "&7• &b+" + ct.lt + " hạ phẩm LT",
+                    "",
+                    daNhan ? "&8Đã nhận thưởng" : (!hienTai ? "&8Hoàn thành chương trước đó" : du ? "&a✔ Bấm để nhận Bí Tịch!" : "&cChưa đạt yêu cầu")),
+                    (!hienTai || !du) ? null : c -> {
+                        if (n.chinhTuyen != idx || !ct.dat(n)) { menuChinhTuyen(p); return; }
+                        n.chinhTuyen = idx + 1;
+                        n.vi += ct.lt;
+                        if (sach != null) pl.cho(p, sach);
+                        pl.kho.luu(n);
+                        HieuUng.dotPha(p);
+                        T.gui(p, "&a✦ Hoàn thành Chính Tuyến &f" + ct.ten + "&a! Nhận " + tenSach + " &avà &b+" + ct.lt + " LT&a!");
+                        menuChinhTuyen(p);
+                    });
+        }
+        m.dat(30, Menu.o(Material.ARROW, "&7← Về Nhiệm Vụ"), t -> menu(p));
+        m.dat(32, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> pl.giaoDien.menuTong(p));
+        pl.giaoDien.vien(m, 4);
+        p.openInventory(m.getInventory());
     }
 }

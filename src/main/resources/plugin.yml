@@ -1,9 +1,9 @@
 name: TuTien
-version: 1.6.2
+version: 1.9.0
 main: vn.devducthangtech.tutien.TuTienPlugin
 api-version: '1.20'
 author: DevDucThangTech
-description: Tu tien v1.6.2 - Fix loi Tag.TALL_FLOWERS tren Paper 1.21.11 + Phap Bao, Tui Tru Vat, Luyen Dan, Nhiem Vu, NPC, Noi Tai, Lien Chieu, NoCD test
+description: Tu tien v1.9.0 - Bi Tich hoc skill, gan o 1-4 (F mode), Than Thong Z/X/C/V/B, Bi Dong, fix Ngu Kiem rut kiem duoi chan, Admin setup
 softdepend: [Vault, PlaceholderAPI, LuckPerms, Essentials, EssentialsChat, Geyser-Spigot, floodgate]
 commands:
   tutien: {description: Tro giup va lenh co ban, aliases: [tt]}
@@ -27,7 +27,8 @@ commands:
   phihanh: {description: Phi hanh (Ngu Khi / Truc Co / Ngu Kiem / Kim Dan), aliases: [ngukhi, ngukiem, bay]}
   dotpha: {description: Dot pha Truc Co}
   dokiep: {description: Do loi kiep}
-  kynang: {description: Bang ky nang va nang cap, aliases: [skill, skills]}
+  kynang: {description: Bang gan Phap Thuat (o 1-4), aliases: [skill, skills]}
+  thanthong: {description: Bang gan Than Thong (o Z/X/C/V/B), aliases: [ttskill, divine]}
   nghe: {description: Bang 10 ky nghe, aliases: [kynghe]}
   tushop: {description: Cua hang tu tien, aliases: [shoptt]}
   choden: {description: Cho den, aliases: [blackmarket, cd]}

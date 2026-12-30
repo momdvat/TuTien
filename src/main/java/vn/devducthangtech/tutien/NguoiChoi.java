@@ -33,6 +33,9 @@ final class NguoiChoi {
     int demDapDau = 0;
     long lanVungKiem = 0;
     long lanRtp = 0;
+    // v1.7.0: Công pháp Ngự Phong/Phi Hành giảm tiêu hao (0-5) + Trạng thái rụng Kim Đan
+    int capCongPhapPhiHanh = 0;
+    boolean rungKimDan = false;
     // v1.6.0: Nội tại, nhiệm vụ, đan dược
     final EnumMap<NoiTai, Integer> noiTai = new EnumMap<>(NoiTai.class);
     final EnumSet<NoiTai> noiTaiDeo = EnumSet.noneOf(NoiTai.class);
@@ -40,13 +43,24 @@ final class NguoiChoi {
     long nvNgay, nvTuan;
     final EnumSet<NhiemVu.Muc> nvDs = EnumSet.noneOf(NhiemVu.Muc.class), nvNhan = EnumSet.noneOf(NhiemVu.Muc.class);
     final EnumMap<NhiemVu.Muc, Integer> nvTienDo = new EnumMap<>(NhiemVu.Muc.class);
+    // v1.9.0: Trang bị skill (ô 1-4), Thần Thông (ô Z/X/C/V/B), Nhiệm vụ chính tuyến
+    final KyNang[] oKyNang = new KyNang[4];
+    final EnumMap<ThanThong, Integer> thanThong = new EnumMap<>(ThanThong.class);
+    final ThanThong[] oThanThong = new ThanThong[ThanThong.SO_O];
+    int chinhTuyen = 0;
     // chỉ dùng trong phiên
     final EnumMap<PhaBao.Loai, Long> choPhaBao = new EnumMap<>(PhaBao.Loai.class);
     final List<KyNang> chuoiChieu = new ArrayList<>(); long chuoiLuc, khiThuanCho;
     volatile String rank = "";
     final EnumMap<KyNang, Long> hoiChieu = new EnumMap<>(KyNang.class);
+    final EnumMap<ThanThong, Long> hoiChieuThanThong = new EnumMap<>(ThanThong.class);
     long hoTheDen; double hoTheGiam;
     boolean boHoiChieu;
+    boolean cheDoSkill = false;
+    int oTruocSkill = 0;
+    KyNang dangChonGanKyNang = null;
+    ThanThong dangChonGanThanThong = null;
+    NoiTai dangChonGanNoiTai = null;
 
     NguoiChoi(UUID id) { this.id = id; }
 
@@ -54,7 +68,7 @@ final class NguoiChoi {
         choDotPha = 0; choDoKiep = 0;
         batKhuatCho = 0; thanhTamCho = 0; khiThuanCho = 0;
         lanRtp = 0; lanVungKiem = 0;
-        hoiChieu.clear(); choPhaBao.clear();
+        hoiChieu.clear(); hoiChieuThanThong.clear(); choPhaBao.clear();
     }
 
     int tongNghe() { int t = 0; for (int c : ngheCap) t += c; return t; }
@@ -88,6 +102,8 @@ final class NguoiChoi {
         y.set("cuong-do", cuongDo);
         y.set("da-random-spawn", daRandomSpawn);
         y.set("da-nhan-sach", daNhanSach);
+        y.set("cong-phap-phi-hanh", capCongPhapPhiHanh);
+        y.set("rung-kim-dan", rungKimDan);
         noiTai.forEach((k, v) -> y.set("noi-tai." + k.name(), v));
         y.set("noi-tai-deo", noiTaiDeo.stream().map(Enum::name).toList());
         y.set("bat-khuat-cho", batKhuatCho); y.set("ho-tam-den", hoTamDen); y.set("thanh-tam-cho", thanhTamCho);
@@ -95,6 +111,14 @@ final class NguoiChoi {
         y.set("nhiem-vu.ds", nvDs.stream().map(Enum::name).toList());
         y.set("nhiem-vu.da-nhan", nvNhan.stream().map(Enum::name).toList());
         nvTienDo.forEach((k, v) -> y.set("nhiem-vu.tien-do." + k.name(), v));
+        List<String> okn = new ArrayList<>();
+        for (KyNang k : oKyNang) okn.add(k == null ? "" : k.name());
+        y.set("o-ky-nang", okn);
+        thanThong.forEach((k, v) -> y.set("than-thong." + k.name(), v));
+        List<String> ott = new ArrayList<>();
+        for (ThanThong t : oThanThong) ott.add(t == null ? "" : t.name());
+        y.set("o-than-thong", ott);
+        y.set("chinh-tuyen", chinhTuyen);
         return y;
     }
 
@@ -121,6 +145,8 @@ final class NguoiChoi {
         n.cuongDo = y.getDouble("cuong-do", 0.0);
         n.daRandomSpawn = y.getBoolean("da-random-spawn", false);
         n.daNhanSach = y.getBoolean("da-nhan-sach", false);
+        n.capCongPhapPhiHanh = Math.max(0, Math.min(5, y.getInt("cong-phap-phi-hanh", 0)));
+        n.rungKimDan = y.getBoolean("rung-kim-dan", false);
         for (NoiTai k : NoiTai.values()) if (y.contains("noi-tai." + k.name())) n.noiTai.put(k, Math.max(1, Math.min(NoiTai.MAX, y.getInt("noi-tai." + k.name()))));
         List<String> deo = y.getStringList("noi-tai-deo");
         for (NoiTai k : NoiTai.values()) if (deo.contains(k.name()) && n.noiTai.containsKey(k) && n.noiTaiDeo.size() < NoiTai.DEO_MAX) n.noiTaiDeo.add(k);
@@ -132,6 +158,26 @@ final class NguoiChoi {
             n.nvDs.add(m); n.nvTienDo.put(m, y.getInt("nhiem-vu.tien-do." + m.name()));
             if (nhan.contains(m.name())) n.nvNhan.add(m);
         }
+        List<String> okn = y.getStringList("o-ky-nang");
+        for (int i = 0; i < Math.min(okn.size(), n.oKyNang.length); i++) {
+            String s = okn.get(i);
+            if (s != null && !s.isEmpty()) try {
+                KyNang k = KyNang.valueOf(s);
+                if (n.kyNang.containsKey(k)) n.oKyNang[i] = k;
+            } catch (IllegalArgumentException ignored) {}
+        }
+        for (ThanThong t : ThanThong.values()) {
+            if (y.contains("than-thong." + t.name())) n.thanThong.put(t, Math.max(1, Math.min(ThanThong.MAX, y.getInt("than-thong." + t.name()))));
+        }
+        List<String> ott = y.getStringList("o-than-thong");
+        for (int i = 0; i < Math.min(ott.size(), n.oThanThong.length); i++) {
+            String s = ott.get(i);
+            if (s != null && !s.isEmpty()) {
+                ThanThong t = ThanThong.tim(s);
+                if (t != null && n.thanThong.containsKey(t)) n.oThanThong[i] = t;
+            }
+        }
+        n.chinhTuyen = y.getInt("chinh-tuyen", 0);
         return n;
     }
 }

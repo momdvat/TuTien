@@ -104,6 +104,17 @@ final class NpcTuTien implements Listener {
         if (gan.e != null) gan.e.remove();
         ds.remove(gan.id); luu(); T.gui(p, "&aĐã gỡ NPC #" + gan.id + " " + gan.loai.ten);
     }
+    void diChuyen(Player p, int id) {
+        Ban b = ds.get(id);
+        if (b == null) { T.gui(p, "&cKhông tìm thấy NPC #" + id + ". Xem danh sách: &f/ttop npc list"); return; }
+        Location l = p.getLocation();
+        b.world = l.getWorld().getName();
+        b.x = l.getX(); b.y = l.getY(); b.z = l.getZ(); b.yaw = l.getYaw();
+        luu();
+        if (b.e != null) { b.e.remove(); b.e = null; }
+        kiemTra(b);
+        T.gui(p, "&aĐã dời NPC #" + b.id + " " + b.loai.ten + " &avề vị trí hiện tại!");
+    }
     int xoaHet() { int x = ds.size(); dungHet(); ds.clear(); luu(); return x; }
     void lietKe(org.bukkit.command.CommandSender s) {
         T.gui(s, "NPC tự đặt: &f" + ds.size());

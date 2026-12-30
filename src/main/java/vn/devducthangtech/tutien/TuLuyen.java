@@ -8,7 +8,7 @@ import java.util.*;
 
 /** /sit và /tuluyen: ghế là armor stand tàng hình, tu vi cộng mỗi 5 giây theo địa điểm. */
 final class TuLuyen {
-    static final class Phien { ArmorStand ghe; boolean tu; double nhan; int giay; double tong; List<String> lyDo = List.of(); }
+    static final class Phien { ArmorStand ghe; boolean tu; double nhan; int giay; double tong; long batDau; List<String> lyDo = List.of(); }
     private final TuTienPlugin pl; final Map<UUID, Phien> ds = new HashMap<>();
     TuLuyen(TuTienPlugin pl) { this.pl = pl; }
 
@@ -28,79 +28,120 @@ final class TuLuyen {
         }
         if (pl.doKiep.dang(p)) { T.gui(p, "&cĐang độ kiếp, ngồi cái gì mà ngồi!"); return; }
         if (pl.phiHanh != null && pl.phiHanh.dangBay(p.getUniqueId())) pl.phiHanh.tat(p, null);
-        // /tuluyen luôn dùng kèm /sit để ngồi cứng trên ghế ArmorStand marker (không bị đẩy/trôi)
         if (cu == null) {
             if (!taoGhe(p)) return;
             cu = ds.get(p.getUniqueId());
         }
         cu.tu = tu;
+        cu.batDau = System.currentTimeMillis();
         if (tu) {
             String sitNgoai = pl.getConfig().getString("tu-luyen.lenh-sit-ngoai", "");
             if (sitNgoai != null && !sitNgoai.isBlank()) {
                 p.performCommand(sitNgoai.startsWith("/") ? sitNgoai.substring(1) : sitNgoai);
             }
             tinhDiaDiem(p, n, cu);
-            T.gui(p, "&aNhập định (đã kèm /sit ngồi cứng). &7Tốc độ: &b" + T.so(moiPhut(n, cu)) + " tu vi/phút");
+            double mp = moiPhut(n, cu);
+            T.gui(p, "&aNhập định thành công! &7Tốc độ: &b" + T.so(mp) + " tu vi/phút &8(+" + T.so(mp / 12.0) + "/5s)");
             for (String s : cu.lyDo) T.gui(p, " &8- " + s);
-            T.gui(p, "Bấm Shift để xuất định.");
+            T.gui(p, "&7Bấm &fShift &7để xuất định.");
         } else T.gui(p, "Đã ngồi. Bấm Shift để đứng dậy.");
     }
 
     private boolean taoGhe(Player p) {
-        if (p.isInsideVehicle() || !((Entity) p).isOnGround() || p.isGliding()) {
+        if (p.isInsideVehicle() || p.isGliding()) {
+            T.gui(p, "&cKhông thể ngồi khi đang cưỡi hoặc lướt.");
+            return false;
+        }
+        if (!((Entity) p).isOnGround() && p.getFallDistance() > 0.25f) {
             T.gui(p, "&cPhải đứng yên trên mặt đất.");
             return false;
         }
-        Location l = p.getLocation();
-        l.add(0, pl.getConfig().getDouble("tu-luyen.do-cao-ghe"), 0);
-        ArmorStand a = p.getWorld().spawn(l, ArmorStand.class);
-        a.setVisible(false);
-        a.setGravity(false);
-        a.setMarker(true);
-        a.setSmall(true);
-        a.setInvulnerable(true);
-        a.setCollidable(false);
-        a.setPersistent(false);
+        Location l = p.getLocation().clone();
+        // Trên Paper 1.20.4+/1.21.11, ArmorStand marker có passengerAttachment=0 và player vehicle offset=-0.6,
+        // nên mặc định phải nâng +0.60 block để chân người chơi nằm đúng mặt đất (tránh thụt xuống độn thổ).
+        double doCao = pl.getConfig().getDouble("tu-luyen.do-cao-ghe", 0.60);
+        l.add(0, doCao, 0);
+        l.setPitch(0f);
+        ArmorStand a = p.getWorld().spawn(l, ArmorStand.class, st -> {
+            st.setVisible(false);
+            st.setGravity(false);
+            st.setMarker(true);
+            st.setSmall(false);
+            st.setBasePlate(false);
+            st.setInvulnerable(true);
+            st.setCollidable(false);
+            st.setPersistent(false);
+            st.setSilent(true);
+        });
+        Phien cu = new Phien();
+        cu.ghe = a;
+        cu.batDau = System.currentTimeMillis();
+        // Đặt vào map TRƯỚC addPassenger để mọi event/check đồng bộ chuẩn
+        ds.put(p.getUniqueId(), cu);
         if (!a.addPassenger(p)) {
+            ds.remove(p.getUniqueId());
             a.remove();
             T.gui(p, "&cKhông ngồi được ở đây.");
             return false;
         }
-        Phien cu = new Phien();
-        cu.ghe = a;
-        ds.put(p.getUniqueId(), cu);
+        p.setFallDistance(0);
         return true;
+    }
+
+    boolean dangTrongThoiGianAnHan(UUID u) {
+        Phien s = ds.get(u);
+        return s != null && System.currentTimeMillis() - s.batDau < 1500L;
     }
 
     void dung(Player p, String ly) {
         Phien s = ds.remove(p.getUniqueId());
         if (s == null) return;
-        s.ghe.eject(); s.ghe.remove();
+        if (s.ghe != null && s.ghe.isValid()) {
+            s.ghe.eject();
+            s.ghe.remove();
+        }
+        // Đảm bảo người chơi không bị kẹt trong mặt đất khi đứng dậy
+        Location loc = p.getLocation();
+        if (loc.getBlock().getType().isSolid() && !loc.clone().add(0, 1, 0).getBlock().getType().isSolid()) {
+            Location safe = loc.clone();
+            safe.setY(loc.getBlockY() + 1.0);
+            p.teleport(safe);
+        }
         if (s.tu) T.gui(p, (ly == null ? "Xuất định." : ly) + " Thu được &b" + T.so(s.tong) + " tu vi&7.");
     }
-    void dungHet() { for (UUID u : new ArrayList<>(ds.keySet())) { Player p = Bukkit.getPlayer(u); if (p != null) dung(p, null); else ds.remove(u).ghe.remove(); } }
+    void dungHet() { for (UUID u : new ArrayList<>(ds.keySet())) { Player p = Bukkit.getPlayer(u); if (p != null) dung(p, null); else { Phien s = ds.remove(u); if (s != null && s.ghe != null) s.ghe.remove(); } } }
 
     double moiPhut(NguoiChoi n, Phien s) {
         LuuPhai lp = n.layLuuPhai();
         double lpMul = lp == null ? 1.0 : lp.sitMul;
-        return pl.luat.cg(n).tuLuyen() * (n.linhCan == null ? 1 : n.linhCan.tocDo) * s.nhan * lpMul;
+        double rdMul = (n.canhGioi == 3 && n.rungKimDan) ? 0.85 : 1.0;
+        return pl.luat.cg(n).tuLuyen() * (n.linhCan == null ? 1 : n.linhCan.tocDo) * s.nhan * lpMul * rdMul;
     }
 
     void giay() {
         for (UUID u : new ArrayList<>(ds.keySet())) {
             Player p = Bukkit.getPlayer(u); Phien s = ds.get(u); NguoiChoi n = pl.kho.lay(u);
-            if (p == null || n == null) { ds.remove(u).ghe.remove(); continue; }
-            if (!s.ghe.isValid() || !s.ghe.getPassengers().contains(p)) { dung(p, null); continue; }
+            if (p == null || n == null) { ds.remove(u); if (s != null && s.ghe != null) s.ghe.remove(); continue; }
+            if (s.ghe == null || !s.ghe.isValid()) { dung(p, null); continue; }
+            if (!s.ghe.getPassengers().contains(p)) {
+                // Trong 1.5s đầu (đang đồng bộ packet với client / ViaVersion / Bedrock) không tự hủy ngay
+                if (System.currentTimeMillis() - s.batDau < 1500L) {
+                    s.ghe.addPassenger(p);
+                    continue;
+                }
+                dung(p, null);
+                continue;
+            }
             if (!s.tu) continue;
             s.giay++;
             if (s.giay % 60 == 0) { tinhDiaDiem(p, n, s); pl.nhiemVu.tien(p, NhiemVu.Viec.THIEN, 1); }
             if (s.giay % 5 == 0) {
-                double x = moiPhut(n, s) / 12, truoc = n.tuVi; int tang = n.tang;
+                double x = moiPhut(n, s) / 12.0, truoc = n.tuVi; int tang = n.tang;
                 pl.themTuVi(p, n, x);
                 if (n.tang == tang && n.tuVi <= truoc) { dung(p, "&eBình cảnh! Tu vi đã đầy."); continue; }
                 s.tong += x;
                 p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation().add(0, 1, 0), 6, 0.4, 0.5, 0.4, 0.02);
-                pl.thanhNho(p, "&bNhập định... &f+" + T.so(x) + " tu vi");
+                pl.thanhNho(p, "&bNhập định... &f+" + T.so(x) + " tu vi &8(tổng: +" + T.so(s.tong) + ")");
             }
         }
     }

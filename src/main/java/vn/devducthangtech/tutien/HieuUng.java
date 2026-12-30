@@ -11,7 +11,7 @@ final class HieuUng {
     /** Tên hạt từ 1.20.5 -> tên cũ. Thiếu bảng này thì trên 1.20.4 hạt lặng lẽ không hiện. */
     private static final java.util.Map<String, String> TEN_CU = java.util.Map.of(
             "TOTEM_OF_UNDYING", "TOTEM", "HAPPY_VILLAGER", "VILLAGER_HAPPY", "ENCHANT", "ENCHANTMENT_TABLE",
-            "LARGE_SMOKE", "SMOKE_LARGE", "WITCH", "SPELL_WITCH");
+            "LARGE_SMOKE", "SMOKE_LARGE", "SMOKE", "SMOKE_NORMAL", "WITCH", "SPELL_WITCH");
     private static final java.util.Map<String, java.util.Optional<Particle>> NHO = new java.util.HashMap<>();
 
     private static Particle tim(String n) {

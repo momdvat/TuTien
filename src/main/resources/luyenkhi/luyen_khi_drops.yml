@@ -1,0 +1,71 @@
+# ===== TỈ LỆ RƠI KHOÁNG THẠCH & VẬT LIỆU LUYỆN KHÍ KỲ (TuTien v1.8.1 — Thiết kế chuẩn bị) =====
+# Ghi chú: Block do người chơi tự đặt lại hoặc đào bằng Silk Touch sẽ KHÔNG tính rơi.
+
+dao-quang:
+  IRON_ORE:
+    - {vat-pham: HUYEN_THIET, ti-le: 10.0, so-luong: "1"}
+    - {vat-pham: TINH_THIET, ti-le: 5.0, so-luong: "1"}
+  DEEPSLATE_IRON_ORE:
+    - {vat-pham: HUYEN_THIET, ti-le: 10.0, so-luong: "1"}
+    - {vat-pham: TINH_THIET, ti-le: 5.0, so-luong: "1"}
+    - {vat-pham: KIM_THIET, ti-le: 8.0, so-luong: "1"}
+  COPPER_ORE:
+    - {vat-pham: XICH_DONG, ti-le: 12.0, so-luong: "1-2"}
+    - {vat-pham: TINH_THIET, ti-le: 5.0, so-luong: "1"}
+  DEEPSLATE_COPPER_ORE:
+    - {vat-pham: XICH_DONG, ti-le: 12.0, so-luong: "1-2"}
+    - {vat-pham: TINH_THIET, ti-le: 5.0, so-luong: "1"}
+  GOLD_ORE:
+    - {vat-pham: KIM_THIET, ti-le: 8.0, so-luong: "1"}
+    - {vat-pham: HOANG_TINH, ti-le: 10.0, so-luong: "1"}
+  DEEPSLATE_GOLD_ORE:
+    - {vat-pham: KIM_THIET, ti-le: 8.0, so-luong: "1"}
+    - {vat-pham: HOANG_TINH, ti-le: 10.0, so-luong: "1"}
+  LAPIS_ORE:
+    - {vat-pham: HAN_NGOC_TOAI_PHIEN, ti-le: 6.0, so-luong: "1"}
+    - {vat-pham: LINH_THACH_HA, ti-le: 10.0, so-luong: "1"}
+  DEEPSLATE_LAPIS_ORE:
+    - {vat-pham: HAN_NGOC_TOAI_PHIEN, ti-le: 6.0, so-luong: "1"}
+    - {vat-pham: LINH_THACH_HA, ti-le: 12.0, so-luong: "1"}
+  DIAMOND_ORE:
+    - {vat-pham: LINH_THACH_HA, ti-le: 20.0, so-luong: "1-2"}
+  DEEPSLATE_DIAMOND_ORE:
+    - {vat-pham: LINH_THACH_HA, ti-le: 20.0, so-luong: "1-2"}
+
+chat-cay:
+  CHERRY_LOG:
+    - {vat-pham: GO_DAO_LINH, ti-le: 15.0, so-luong: "1-2"}
+  OAK_LOG:
+    - {vat-pham: GO_DAO_LINH, ti-le: 15.0, so-luong: "1"}
+  BIRCH_LOG:
+    - {vat-pham: GO_DAO_LINH, ti-le: 10.0, so-luong: "1"}
+  SPRUCE_LOG:
+    - {vat-pham: GO_DAO_LINH, ti-le: 10.0, so-luong: "1"}
+
+# Rơi từ sinh vật / yêu thú theo nhóm tu vi Luyện Khí
+roi-tu-yeu-thu:
+  NHOM_SO_KY_LK1_3:
+    - {vat-pham: LINH_BI, ti-le: 35.0, so-luong: "1"}
+    - {vat-pham: YEU_COT, ti-le: 30.0, so-luong: "1-2"}
+    - {vat-pham: YEU_HUYET, ti-le: 25.0, so-luong: "1"}
+    - {vat-pham: NOI_DAN_SO_KY, ti-le: 8.0, so-luong: "1"}
+    - {vat-pham: LINH_THACH_HA, ti-le: 10.0, so-luong: "1"}
+  NHOM_TRUNG_KY_LK4_6:
+    - {vat-pham: COT_CUNG, ti-le: 30.0, so-luong: "1"}
+    - {vat-pham: HUYET_TINH, ti-le: 22.0, so-luong: "1"}
+    - {vat-pham: GAN_YEU, ti-le: 28.0, so-luong: "1"}
+    - {vat-pham: DA_CUNG, ti-le: 25.0, so-luong: "1"}
+    - {vat-pham: NOI_DAN_TRUNG_KY, ti-le: 12.0, so-luong: "1"}
+    - {vat-pham: LINH_THACH_HA, ti-le: 15.0, so-luong: "1"}
+  NHOM_HAU_KY_LK7_9:
+    - {vat-pham: TINH_COT, ti-le: 28.0, so-luong: "1"}
+    - {vat-pham: YEU_BI_THUONG_HANG, ti-le: 22.0, so-luong: "1"}
+    - {vat-pham: TINH_HUYET, ti-le: 24.0, so-luong: "1"}
+    - {vat-pham: NOI_DAN_HAU_KY, ti-le: 20.0, so-luong: "1"}
+    - {vat-pham: LINH_THACH_HA, ti-le: 20.0, so-luong: "1-2"}
+  NHOM_VIEN_MAN_MINI_BOSS:
+    - {vat-pham: HUYEN_THIET, ti-le: 35.0, so-luong: "1-2"}
+    - {vat-pham: TINH_COT, ti-le: 45.0, so-luong: "1-2"}
+    - {vat-pham: TINH_HUYET, ti-le: 40.0, so-luong: "1"}
+    - {vat-pham: NOI_DAN_VIEN_MAN, ti-le: 65.0, so-luong: "1"}
+    - {vat-pham: LINH_THACH_HA, ti-le: 80.0, so-luong: "2-4"}

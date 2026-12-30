@@ -165,12 +165,12 @@ chiMang, hutMau nhân với sqrt(heSoTong)
 | :--- | :---: | ---: | ---: | ---: |
 | Lăng Ba Vi Bộ | 0.0 | 0 | 6s | 0 |
 | Hỏa Cầu Thuật | 1.1 | 12 | 4s | 5 |
-| Ngự Khí Phi Hành | 1.1 | 25 | 20s | 0 |
+| Tốc Hành Ngự Phong (`NGU_KHI`) | 1.1 | 20, Luyện Khí 45% LL tối đa | 12s | 0 |
 | Ngự Phong Thuật | 1.3 | 15 | 6s | 0 |
 | Hồi Xuân Thuật | 1.5 | 30 | 15s | 0 |
 | Kim Cang Hộ Thể | 1.7 | 40 | 25s | 0 |
 | Ngự Kiếm Thuật | 2.1 | 60 | 8s | 8 |
-| Lôi Đình Thuật | 3.1 | 150 | 20s | 14 |
+| Dương Lôi (`LOI_DINH`) | 1.1 | 30, tối thiểu 40% LL tối đa | 20s | 14 |
 
 ### Nội tại bị động (`MAX = 5`, đeo tối đa `3`, giá nâng `20 × cap²`)
 - **Tự Hồi Linh** (1.1): `+0.4% × c` LL/giây.
@@ -180,7 +180,7 @@ chiMang, hutMau nhân với sqrt(heSoTong)
 - **Bất Khuất** (2.5): trụ lại `15 + 3c`% HP, hồi `315 - 15c` giây.
 
 ### Liên chiêu (`cua-so-giay: 6`)
-- `Hỏa Cầu → Ngự Kiếm → Lôi Đình` (**Thiên Lôi Kiếm Trận**): `x1.60`
+- `Hỏa Cầu → Ngự Kiếm → Dương Lôi` (**Thiên Lôi Kiếm Trận**): `x1.60`
 - `Ngự Phong → Hỏa Cầu` (**Phong Hỏa Liên Thiên**): `x1.40`
 - `Lăng Ba → Ngự Kiếm` (**Trục Ảnh Phi Kiếm**): `x1.35`
 - `Lăng Ba → Hỏa Cầu` (**Lăng Ba Hỏa Vũ**): `x1.25`

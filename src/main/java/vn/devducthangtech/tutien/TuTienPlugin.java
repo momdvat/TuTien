@@ -24,6 +24,8 @@ public final class TuTienPlugin extends JavaPlugin {
         TrangBi.KEY_CAP = new NamespacedKey(this, "tt_cap");
         CongPhap.KEY_PATH = new NamespacedKey(this, "tt_cong_phap");
         CongPhap.KEY_RESPEC = new NamespacedKey(this, "tt_chuyen_tu");
+        BiTich.KEY_LOAI = new NamespacedKey(this, "tt_bitich_loai");
+        BiTich.KEY_MA = new NamespacedKey(this, "tt_bitich_ma");
         saveDefaultConfig();
         Lang.init(this);
         luat = new Luat(getConfig());
@@ -76,15 +78,16 @@ public final class TuTienPlugin extends JavaPlugin {
             if (tren != null && tren.getHolder() instanceof Menu) p.closeInventory();
         }
         luyenDan.huyHet(); tui.dongHet(); npc.dungHet();
-        tuLuyen.dungHet(); phiHanh.tatHet(); doKiep.huyHet();
+        tuLuyen.dungHet(); phiHanh.tatHet(); thiTrien.xoaHoaCau(); doKiep.huyHet();
         kho.luuHet(); thanh.values().forEach(BossBar::removeAll);
     }
 
     void vao(Player p) {
         NguoiChoi n = kho.nap(p.getUniqueId());
-        for (KyNang k : KyNang.values()) if (Luat.moKhoa(n, k)) n.kyNang.putIfAbsent(k, 1);
-        NoiTai.mo(n);
-        if (n.canhGioi == 0 && !n.kyNang.containsKey(n.chon)) n.chon = KyNang.LANG_BA;
+        n.cheDoSkill = false;
+        n.dangChonGanKyNang = null;
+        n.dangChonGanThanThong = null;
+        n.dangChonGanNoiTai = null;
         apDung(p, n);
         n.rank = tien.rank(p);
         if (!n.daNhanSach) {
@@ -497,10 +500,32 @@ public final class TuTienPlugin extends JavaPlugin {
             if (dem % 10 == 0) n.rank = tien.rank(p);
             if (dem % 60 == 0) nhiemVu.lamMoi(p, n);
             if (dem % 2 == 0 && TrangBi.congDon(p).duBo()) HieuUng.haoQuangBo(p);
+            if (n.cheDoSkill) hienThanhSkillMode(p, n);
             apDung(p, n);
             hienThi(p, n);
         }
         if (choDen.lamMoi()) Bukkit.broadcastMessage(T.c(T.TIEN_TO + "&8Chợ đen vừa về hàng mới... &7/choden"));
+    }
+
+    void hienThanhSkillMode(Player p, NguoiChoi n) {
+        StringBuilder sb = new StringBuilder("&6&l[SKILL] ");
+        for (int i = 0; i < 4; i++) {
+            if (i > 0) sb.append("&8| ");
+            KyNang k = n.oKyNang[i];
+            sb.append(k == null ? "&8[" + (i + 1) + "]- " : "&b[" + (i + 1) + "]&f" + rutGon(k.ten) + " ");
+        }
+        sb.append("&8|| ");
+        for (int i = 0; i < ThanThong.SO_O; i++) {
+            ThanThong t = n.oThanThong[i];
+            sb.append(t == null ? "&8[" + ThanThong.PHIM[i] + "] " : "&d[" + ThanThong.PHIM[i] + ":" + (5 + i) + "] ");
+        }
+        sb.append("&8(F thoát)");
+        thanhNho(p, sb.toString());
+    }
+
+    private static String rutGon(String ten) {
+        String[] p = ten.split(" ");
+        return p.length >= 2 ? p[0] + " " + p[1] : ten;
     }
 
     void hienThi(Player p, NguoiChoi n) {

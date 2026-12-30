@@ -1,0 +1,148 @@
+# ===== CẤU HÌNH NGUYÊN LIỆU & TRANG BỊ LUYỆN KHÍ KỲ (TuTien v1.8.1 — Thiết kế chuẩn bị) =====
+# Phạm vi: Luyện Khí Kỳ (Tầng 1 → Tầng 9 / Viên mãn). Trúc Cơ trở lên để sau.
+# Ghi chú: File này là cấu hình mẫu chuẩn bị triển khai cho hệ thống Lò Luyện Khí (/luyenkhi).
+
+version: 1
+pham-vi: LUYEN_KHI_KY
+
+khoang-thach:
+  HUYEN_THIET:
+    ten: "&8&lHuyền Thiết"
+    vat-lieu: NETHERITE_SCRAP
+    phan-loai: KHOANG_THACH
+    tang-de-xuat: 3
+    mo-ta:
+      - "&7Khoáng sắt đen nặng, phôi chính rèn kiếm/giáp nặng Luyện Khí"
+  TINH_THIET:
+    ten: "&fTinh Thiết Khoáng"
+    vat-lieu: IRON_NUGGET
+    phan-loai: KHOANG_THACH
+    tang-de-xuat: 3
+    tuong-thich-vat-pham-cu: TINH_THIET
+    mo-ta:
+      - "&7Sắt tinh luyện sắc bén, tăng độ dẫn linh lực"
+  KIM_THIET:
+    ten: "&6Kim Thiết"
+    vat-lieu: GOLD_INGOT
+    phan-loai: KHOANG_THACH
+    tang-de-xuat: 5
+    mo-ta:
+      - "&7Hợp kim vàng-sắt gia cố lưỡi kiếm và viền hộ giáp"
+  HOANG_TINH:
+    ten: "&e&lHoàng Tinh"
+    vat-lieu: RAW_GOLD
+    phan-loai: KHOANG_THACH
+    tang-de-xuat: 6
+    mo-ta:
+      - "&7Tinh khoáng hệ Thổ/Kim, tăng độ bền và phòng thủ"
+  XICH_DONG:
+    ten: "&cXích Đồng"
+    vat-lieu: COPPER_INGOT
+    phan-loai: KHOANG_THACH
+    tang-de-xuat: 1
+    mo-ta:
+      - "&7Nguyên liệu đồng cơ bản cho tân thủ Luyện Khí tầng 1–3"
+  HAN_NGOC_TOAI_PHIEN:
+    ten: "&bHàn Ngọc (Toái Phiến)"
+    vat-lieu: PRISMARINE_SHARD
+    phan-loai: KHOANG_THACH
+    tang-de-xuat: 5
+    mo-ta:
+      - "&7Mảnh ngọc hàn khí, khảm tăng linh lực tối đa & làm mát lò rèn"
+  GO_DAO_LINH:
+    ten: "&dGỗ Đào Linh (Đào Mộc)"
+    vat-lieu: CHERRY_LOG
+    phan-loai: LINH_MOC
+    tang-de-xuat: 1
+    mo-ta:
+      - "&7Gỗ đào nhiễm linh khí, chế Kiếm Gỗ Đào trừ tà"
+  LINH_THACH_HA:
+    ten: "&b&lHạ Phẩm Linh Thạch"
+    vat-lieu: PLAYER_HEAD
+    phan-loai: TIEN_TE
+    tuong-thich-vat-pham-cu: LINH_THACH_HA
+    mo-ta:
+      - "&7Tiền tệ & nguồn cấp linh lực khi luyện khí"
+
+nguyen-lieu-yeu-thu:
+  LINH_BI:
+    ten: "&6Linh Bì (Da thú)"
+    vat-lieu: RABBIT_HIDE
+    tuong-thich-vat-pham-cu: LINH_BI
+    mo-ta:
+      - "&7Da linh thú cấp thấp (LK 1–3), dùng may Linh Bì Giáp"
+  YEU_COT:
+    ten: "&fYêu Cốt (Xương vụn)"
+    vat-lieu: BONE
+    mo-ta:
+      - "&7Xương yêu thú, dùng rèn Cốt Kiếm & Cốt Giáp"
+  YEU_HUYET:
+    ten: "&cYêu Huyết (Máu loãng)"
+    vat-lieu: REDSTONE
+    mo-ta:
+      - "&7Máu yêu thú, dẫn khí khi rèn vũ khí tân thủ"
+  COT_CUNG:
+    ten: "&7Cốt Cứng"
+    vat-lieu: BONE_BLOCK
+    mo-ta:
+      - "&7Xương cứng của yêu thú LK 2–6"
+  HUYET_TINH:
+    ten: "&4Huyết Tinh"
+    vat-lieu: FERMENTED_SPIDER_EYE
+    mo-ta:
+      - "&7Kết tinh tinh huyết yêu thú LK 2–6"
+  GAN_YEU:
+    ten: "&eGân Yêu"
+    vat-lieu: STRING
+    mo-ta:
+      - "&7Dây gân dẻo dai để khâu giáp & quấn chuôi kiếm"
+  DA_CUNG:
+    ten: "&8Da Cứng"
+    vat-lieu: LEATHER
+    mo-ta:
+      - "&7Da yêu thú dày (LK 2–6), dùng rèn Cốt Giáp / Huyền Thiết Giáp"
+  TINH_COT:
+    ten: "&f&lTinh Cốt"
+    vat-lieu: QUARTZ
+    mo-ta:
+      - "&7Xương tinh hoa của yêu thú hậu kỳ LK 7–9"
+  YEU_BI_THUONG_HANG:
+    ten: "&5Yêu Bì Thượng Hạng"
+    vat-lieu: PHANTOM_MEMBRANE
+    mo-ta:
+      - "&7Da yêu thú thượng hạng LK 7–9"
+  TINH_HUYET:
+    ten: "&4&lTinh Huyết"
+    vat-lieu: MAGMA_CREAM
+    mo-ta:
+      - "&7Tinh huyết đậm đặc từ yêu thú LK 7–9"
+
+noi-dan-nhat-giai:
+  NOI_DAN_SO_KY:
+    ten: "&aNội Đan Nhất Giai — Sơ Kỳ"
+    vat-lieu: SLIME_BALL
+    tuong-thich-vat-pham-cu: YEU_DAN_SO
+    tang: "1-3"
+    cong-dung: [LUYEN_KHI_LINH_HACH, LUYEN_DAN]
+  NOI_DAN_TRUNG_KY:
+    ten: "&bNội Đan Nhất Giai — Trung Kỳ"
+    vat-lieu: HEART_OF_THE_SEA
+    tang: "4-6"
+    cong-dung: [LUYEN_KHI_LINH_HACH, LUYEN_DAN]
+  NOI_DAN_HAU_KY:
+    ten: "&dNội Đan Nhất Giai — Hậu Kỳ"
+    vat-lieu: ENDER_PEARL
+    tang: "7-9"
+    cong-dung: [LUYEN_KHI_LINH_HACH, LUYEN_DAN]
+  NOI_DAN_VIEN_MAN:
+    ten: "&6&lNội Đan Nhất Giai — Viên Mãn"
+    vat-lieu: NETHER_STAR
+    tang: "9-MAX"
+    cong-dung: [LUYEN_KHI_LINH_HACH, LUYEN_DAN]
+
+# Hệ thống phẩm chất thành phẩm khi rèn tại Lò Luyện Khí
+pham-chat-ren:
+  HA_PHAM:   {ten: "&7Hạ Phẩm",   he-so-chi-so: 1.00, trong-so-goc: 55}
+  TRUNG_PHAM: {ten: "&aTrung Phẩm", he-so-chi-so: 1.15, trong-so-goc: 30}
+  THUONG_PHAM: {ten: "&bThượng Phẩm", he-so-chi-so: 1.32, trong-so-goc: 12}
+  CUC_PHAM:  {ten: "&6&lCực Phẩm", he-so-chi-so: 1.55, trong-so-goc: 3}

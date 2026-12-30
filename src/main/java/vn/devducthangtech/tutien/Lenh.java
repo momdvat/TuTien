@@ -51,6 +51,22 @@ final class Lenh implements TabExecutor {
                 else try { pl.thiTrien.dung(p, KyNang.valueOf(a[0].toUpperCase(Locale.ROOT))); }
                 catch (IllegalArgumentException e) { T.gui(p, "&cKhông có kỹ năng đó."); }
             }
+            case "thanthong" -> {
+                if (a.length == 0) pl.giaoDien.thanThong(p);
+                else {
+                    String arg = a[0].equalsIgnoreCase("cast") && a.length > 1 ? a[1] : a[0];
+                    int idx = ThanThong.chiSoPhim(arg);
+                    if (idx >= 0 && idx < ThanThong.SO_O) {
+                        ThanThong tt = n.oThanThong[idx];
+                        if (tt == null) T.gui(p, "&8Ô Thần Thông [" + ThanThong.PHIM[idx] + "] đang trống! Mở &f/thanthong &8để gán.");
+                        else ThanThong.thiTrien(pl, p, tt);
+                    } else {
+                        ThanThong tt = ThanThong.tim(arg);
+                        if (tt != null) ThanThong.thiTrien(pl, p, tt);
+                        else T.gui(p, "&cDùng: &f/thanthong &choặc &f/thanthong cast <z|x|c|v|b>");
+                    }
+                }
+            }
             case "nghe" -> pl.giaoDien.nghe(p);
             case "tushop" -> pl.giaoDien.shop(p);
             case "choden" -> pl.giaoDien.choDen(p);
@@ -82,8 +98,10 @@ final class Lenh implements TabExecutor {
                     s.sendMessage(T.c("&f/ttop set <người> <cảnh giới 0-" + pl.luat.ds.size() + "> <tầng>"));
                     s.sendMessage(T.c("&f/ttop addtuvi <người> <số> &7| &f/ttop addlt <người> <số>"));
                     s.sendMessage(T.c("&f/ttop setlc <người> <linh căn> &7| &f/ttop title <người> <danh hiệu>"));
-                    s.sendMessage(T.c("&f/ttop city &7| &f/ttop rebuildcity &7| &f/ttop setspawn"));
-                    s.sendMessage(T.c("&f/ttop npc spawn <loại> &7| &f/ttop npc remove|list|clear &7- NPC tự đặt"));
+                    s.sendMessage(T.c("&f/ttop city &7| &f/ttop city setspawn | lock <on|off> | radius <số> | info"));
+                    s.sendMessage(T.c("&f/ttop rebuildcity &7| &f/ttop setspawn"));
+                    s.sendMessage(T.c("&f/ttop npc spawn <loại> &7| &f/ttop npc move <id> | remove | list | clear"));
+                    s.sendMessage(T.c("&f/ttop book <người> <mã_sách> &7| &f/ttop skill unlockall|clear <người>"));
                     s.sendMessage(T.c("&f/ttop npc spawn|clear chuthanh &7- NPC Chủ Thành &7| &f/ttop choden"));
                 }
                 case "test" -> testCommand(s, a);
@@ -101,7 +119,71 @@ final class Lenh implements TabExecutor {
                     Bukkit.broadcastMessage(T.c(T.TIEN_TO + "&8Chợ đen vừa được làm mới đột xuất! &7/choden"));
                     T.gui(s, "&aĐã làm mới hàng chợ đen.");
                 }
-                case "city" -> { if (s instanceof Player p) pl.khongGian.denChuThanh(p); else T.gui(s, "Chỉ dùng trong game."); }
+                case "city" -> {
+                    if (a.length < 2) {
+                        if (s instanceof Player p) pl.khongGian.denChuThanh(p);
+                        else T.gui(s, "Chỉ dùng trong game.");
+                        break;
+                    }
+                    String csub = a[1].toLowerCase(Locale.ROOT);
+                    switch (csub) {
+                        case "setspawn" -> opCommand(s, new String[]{"setspawn"});
+                        case "lock" -> {
+                            boolean on = a.length < 3 || !a[2].equalsIgnoreCase("off");
+                            pl.getConfig().set("trieu-khong-gian.khoa-vung", on);
+                            pl.saveConfig();
+                            T.gui(s, "&aĐã " + (on ? "&lBẬT KHÓA" : "&c&lTẮT KHÓA") + " &avùng bảo vệ Chủ Thành (chống phá/đặt/PvP)!");
+                        }
+                        case "radius" -> {
+                            int r = Math.max(5, Math.min(500, Integer.parseInt(a[2])));
+                            pl.getConfig().set("trieu-khong-gian.ban-kinh-bao-ve", r);
+                            pl.saveConfig();
+                            T.gui(s, "&aĐã chỉnh bán kính bảo vệ Chủ Thành thành &f" + r + " block&a!");
+                        }
+                        case "info" -> {
+                            boolean lock = pl.getConfig().getBoolean("trieu-khong-gian.khoa-vung", true);
+                            int r = pl.getConfig().getInt("trieu-khong-gian.ban-kinh-bao-ve", TrieuKhongGian.BAN_KINH_BAO_VE);
+                            Location sp = pl.khongGian.viTriChuThanh();
+                            T.gui(s, "&b&lThông Tin Chủ Thành:");
+                            T.gui(s, "&7- World: &f" + (sp.getWorld() == null ? "chưa tạo" : sp.getWorld().getName()));
+                            T.gui(s, "&7- Spawn: &f" + Math.round(sp.getX()) + ", " + Math.round(sp.getY()) + ", " + Math.round(sp.getZ()));
+                            T.gui(s, "&7- Khóa bảo vệ: " + (lock ? "&aBẬT" : "&cTẮT") + " &7| Bán kính: &f" + r + " block");
+                        }
+                        default -> T.gui(s, "&cDùng: &f/ttop city [setspawn|lock <on|off>|radius <số>|info]");
+                    }
+                }
+                case "book" -> {
+                    Player q = Bukkit.getPlayerExact(a[1]);
+                    if (q == null) { T.gui(s, "&cNgười chơi không online."); return; }
+                    ItemStack sach = BiTich.taoTuMa(a[2]);
+                    if (sach == null) {
+                        T.gui(s, "&cKhông tìm thấy Bí Tịch: " + a[2] + ". Dùng tiền tố &fKN_&c, &fTT_&c, &fNT_ &cvd: &fKN_NGU_KIEM, TT_THIEN_PHAT_LOI, NT_TU_HOI_LINH");
+                        return;
+                    }
+                    pl.cho(q, sach);
+                    T.gui(s, "&aĐã phát Bí Tịch " + sach.getItemMeta().getDisplayName() + " &acho &f" + q.getName());
+                }
+                case "skill" -> {
+                    if (a.length < 3) { T.gui(s, "&cDùng: &f/ttop skill <unlockall|clear> <người>"); return; }
+                    Player q = Bukkit.getPlayerExact(a[2]);
+                    NguoiChoi n = q == null ? null : pl.kho.lay(q.getUniqueId());
+                    if (n == null) { T.gui(s, "&cNgười chơi không online."); return; }
+                    if (a[1].equalsIgnoreCase("unlockall")) {
+                        for (KyNang kn : KyNang.values()) n.kyNang.putIfAbsent(kn, 1);
+                        for (ThanThong tt : ThanThong.values()) n.thanThong.putIfAbsent(tt, 1);
+                        for (NoiTai nt : NoiTai.values()) n.noiTai.putIfAbsent(nt, 1);
+                        pl.kho.luu(n);
+                        T.gui(s, "&aĐã mở khóa toàn bộ Pháp Thuật, Thần Thông & Bị Động cho &f" + q.getName());
+                    } else if (a[1].equalsIgnoreCase("clear")) {
+                        n.kyNang.clear(); Arrays.fill(n.oKyNang, null);
+                        n.thanThong.clear(); Arrays.fill(n.oThanThong, null);
+                        n.noiTai.clear(); n.noiTaiDeo.clear();
+                        pl.kho.luu(n);
+                        T.gui(s, "&eĐã xóa toàn bộ skill đã học của &f" + q.getName());
+                    } else {
+                        T.gui(s, "&cDùng: &f/ttop skill <unlockall|clear> <người>");
+                    }
+                }
                 case "rebuildcity" -> {
                     pl.khongGian.xayChuThanh(true);
                     T.gui(s, "&aĐã xây lại Chủ Thành và spawn đủ 5 NPC!");
@@ -122,6 +204,11 @@ final class Lenh implements TabExecutor {
                     String sub = a.length < 2 ? "spawn" : a[1].toLowerCase(Locale.ROOT);
                     boolean thanh = a.length > 2 && a[2].equalsIgnoreCase("chuthanh");
                     if (sub.equals("list")) pl.npc.lietKe(s);
+                    else if (sub.equals("move")) {
+                        if (!(s instanceof Player p)) { T.gui(s, "Chỉ dùng trong game."); return; }
+                        if (a.length < 3) { T.gui(s, "&cDùng: &f/ttop npc move <id>"); return; }
+                        pl.npc.diChuyen(p, Integer.parseInt(a[2]));
+                    }
                     else if (sub.equals("clear") && !thanh) T.gui(s, "&aĐã xóa " + pl.npc.xoaHet() + " NPC tự đặt. &7NPC Chủ Thành: &f/ttop npc clear chuthanh");
                     else if (sub.equals("clear")) { pl.khongGian.xoaNpc(); T.gui(s, "&aĐã xóa toàn bộ NPC Chủ Thành."); }
                     else if (sub.equals("remove")) { if (s instanceof Player p) pl.npc.go(p); else T.gui(s, "Chỉ dùng trong game."); }
@@ -148,7 +235,7 @@ final class Lenh implements TabExecutor {
                     if (n == null) { T.gui(s, "&cNgười chơi không online."); return; }
                     int cg = Integer.parseInt(a[2]), tang = Integer.parseInt(a[3]);
                     if (cg < 0 || cg > pl.luat.ds.size() || cg > 0 && (tang < 1 || tang > 9)) { T.gui(s, "&cCảnh giới 0-" + pl.luat.ds.size() + ", tầng 1-9."); return; }
-                    pl.tuLuyen.dung(q, null); n.canhGioi = cg; n.tang = cg == 0 ? 0 : tang; n.tuVi = 0;
+                    pl.tuLuyen.dung(q, null); n.canhGioi = cg; n.tang = cg == 0 ? 0 : tang; n.tuVi = 0; n.rungKimDan = false;
                     if (cg > 0) { n.daiThanh = true; if (n.linhCan == null) { n.linhCan = LinhCan.PHE_PHAM; n.he = n.linhCan.quayHe(new Random()); } pl.luat.thuong(n); }
                     pl.apDung(q, n); pl.kho.luu(n); T.gui(s, "&aXong.");
                 }
@@ -185,6 +272,8 @@ final class Lenh implements TabExecutor {
     }
 
     private ItemStack taoItemAdmin(String id, int sl) {
+        ItemStack bt = BiTich.taoTuMa(id);
+        if (bt != null && (id.startsWith("BITICH_") || id.startsWith("KN_") || id.startsWith("TT_") || id.startsWith("NT_"))) return bt;
         VatPham v = VatPham.tim(id);
         if (v != null) return v.tao(sl);
         ItemStack pb = PhaBao.tim(id);
@@ -362,6 +451,7 @@ final class Lenh implements TabExecutor {
                 n.linhCan = LinhCan.CUC_PHAM; n.he = n.linhCan.quayHe(new Random());
                 pl.luat.thuong(n); n.tuVi = pl.luat.can(n);
                 for (KyNang kn : KyNang.values()) n.kyNang.put(kn, KyNang.MAX);
+                for (ThanThong tt : ThanThong.values()) n.thanThong.put(tt, ThanThong.MAX);
                 for (NoiTai nt : NoiTai.values()) n.noiTai.put(nt, NoiTai.MAX);
                 n.chon = KyNang.LOI_DINH;
                 n.moDanhHieu.add(DanhHieu.CHI_TON.name()); n.danhHieu = DanhHieu.CHI_TON.name();
@@ -447,9 +537,20 @@ final class Lenh implements TabExecutor {
         List<String> d = null; boolean ad = s.hasPermission("tutien.admin");
         String cmd = c.getName().toLowerCase(Locale.ROOT);
         if (cmd.equals("kynang") && a.length == 1) d = Arrays.stream(KyNang.values()).map(x -> x.name().toLowerCase(Locale.ROOT)).toList();
+        else if (cmd.equals("thanthong")) d = a.length == 1 ? List.of("cast", "z", "x", "c", "v", "b") : a.length == 2 && a[0].equalsIgnoreCase("cast") ? List.of("z", "x", "c", "v", "b") : List.of();
         else if (cmd.equals("linhthach")) d = a.length == 1 ? List.of("gui", "rut", "ban", "mua", "chuyen") : a.length == 2 && a[0].equals("rut") ? List.of("ha", "trung", "thuong", "cuc") : a.length == 2 && a[0].equals("chuyen") ? null : List.of();
         else if (cmd.equals("ttop") && ad) {
-            if (a.length == 1) d = List.of("help", "test", "nocd", "clearcd", "reload", "sync", "give", "set", "addtuvi", "addlt", "setlc", "title", "city", "rebuildcity", "setspawn", "npc", "choden");
+            if (a.length == 1) d = List.of("help", "test", "nocd", "clearcd", "reload", "sync", "give", "book", "skill", "set", "addtuvi", "addlt", "setlc", "title", "city", "rebuildcity", "setspawn", "npc", "choden");
+            else if (a[0].equals("city") && a.length == 2) d = List.of("setspawn", "lock", "radius", "info");
+            else if (a[0].equals("city") && a.length == 3 && a[1].equalsIgnoreCase("lock")) d = List.of("on", "off");
+            else if (a[0].equals("skill") && a.length == 2) d = List.of("unlockall", "clear");
+            else if (a[0].equals("book") && a.length == 3) {
+                List<String> bs = new ArrayList<>();
+                for (KyNang kn : KyNang.values()) bs.add("KN_" + kn.name());
+                for (ThanThong tt : ThanThong.values()) bs.add("TT_" + tt.name());
+                for (NoiTai nt : NoiTai.values()) bs.add("NT_" + nt.name());
+                d = bs;
+            }
             else if (a[0].equals("test") && a.length == 2) d = List.of("0", "1", "2", "3", "4", "5", "full", "kiep", "nocd", "max", "reset", "xp", "lt", "skill", "title", "stats");
             else if (a[0].equals("test") && a.length == 3 && (a[1].equalsIgnoreCase("nocd") || a[1].equalsIgnoreCase("clearcd") || a[1].equalsIgnoreCase("cd"))) d = List.of("on", "off", "clear");
             else if ((a[0].equals("nocd") || a[0].equals("clearcd")) && a.length == 2) {
@@ -460,7 +561,7 @@ final class Lenh implements TabExecutor {
             else if ((a[0].equals("nocd") || a[0].equals("clearcd")) && a.length == 3) d = List.of("on", "off", "clear");
             else if (a[0].equals("test") && a.length == 3 && a[1].equalsIgnoreCase("skill")) d = Arrays.stream(KyNang.values()).map(x -> x.name().toLowerCase(Locale.ROOT)).toList();
             else if (a[0].equals("test") && a.length == 3 && a[1].equalsIgnoreCase("title")) d = Arrays.stream(DanhHieu.values()).map(Enum::name).toList();
-            else if (a[0].equals("npc") && a.length == 2) d = List.of("spawn", "remove", "list", "clear");
+            else if (a[0].equals("npc") && a.length == 2) d = List.of("spawn", "move", "remove", "list", "clear");
             else if (a[0].equals("npc") && a.length == 3 && a[1].equalsIgnoreCase("spawn")) { d = new ArrayList<>(Arrays.stream(NpcTuTien.Loai.values()).map(NpcTuTien.Loai::ma).toList()); d.add("chuthanh"); }
             else if (a[0].equals("npc") && a.length == 3) d = List.of("chuthanh");
             else if (a[0].equals("give") && a.length == 3) {

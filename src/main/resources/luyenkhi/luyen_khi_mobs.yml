@@ -1,0 +1,59 @@
+# ===== HỆ THỐNG SINH VẬT / YÊU THÚ CÓ TU VI LUYỆN KHÍ KỲ (TuTien v1.8.1 — Thiết kế chuẩn bị) =====
+# Định dạng tên hiển thị: "[Luyện Khí <tầng>] <tên>"
+
+dinh-dang-ten: "&a[Luyện Khí {tang}] &f{ten}"
+
+nhan-chi-so-theo-tang:
+  mau-moi-tang: 0.12          # +12% HP tối đa mỗi tầng Luyện Khí
+  cong-moi-tang: 0.08         # +8% sát thương mỗi tầng Luyện Khí
+  vien-man-nhan-mau: 2.2
+  vien-man-nhan-cong: 1.8
+
+nhom-sinh-vat:
+  NHOM_SO_KY_LK1_3:
+    tang-tu: 1
+    tang-den: 3
+    bang-drop: NHOM_SO_KY_LK1_3
+    mobs:
+      COW: "Linh Ngưu"
+      PIG: "Hắc Trư"
+      CHICKEN: "Linh Kê"
+      SHEEP: "Bạch Dương"
+      RABBIT: "Ngọc Thỏ"
+      WOLF: "Hắc Lang"
+
+  NHOM_TRUNG_KY_LK4_6:
+    tang-tu: 2
+    tang-den: 6
+    bang-drop: NHOM_TRUNG_KY_LK4_6
+    mobs:
+      ZOMBIE: "Thi Quỷ"
+      HUSK: "Sa Mạc Thi Quỷ"
+      DROWNED: "Thủy Quỷ"
+      SKELETON: "Bạch Cốt Binh"
+      STRAY: "Hàn Băng Cốt Binh"
+      SPIDER: "Độc Tri Thù"
+      CAVE_SPIDER: "U Động Tri Thù"
+      CREEPER: "Bạo Liệt Yêu"
+
+  NHOM_HAU_KY_LK7_9:
+    tang-tu: 7
+    tang-den: 9
+    bang-drop: NHOM_HAU_KY_LK7_9
+    mobs:
+      ENDERMAN: "Hư Không Ảnh Ma"
+      WITCH: "Tà Tu Vu Nữ"
+      IRON_GOLEM: "Khôi Lỗi Đá"
+      PILLAGER: "Tán Tu Cuồng Đao"
+      VINDICATOR: "Hắc Thiết Ác Tu"
+
+  NHOM_VIEN_MAN_MINI_BOSS:
+    tang-tu: 9
+    tang-den: 9
+    la-vien-man: true
+    bang-drop: NHOM_VIEN_MAN_MINI_BOSS
+    ti-le-xuat-hien-dot-bien: 5.0
+    mobs:
+      RAVAGER: "Huyết Cương Thiết Giáp Thú"
+      EVOKER: "Âm Hồn Pháp Sư"
+      WARDEN: "Cổ Hoang Yêu Vương"

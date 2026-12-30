@@ -1,0 +1,141 @@
+# ===== CÔNG THỨC LÒ LUYỆN KHÍ (/luyenkhi) — PHẠM VI LUYỆN KHÍ KỲ (TuTien v1.8.1 — Thiết kế chuẩn bị) =====
+# Quy tắc chung: Chiêu thức KHÔNG dùng CD cứng; vận hành theo tiêu hao linh lực/tinh huyết, tụ ấn và phản phệ.
+
+gui:
+  lenh: "/luyenkhi"
+  khoi-tram: [FURNACE, ANVIL]
+  tabs:
+    VU_KHI: "&6Vũ Khí / Pháp Khí"
+    HO_GIAP: "&bHộ Giáp"
+    SO_CHE: "&aSơ Chế / Luyện Nội Đan"
+
+# ================= TAB 1: VŨ KHÍ / PHÁP KHÍ =================
+vu-khi:
+  KIEM_GO_DAO:
+    ten: "&dKiếm Gỗ Đào"
+    vat-lieu: WOODEN_SWORD
+    canh-gioi-yeu-cau: "LK 1-2"
+    nguyen-lieu:
+      GO_DAO_LINH: 6
+      YEU_HUYET: 1
+    chi-so: {sat-thuong: 5.5, bonus-undead: 35, giam-hao-linh-luc: 5}
+    mo-ta: ["&7Dẫn linh lực nhẹ, tăng sát thương lên quỷ vật/xác sống"]
+
+  COT_KIEM:
+    ten: "&fCốt Kiếm"
+    vat-lieu: STONE_SWORD
+    canh-gioi-yeu-cau: "LK 2-4"
+    nguyen-lieu:
+      YEU_COT: 8
+      YEU_HUYET: 2
+      LINH_BI: 1
+    chi-so: {sat-thuong: 6.5, toc-danh: 1.8, hut-huyet-nhe: 4}
+    mo-ta: ["&7Nhẹ, chém nhanh, hút nhẹ tinh huyết khi đánh trúng"]
+
+  TINH_KIEM:
+    ten: "&b&lTinh Kiếm"
+    vat-lieu: IRON_SWORD
+    canh-gioi-yeu-cau: "LK 4-6"
+    nguyen-lieu:
+      HUYEN_THIET: 10
+      TINH_THIET: 4
+      NOI_DAN_SO_KY: 1 # chấp nhận Sơ hoặc Trung kỳ
+    linh-hach-tuy-chon: [NOI_DAN_SO_KY, NOI_DAN_TRUNG_KY]
+    chi-so: {sat-thuong: 8.5, do-ben: 450, giam-hao-linh-luc: 12}
+    mo-ta: ["&7Độ bền cao, dẫn kiếm khí ổn định, giảm hao linh lực khi tung chiêu"]
+
+  KIM_THIET_DAO:
+    ten: "&6&lKim Thiết Đao"
+    vat-lieu: GOLDEN_AXE
+    canh-gioi-yeu-cau: "LK 5-7"
+    nguyen-lieu:
+      KIM_THIET: 8
+      HUYEN_THIET: 4
+      XICH_DONG: 2
+    chi-so: {sat-thuong: 10.0, pha-giap: 15}
+    mo-ta: ["&7Chém nặng, phá giáp tốt hơn kiếm"]
+
+  HOANG_TINH_TRONG_KIEM:
+    ten: "&e&lHoàng Tinh Trọng Kiếm"
+    vat-lieu: DIAMOND_SWORD
+    canh-gioi-yeu-cau: "LK 6-9"
+    nguyen-lieu:
+      HOANG_TINH: 8
+      HUYEN_THIET: 6
+      NOI_DAN_HAU_KY: 1
+    linh-hach-tuy-chon: [NOI_DAN_HAU_KY, NOI_DAN_VIEN_MAN]
+    chi-so: {sat-thuong: 12.0, phong-thu-cong-them: 4}
+    mo-ta: ["&7Sát thương mạnh, cộng thêm phòng thủ & ổn định khi cận chiến"]
+
+  HAN_NGOC_DOAN_KIEM:
+    ten: "&b&lHàn Ngọc Đoản Kiếm"
+    vat-lieu: DIAMOND_SWORD
+    canh-gioi-yeu-cau: "LK 7-9"
+    nguyen-lieu:
+      TINH_THIET: 6
+      HAN_NGOC_TOAI_PHIEN: 4
+      NOI_DAN_TRUNG_KY: 1
+    linh-hach-tuy-chon: [NOI_DAN_TRUNG_KY, NOI_DAN_HAU_KY]
+    chi-so: {sat-thuong: 10.5, lam-cham-nhe: 2, hoi-linh-luc: 12}
+    mo-ta: ["&7Gây chậm nhẹ, hỗ trợ hồi phục linh lực ổn định hơn"]
+
+# ================= TAB 2: HỘ GIÁP (Đủ 4 món: Mũ / Áo / Quần / Giày) =================
+ho-giap:
+  LINH_BI_GIAP:
+    ten: "&6Bộ Linh Bì Giáp"
+    vat-lieu-bo: LEATHER
+    canh-gioi-yeu-cau: "LK 1-3"
+    nguyen-lieu-moi-mon:
+      mu:   {LINH_BI: 5, YEU_COT: 2}
+      ao:   {LINH_BI: 8, GAN_YEU: 2}
+      quan: {LINH_BI: 7, YEU_COT: 2}
+      giay: {LINH_BI: 4, GAN_YEU: 1}
+    dac-tinh: "Nhẹ, rẻ, tăng tốc chạy nhẹ (+5%), cơ bản cho tân thủ"
+
+  COT_GIAP:
+    ten: "&fBộ Cốt Giáp"
+    vat-lieu-bo: CHAINMAIL
+    canh-gioi-yeu-cau: "LK 3-5"
+    nguyen-lieu-moi-mon:
+      mu:   {YEU_COT: 6, YEU_HUYET: 2, DA_CUNG: 2}
+      ao:   {COT_CUNG: 6, YEU_HUYET: 4, DA_CUNG: 4}
+      quan: {COT_CUNG: 5, YEU_HUYET: 3, DA_CUNG: 3}
+      giay: {YEU_COT: 5, YEU_HUYET: 2, DA_CUNG: 2}
+    dac-tinh: "Giáp khá, giảm 8% sát thương cận chiến"
+
+  HUYEN_THIET_GIAP:
+    ten: "&8&lBộ Huyền Thiết Giáp"
+    vat-lieu-bo: IRON
+    canh-gioi-yeu-cau: "LK 5-7"
+    nguyen-lieu-moi-mon:
+      mu:   {HUYEN_THIET: 5, TINH_THIET: 2, DA_CUNG: 2}
+      ao:   {HUYEN_THIET: 8, TINH_THIET: 4, DA_CUNG: 3}
+      quan: {HUYEN_THIET: 7, TINH_THIET: 3, DA_CUNG: 2}
+      giay: {HUYEN_THIET: 4, TINH_THIET: 2, DA_CUNG: 2}
+    dac-tinh: "Thủ chắc, nặng, chịu đòn tốt (+14% phòng thủ)"
+
+  KIM_HOANG_TINH_GIAP:
+    ten: "&e&lBộ Kim Tinh / Hoàng Tinh Giáp"
+    vat-lieu-bo: DIAMOND
+    canh-gioi-yeu-cau: "LK 7-9"
+    nguyen-lieu-moi-mon:
+      mu:   {KIM_THIET: 4, HOANG_TINH: 3, NOI_DAN_HAU_KY: 1}
+      ao:   {KIM_THIET: 6, HOANG_TINH: 6, NOI_DAN_HAU_KY: 1}
+      quan: {KIM_THIET: 5, HOANG_TINH: 5, NOI_DAN_HAU_KY: 1}
+      giay: {KIM_THIET: 4, HOANG_TINH: 3, NOI_DAN_HAU_KY: 1}
+    dac-tinh: "Đỉnh của Luyện Khí, cộng +20% linh lực tối đa & giảm phản phệ nhẹ"
+
+# ================= TAB 3: SƠ CHẾ / LUYỆN NỘI ĐAN =================
+so-che:
+  HOP_NOI_DAN_TRUNG:
+    ten: "&bTinh Luyện Nội Đan Trung Kỳ"
+    dau-vao: {NOI_DAN_SO_KY: 3, HUYET_TINH: 2, LINH_THACH_HA: 2}
+    dau-ra: {NOI_DAN_TRUNG_KY: 1}
+  HOP_NOI_DAN_HAU:
+    ten: "&dTinh Luyện Nội Đan Hậu Kỳ"
+    dau-vao: {NOI_DAN_TRUNG_KY: 3, TINH_HUYET: 2, LINH_THACH_HA: 5}
+    dau-ra: {NOI_DAN_HAU_KY: 1}
+  HOP_NOI_DAN_VIEN_MAN:
+    ten: "&6&lTinh Luyện Nội Đan Viên Mãn"
+    dau-vao: {NOI_DAN_HAU_KY: 3, TINH_COT: 3, LINH_THACH_HA: 10}
+    dau-ra: {NOI_DAN_VIEN_MAN: 1}

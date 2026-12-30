@@ -7,6 +7,12 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.*;
 import org.bukkit.util.Vector;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Thi triển kỹ năng tối ưu chống Anticheat (GrimAC, Vulcan, Matrix, Spartan, Paper).
@@ -20,6 +26,7 @@ final class ThiTrien {
 
     private final TuTienPlugin pl;
     boolean dangDanh;
+    private final Set<ItemDisplay> hoaCau = new HashSet<>();
 
     ThiTrien(TuTienPlugin pl) { this.pl = pl; }
 
@@ -28,10 +35,22 @@ final class ThiTrien {
         if (n == null || p.getGameMode() == GameMode.SPECTATOR || p.isDead()) return;
         Integer cap = n.kyNang.get(k);
         if (cap == null) { T.gui(p, "&cChưa lĩnh ngộ " + k.ten + "."); return; }
+        // Ngự Kiếm Thuật bắt buộc phải cầm kiếm trên tay trước khi sử dụng
+        if (k == KyNang.NGU_KIEM && !pl.phiHanh.dangBay(p.getUniqueId()) && !PhiHanh.camKiem(p)) {
+            pl.thanhNho(p, "&cNgự Kiếm Thuật bắt buộc phải cầm kiếm trên tay trước khi sử dụng!");
+            return;
+        }
+        // Thu hồi phi hành không cần chờ hồi chiêu hay đủ linh lực
+        if (k == KyNang.NGU_KHI && pl.phiHanh.dangBay(p.getUniqueId())) {
+            pl.phiHanh.tat(p, "&eĐã thu hồi linh khí, hạ cánh an toàn.");
+            return;
+        }
         long gio = System.currentTimeMillis(), het = n.hoiChieu.getOrDefault(k, 0L);
         if (!n.boHoiChieu && het > gio) { pl.thanhNho(p, "&c" + k.ten + " còn " + T.so((het - gio) / 1000.0) + "s"); return; }
-        int llCan = k.linhLuc(cap);
-        if (llCan > 0 && n.linhLuc < llCan) { pl.thanhNho(p, "&cThiếu linh lực: " + T.so(n.linhLuc) + "/" + llCan); return; }
+        double maxLl = pl.luat.chiSoTong(p, n).linhLuc();
+        double llCan = k.tieuHao(cap, n.canhGioi, maxLl, pl.getConfig());
+        String phanTram = llCan > k.linhLuc(cap) ? " (" + Math.round(llCan * 100 / Math.max(1, maxLl)) + "% tối đa)" : "";
+        if (llCan > 0 && n.linhLuc < llCan) { pl.thanhNho(p, "&cThiếu linh lực: " + T.so(n.linhLuc) + "/" + T.so(llCan) + phanTram); return; }
         if ((k == KyNang.LANG_BA || k == KyNang.NGU_PHONG) && (pl.tuLuyen.ds.containsKey(p.getUniqueId()) || pl.doKiep.dang(p))) {
             T.gui(p, "&cKhông thể thi triển thân pháp khi đang ngồi thiền hoặc độ kiếp!");
             return;
@@ -79,22 +98,16 @@ final class ThiTrien {
                 w.playSound(mat, "entity.enderman.teleport", 0.55f, 1.5f);
             }
             case NGU_KHI -> {
-                if (pl.phiHanh.dangBay(p.getUniqueId())) {
-                    pl.phiHanh.tat(p, "&eĐã thu hồi linh khí, hạ cánh an toàn.");
-                    return;
-                }
                 if (n.canhGioi >= 2) {
                     pl.phiHanh.togglePhiHanh(p, n, false);
                     return;
                 }
-                pl.phiHanh.batDauNguKhi(p, n);
+                if (!pl.phiHanh.batDauNguKhi(p, n, llCan, maxLl)) return; // không bay được thì không trừ linh lực
             }
             case HOA_CAU -> {
                 RayTraceResult r = w.rayTrace(mat, huong, 25, FluidCollisionMode.NEVER, true, 0.7, e -> trung(p, e));
                 Location cuoi = r == null ? mat.clone().add(huong.clone().multiply(25)) : r.getHitPosition().toLocation(w);
-                ve(mat, cuoi, Particle.FLAME, 0.45);
-                ve(mat, cuoi, Particle.SMOKE_NORMAL, 0.9);
-                HieuUng.hat(cuoi, "FLAME", 16, 0.45, 0.45, 0.45, 0.06);
+                banHoaCau(mat, cuoi);
                 if (r != null && r.getHitEntity() instanceof LivingEntity e && danh(p, e, luc)) {
                     e.setFireTicks(80 + cap * 10);
                 }
@@ -111,11 +124,13 @@ final class ThiTrien {
                     RayTraceResult r = w.rayTraceBlocks(mat, ngang, dist, FluidCollisionMode.NEVER, true);
                     double travel = r == null ? dist : Math.max(0.0, r.getHitPosition().distance(mat.toVector()) - 0.8);
                     Location tu = p.getLocation();
-                    Location toi = tu.clone().add(ngang.clone().multiply(travel));
-                    toi.setYaw(tu.getYaw());
-                    toi.setPitch(tu.getPitch());
-                    // Tránh kẹt đầu trong khối đặc
-                    if (toi.getBlock().getType().isSolid()) toi.add(0, 1.0, 0);
+                    // Lùi dần từ điểm xa nhất tới chỗ đủ khoảng trống cho cả chân lẫn đầu, tránh kẹt trong khối đặc
+                    Location toi = tu.clone();
+                    for (double d = travel; d > 0.4; d -= 0.5) {
+                        Location thu = tu.clone().add(ngang.clone().multiply(d));
+                        if (!trong(thu)) thu.add(0, 1.0, 0);
+                        if (trong(thu)) { toi = thu; break; }
+                    }
                     ve(tu.clone().add(0, 0.9, 0), toi.clone().add(0, 0.9, 0), Particle.CLOUD, 0.35);
                     ve(tu.clone().add(0, 0.9, 0), toi.clone().add(0, 0.9, 0), Particle.END_ROD, 0.7);
                     p.teleport(toi, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
@@ -166,10 +181,10 @@ final class ThiTrien {
                 }
             }
         }
-        n.linhLuc -= llCan;
+        n.linhLuc = Math.max(0, n.linhLuc - llCan);
         if (!n.boHoiChieu) n.hoiChieu.put(k, gio + Math.round(k.hoiChieu(cap) * 1000.0));
         pl.nhiemVu.tien(p, NhiemVu.Viec.KY_NANG, 1);
-        String dong = "&b✦ " + k.ten + " (Cấp " + cap + ") &7| -" + llCan + " linh lực";
+        String dong = "&b✦ " + k.ten + " (Cấp " + cap + ") &7| -" + T.so(llCan) + " linh lực" + phanTram;
         if (cb != null) {
             n.chuoiChieu.clear();
             if (cb == ComboKyNang.KIM_THAN_TRUONG_XUAN) {
@@ -186,8 +201,72 @@ final class ThiTrien {
             String tiep = ComboKyNang.goiY(n);
             if (!tiep.isEmpty()) dong += " &8| &6Liên chiêu → &e" + tiep;
         }
+        // Ngự Kiếm Thuật: xuất chiêu xong kiếm hạ xuống dưới chân, đạp kiếm phi hành
+        if (k == KyNang.NGU_KIEM && !pl.phiHanh.dangBay(p.getUniqueId()) && pl.getConfig().getBoolean("phi-hanh.ngu-kiem.bay-sau-khi-thi-trien", true)) {
+            String loi = pl.phiHanh.batDauNguKiem(p, n);
+            if (loi != null) dong += " &8| " + loi;
+        }
         pl.thanhNho(p, dong);
     }
+
+    private static boolean trong(Location l) {
+        return !l.getBlock().getType().isSolid() && !l.clone().add(0, 1, 0).getBlock().getType().isSolid();
+    }
+
+    /** Quả hỏa cầu thuần hình ảnh bay từ mắt tới điểm raytrace: không va chạm, không gây cháy, không phá block. */
+    private void banHoaCau(Location mat, Location cuoi) {
+        Vector duong = cuoi.toVector().subtract(mat.toVector());
+        double xa = duong.length();
+        if (xa < 1.2) { noHoaCau(cuoi); return; }
+        Vector huong = duong.multiply(1 / xa);
+        Location dau = mat.clone().add(huong.clone().multiply(0.8));
+        dau.setYaw(0); dau.setPitch(0);
+        ItemDisplay cau;
+        try {
+            cau = mat.getWorld().spawn(dau, ItemDisplay.class, d -> {
+                d.setPersistent(false);
+                d.setItemStack(new ItemStack(Material.FIRE_CHARGE));
+                d.setBillboard(Display.Billboard.CENTER);
+                d.setBrightness(new Display.Brightness(15, 15));
+                d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.1f, 1.1f, 1.1f), new Quaternionf()));
+                d.setTeleportDuration(1);
+            });
+        } catch (RuntimeException | LinkageError e) { // plugin khác chặn spawn hoặc server không hỗ trợ: vẽ hạt thay thế
+            ve(mat, cuoi, Particle.FLAME, 0.45);
+            noHoaCau(cuoi);
+            return;
+        }
+        hoaCau.add(cau);
+        new BukkitRunnable() {
+            double di = 0.8;
+            @Override public void run() {
+                if (!cau.isValid()) { hoaCau.remove(cau); cancel(); return; }
+                double truoc = di;
+                di = Math.min(xa, di + 1.8);
+                for (double i = truoc; i < di; i += 0.45) {
+                    Location l = mat.clone().add(huong.clone().multiply(i));
+                    HieuUng.hat(l, "FLAME", 2, 0.07, 0.07, 0.07, 0.01);
+                    HieuUng.hat(l, "SMOKE", 1, 0.05, 0.05, 0.05, 0.01);
+                }
+                Location toi = mat.clone().add(huong.clone().multiply(di));
+                toi.setYaw(0); toi.setPitch(0);
+                HieuUng.hat(toi, "LAVA", 1, 0, 0, 0, 0);
+                if (di >= xa) {
+                    noHoaCau(cuoi);
+                    hoaCau.remove(cau); cau.remove(); cancel();
+                } else cau.teleport(toi);
+            }
+        }.runTaskTimer(pl, 1, 1);
+    }
+
+    private static void noHoaCau(Location l) {
+        HieuUng.hat(l, "FLAME", 24, 0.45, 0.45, 0.45, 0.06);
+        HieuUng.hat(l, "LAVA", 6, 0.3, 0.3, 0.3, 0);
+        HieuUng.hat(l, "LARGE_SMOKE", 8, 0.3, 0.3, 0.3, 0.02);
+        l.getWorld().playSound(l, "entity.generic.explode", 0.5f, 1.6f);
+    }
+
+    void xoaHoaCau() { hoaCau.forEach(Entity::remove); hoaCau.clear(); }
 
     /** Đổi sang kỹ năng đã học kế tiếp (Shift + Q) để nối liên chiêu nhanh. */
     void doiChieu(Player p, NguoiChoi n) {
