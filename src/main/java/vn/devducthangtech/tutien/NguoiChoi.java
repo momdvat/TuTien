@@ -48,6 +48,10 @@ final class NguoiChoi {
     final EnumMap<ThanThong, Integer> thanThong = new EnumMap<>(ThanThong.class);
     final ThanThong[] oThanThong = new ThanThong[ThanThong.SO_O];
     int chinhTuyen = 0;
+    // v1.14.0: Ô trang bị Hộ Thân Thuẫn (pháp khí bay quanh thân)
+    String thuanLoai = null;
+    int thuanBen = 0;
+    int thuanBenMax = 0;
     // chỉ dùng trong phiên
     final EnumMap<PhaBao.Loai, Long> choPhaBao = new EnumMap<>(PhaBao.Loai.class);
     final List<KyNang> chuoiChieu = new ArrayList<>(); long chuoiLuc, khiThuanCho;
@@ -119,6 +123,9 @@ final class NguoiChoi {
         for (ThanThong t : oThanThong) ott.add(t == null ? "" : t.name());
         y.set("o-than-thong", ott);
         y.set("chinh-tuyen", chinhTuyen);
+        y.set("thuan.loai", thuanLoai);
+        y.set("thuan.ben", thuanBen);
+        y.set("thuan.ben-max", thuanBenMax);
         return y;
     }
 
@@ -178,6 +185,9 @@ final class NguoiChoi {
             }
         }
         n.chinhTuyen = y.getInt("chinh-tuyen", 0);
+        n.thuanLoai = y.getString("thuan.loai", null);
+        n.thuanBen = y.getInt("thuan.ben", 0);
+        n.thuanBenMax = y.getInt("thuan.ben-max", 0);
         return n;
     }
 }

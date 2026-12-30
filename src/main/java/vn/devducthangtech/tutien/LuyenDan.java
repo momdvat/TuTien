@@ -94,7 +94,7 @@ final class LuyenDan {
     void menu(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         int c = cap(n); double dinh = PhaBao.congLuyenDan(p);
-        Menu m = new Menu("&8Lò Luyện Đan (/luyendan)", 5);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("luyendan", "&8Lò Luyện Đan (/luyendan)") : "&8Lò Luyện Đan (/luyendan)", 5);
         m.dat(4, Menu.o(Material.BREWING_STAND, "&6&l" + danhXung(c) + " &7- cấp &f" + c, "&7Kinh nghiệm: &b" + n.ngheXp[KyNghe.LUYEN_DAN.ordinal()] + "/" + pl.luat.xpNghe(c),
                 "&7Mỗi cấp dư: +1% tỉ lệ (tối đa 20%), +2% ra 2 viên", "&7Đỉnh Lò đang cầm: " + (dinh > 0 ? "&a+" + T.so(dinh) + "%" : "&8không có"), "&7Ví: &b" + T.so(n.vi) + " hạ phẩm LT"));
         int o = 10;
@@ -110,6 +110,8 @@ final class LuyenDan {
         int k = 29;
         for (VatPham v : VatPham.values()) if (v.laLinhThao()) m.dat(k++, Menu.themDong(v.tao(1), "&7Đang có: &f" + pl.demVatPham(p, v)));
         m.dat(40, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> pl.giaoDien.menuTong(p));
-        pl.giaoDien.vien(m, 5); p.openInventory(m.getInventory());
+        pl.giaoDien.vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("luyendan", m, p);
+        p.openInventory(m.getInventory());
     }
 }

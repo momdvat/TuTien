@@ -11,17 +11,15 @@ import java.util.Locale;
 
 /**
  * Hệ thống Thần Thông riêng biệt (trang bị vào 5 ô Z, X, C, V, B).
- * - Học từ Sách Bí Tịch Thần Thông (mua ở Tàng Kinh Các hoặc thưởng Nhiệm Vụ Chính Tuyến).
- * - Thi triển qua:
- *   + Lệnh gắn phím mod client: /thanthong cast <z|x|c|v|b> (hoặc /thanthong <z|x|c|v|b>)
- *   + Vanilla không mod: nhấn F vào Chế Độ Skill rồi bấm phím 5, 6, 7, 8, 9 tương ứng Z, X, C, V, B.
+ * v1.14.0: Cân bằng lại chỉ số sát thương & tiêu hao linh lực mạnh theo cảnh giới và mức sát thương.
  */
 enum ThanThong {
-    THIEN_PHAT_LOI("Thiên Phạt Lôi Kiếp", "Giáng 3 đạo thiên lôi oanh tạc mục tiêu đang nhìn", Material.TRIDENT, 2, 1, 80, 18, 22, 0),
-    VAN_KIEM_QUY_TONG("Vạn Kiếm Quy Tông", "Tụ kiếm khí quét sạch kẻ địch xung quanh", Material.NETHERITE_SWORD, 2, 3, 70, 16, 18, 1),
-    PHAP_THIEN_TUONG_DIA("Pháp Thiên Tượng Địa", "Bộc phát cường thể: tăng Sức Mạnh, Kháng Cự, Tốc Độ (10s)", Material.TOTEM_OF_UNDYING, 2, 5, 90, 30, 0, 2),
-    TINH_THAN_HO_THE("Tinh Thần Hộ Thể", "Ngưng tụ tinh quang hộ thuẫn giảm 65% sát thương (10s)", Material.NETHER_STAR, 2, 7, 85, 28, 0, 3),
-    PHA_KHONG_DON("Phá Không Độn", "Xé rách không gian lướt tới 16 ô, chém xuyên kẻ địch trên đường", Material.ENDER_PEARL, 3, 1, 100, 14, 16, 4);
+    THIEN_PHAT_LOI("Thiên Phạt Lôi Kiếp", "Giáng 3 đạo thiên lôi oanh tạc mục tiêu đang nhìn", Material.TRIDENT, 2, 1, 260, 18, 36, 0),
+    VAN_KIEM_QUY_TONG("Vạn Kiếm Quy Tông", "Khóa cố định vạn kiếm kín trời (cực hạn 10,000 thanh), bắn trực tiếp tăng tốc tới mục tiêu.", Material.NETHERITE_SWORD, 2, 3, 220, 16, 28, 1),
+    PHAP_THIEN_TUONG_DIA("Pháp Thiên Tượng Địa", "Phóng to cơ thể (an toàn chống anticheat), tăng mạnh sức mạnh, phá khối & tăng sát thương thuật pháp", Material.TOTEM_OF_UNDYING, 2, 5, 320, 30, 0, 2),
+    TINH_THAN_HO_THE("Tinh Thần Hộ Thể", "Ngưng tụ tinh quang hộ thuẫn giảm 65% sát thương (10s)", Material.NETHER_STAR, 2, 7, 240, 28, 0, 3),
+    PHA_KHONG_DON("Phá Không Độn", "Xé rách không gian lướt tới 16 ô, chém xuyên kẻ địch trên đường", Material.ENDER_PEARL, 3, 1, 350, 14, 24, 4),
+    LOI_HAI("Lôi Hải", "Mở giới vực bán kính 100 block: 3 tia sét/s dồn sinh vật hoặc đánh ngẫu nhiên. Ấn lại để tắt.", Material.LIGHTNING_ROD, 2, 1, 120, 0, 26, 4);
 
     static final int MAX = 10;
     static final int SO_O = 5;
@@ -44,16 +42,29 @@ enum ThanThong {
         this.oGoiY = oGoiY;
     }
 
-    static double nhan(int cap) { return 1.0 + 0.18 * (cap - 1); }
+    static double nhan(int cap) { return 1.0 + 0.22 * (cap - 1); }
 
     int linhLuc(int cap) {
-        return linhLuc <= 0 ? 0 : Math.max(1, (int) Math.round(linhLuc * Math.max(0.70, 1.0 - 0.03 * (cap - 1))));
+        return linhLuc <= 0 ? 0 : Math.max(1, (int) Math.round(linhLuc * Math.max(0.75, 1.0 - 0.025 * (cap - 1))));
     }
 
-    double hoiChieu(int cap) {
-        return Math.max(2.0, hoiChieu * Math.max(0.50, 1.0 - 0.05 * (cap - 1)));
+    /** Tính tiêu hao linh lực thực tế của Thần Thông: mạnh theo cảnh giới và mức sát thương. */
+    double tinhTieuHao(int cap, int canhGioiNguoi, int tangNguoi, double maxLl) {
+        double base = linhLuc(cap);
+        double pct;
+        if (this == PHAP_THIEN_TUONG_DIA) pct = 28.0;
+        else if (this == THIEN_PHAT_LOI) pct = 22.0;
+        else if (this == PHA_KHONG_DON) pct = 18.0;
+        else if (this == TINH_THAN_HO_THE) pct = 16.0;
+        else pct = 18.0;
+
+        int vuot = Math.max(0, canhGioiNguoi - canhGioi);
+        double heSo = Math.max(0.45, 1.0 - vuot * 0.18 - Math.max(0, tangNguoi - 1) * 0.02);
+        double tuPhanTram = Math.ceil(maxLl * (pct * heSo) / 100.0);
+        return Math.max(base, tuPhanTram);
     }
 
+    double hoiChieu(int cap) { return 0.0; }
     static long giaNang(int cap) { return 15L * cap * cap; }
 
     static int chiSoPhim(String s) {
@@ -83,13 +94,29 @@ enum ThanThong {
             return;
         }
         long gio = System.currentTimeMillis();
-        long het = n.hoiChieuThanThong.getOrDefault(tt, 0L);
-        if (!n.boHoiChieu && het > gio) {
-            pl.thanhNho(p, "&d" + tt.ten + " còn " + T.so((het - gio) / 1000.0) + "s");
+        boolean xoaCd = pl.getConfig().getBoolean("ky-nang.xoa-het-cd", true);
+        if (!xoaCd) {
+            long het = n.hoiChieuThanThong.getOrDefault(tt, 0L);
+            if (!n.boHoiChieu && het > gio) {
+                pl.thanhNho(p, "&d" + tt.ten + " còn " + T.so((het - gio) / 1000.0) + "s");
+                return;
+            }
+        }
+        if (tt == VAN_KIEM_QUY_TONG) {
+            if (pl.vanKiem.kichHoatHoacTat(p, n, cap)) {
+                pl.nhiemVu.tien(p, NhiemVu.Viec.KY_NANG, 1);
+            }
             return;
         }
-        double llCan = tt.linhLuc(cap);
-        if (llCan > 0 && n.linhLuc < llCan) {
+        if (tt == LOI_HAI) {
+            if (pl.loiHai.batTat(p, n, cap)) {
+                pl.nhiemVu.tien(p, NhiemVu.Viec.KY_NANG, 1);
+            }
+            return;
+        }
+        double maxLl = pl.luat.chiSoTong(p, n).linhLuc();
+        double llCan = tt.tinhTieuHao(cap, n.canhGioi, n.tang, maxLl);
+        if (p.getGameMode() != GameMode.CREATIVE && llCan > 0 && n.linhLuc < llCan) {
             pl.thanhNho(p, "&cThiếu linh lực cho " + tt.ten + ": " + T.so(n.linhLuc) + "/" + T.so(llCan));
             return;
         }
@@ -98,7 +125,7 @@ enum ThanThong {
             return;
         }
 
-        double luc = tt.goc * nhan(cap) * pl.luat.chiSo(n).kyNang() * PhaBao.nhanKyNang(p);
+        double luc = tt.goc * nhan(cap) * pl.luat.chiSo(n).kyNang() * PhaBao.nhanKyNang(p) * pl.phapThien.heSoSatThuong(p.getUniqueId());
         World w = p.getWorld();
         Location mat = p.getEyeLocation();
         Vector huong = mat.getDirection().normalize();
@@ -117,26 +144,8 @@ enum ThanThong {
                     pl.thiTrien.danh(p, e, luc);
                 }
             }
-            case VAN_KIEM_QUY_TONG -> {
-                Location tam = p.getLocation().add(0, 1.0, 0);
-                HieuUng.vongXoan(tam, "SWEEP_ATTACK", 4.0, 20, 0.2);
-                HieuUng.vongXoan(tam, "END_ROD", 5.5, 32, 0.4);
-                w.playSound(tam, "entity.player.attack.sweep", 1.2f, 0.7f);
-                w.playSound(tam, "item.trident.return", 1.0f, 1.3f);
-                for (LivingEntity e : pl.thiTrien.quanh(p, tam, 7.5, null)) {
-                    pl.thiTrien.danh(p, e, luc);
-                }
-            }
-            case PHAP_THIEN_TUONG_DIA -> {
-                int ticks = 200 + cap * 20;
-                int amp = Math.min(2, cap / 4);
-                p.addPotionEffect(new PotionEffect(PotionEffectType.INCREASE_DAMAGE, ticks, amp, false, true, true));
-                p.addPotionEffect(new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, ticks, Math.min(2, cap / 5), false, true, true));
-                p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, ticks, Math.min(1, cap / 5), false, true, true));
-                p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, Math.min(100, 60 + cap * 4), 1, false, true, true));
-                HieuUng.vongXoan(p.getLocation(), "TOTEM_OF_UNDYING", 1.8, 28, 2.2);
-                w.playSound(p.getLocation(), "entity.ender_dragon.growl", 0.7f, 1.2f);
-            }
+            case VAN_KIEM_QUY_TONG, LOI_HAI -> { }
+            case PHAP_THIEN_TUONG_DIA -> pl.phapThien.kichHoat(p, n, cap);
             case TINH_THAN_HO_THE -> {
                 n.hoTheDen = Math.max(n.hoTheDen, gio + 10_000L + cap * 500L);
                 n.hoTheGiam = Math.max(n.hoTheGiam, Math.min(0.75, 0.55 + 0.02 * cap));
@@ -173,8 +182,10 @@ enum ThanThong {
             }
         }
 
-        n.linhLuc = Math.max(0, n.linhLuc - llCan);
-        if (!n.boHoiChieu) {
+        if (p.getGameMode() != GameMode.CREATIVE) {
+            n.linhLuc = Math.max(0, n.linhLuc - llCan);
+        }
+        if (!xoaCd && !n.boHoiChieu) {
             n.hoiChieuThanThong.put(tt, gio + Math.round(tt.hoiChieu(cap) * 1000.0));
         }
         pl.nhiemVu.tien(p, NhiemVu.Viec.KY_NANG, 1);

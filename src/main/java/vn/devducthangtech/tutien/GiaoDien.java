@@ -131,92 +131,310 @@ final class GiaoDien {
 
     // ==================== /HD HƯỚNG DẪN ====================
     void huongDan(Player p, int trang) {
-        Menu m = new Menu("&8Hướng Dẫn Tu Tiên - Trang " + (trang + 1) + "/3", 5);
-        if (trang == 0) {
-            m.dat(10, Menu.o(Material.WOODEN_PICKAXE, "&a1. Phàm Nhân & Linh Căn",
-                    "&7• Mới vào là &f[Phàm Nhân]&7, luyện 10 kỹ nghệ (/nghe).",
-                    "&7• Đạt đủ 100 cấp tổng → nhận &eQuyển Trục Trắc Linh&7.",
-                    "&7• Chuột phải để thức tỉnh Linh Căn Ngũ Hành.",
-                    "&7• Bước vào cảnh giới &aLuyện Khí Tầng 1&7!"));
-            m.dat(12, Menu.o(Material.AMETHYST_CLUSTER, "&b2. Tu Luyện & Đột Phá",
-                    "&7• Gõ &f/tuluyen &7để ngồi thiền nhận tu vi.",
-                    "&7• Ngồi gần Thạch Anh Tím, núi cao, ban đêm",
-                    "&7  hoặc địa hình hợp hệ sẽ tăng tốc!",
-                    "&7• Luyện Khí 9 đầy tu vi → &f/dotpha &7lên Trúc Cơ.",
-                    "&7• Từ Trúc Cơ 9 trở lên → &f/dokiep &7chống lôi kiếp."));
-            m.dat(14, Menu.o(Material.PLAYER_HEAD, "&e3. Linh Thạch (Đầu Người Chơi)",
-                    "&7• Linh thạch rơi ra theo từng viên định danh riêng:",
+        final int TONG_TRANG = 5;
+        final int trangHienTai = Math.max(0, Math.min(TONG_TRANG - 1, trang));
+        String[] tenTrang = {
+                "Nhập Môn & Tu Luyện",
+                "Chiến Đấu & Thần Thông",
+                "Trang Bị & Luyện Khí",
+                "Kinh Tế & Chủ Thành",
+                "Tổng Hợp Lệnh & OP"
+        };
+        String tieuDeMacDinh = "&8Hướng Dẫn Tu Tiên [" + (trangHienTai + 1) + "/" + TONG_TRANG + "] - " + tenTrang[trangHienTai];
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("hd", tieuDeMacDinh) : tieuDeMacDinh, 5);
+
+        // Thanh tab điều hướng nhanh 5 trang trên hàng đầu
+        Material[] iconTab = {Material.AMETHYST_CLUSTER, Material.TRIDENT, Material.ANVIL, Material.BEACON, Material.COMMAND_BLOCK};
+        String[] mauTab = {"&a&l", "&b&l", "&6&l", "&d&l", "&e&l"};
+        String[] laMa = {"I", "II", "III", "IV", "V"};
+        for (int i = 0; i < TONG_TRANG; i++) {
+            final int dich = i;
+            boolean dangXem = (i == trangHienTai);
+            m.dat(2 + i, Menu.o(dangXem ? Material.ENCHANTED_BOOK : iconTab[i],
+                    mauTab[i] + laMa[i] + ". " + tenTrang[i] + (dangXem ? " &a✔" : ""),
+                    dangXem ? "&aĐang xem trang " + (i + 1) + "/" + TONG_TRANG : "&7Bấm để chuyển tới trang " + (i + 1)),
+                    dangXem ? null : t -> huongDan(p, dich));
+        }
+
+        if (trangHienTai == 0) {
+            m.dat(10, Menu.o(Material.WOODEN_PICKAXE, "&a&l1. Phàm Nhân & Linh Căn",
+                    "&8&m────────────────────",
+                    "&7• Mới vào là &f[Phàm Nhân]&7, luyện 10 kỹ nghệ (&f/nghe&7).",
+                    "&7• Đạt đủ &e100 cấp tổng &7→ nhận &eQuyển Trục Trắc Linh&7.",
+                    "&7• Chuột phải để thức tỉnh &bLinh Căn Ngũ Hành&7.",
+                    "&7• Bước vào cảnh giới &aLuyện Khí Tầng 1&7!",
+                    "",
+                    "&e▸ Bấm để mở /nghe"), t -> nghe(p));
+            m.dat(12, Menu.o(Material.AMETHYST_CLUSTER, "&b&l2. Ngồi Thiền Tu Luyện (/tuluyen)",
+                    "&8&m────────────────────",
+                    "&7• Gõ &f/tuluyen &7ngồi thiền nhận tu vi (&f/sit &7để ngồi nghỉ).",
+                    "&7• Định vị theo &emặt đỉnh khối thực tế &7(kể cả bậc thang,",
+                    "&7  nửa gạch), khóa cứng tọa độ & độ cao kèm hiệu ứng hạt.",
+                    "&7• Chỉ nhấn &fShift &7mới đứng dậy thoát tư thế ngồi.",
+                    "&7• Ngồi gần &dThạch Anh Tím&7, núi cao, ban đêm hoặc",
+                    "&7  địa hình hợp hệ sẽ tăng tốc hấp thu tu vi!",
+                    "",
+                    "&e▸ Bấm để ngồi thiền ngay"), t -> { p.closeInventory(); pl.tuLuyen.ngoi(p, true); });
+            m.dat(14, Menu.o(Material.LIGHTNING_ROD, "&d&l3. Đột Phá & Độ Kiếp",
+                    "&8&m────────────────────",
+                    "&7• &aLuyện Khí 9 &7đầy tu vi → gõ &f/dotpha &7lên Trúc Cơ.",
+                    "&7• Dùng &eTrúc Cơ Đan &7/ &bHộ Mạch Đan &7tăng tỷ lệ thành công.",
+                    "&7• Từ &dTrúc Cơ 9 &7trở lên → gõ &f/dokiep &7chống Thiên Lôi.",
+                    "&7• Nên chuẩn bị &bTị Lôi Đan &7giảm sát thương sét đánh!",
+                    "",
+                    "&e▸ Bấm để thử /dotpha"), t -> { p.closeInventory(); pl.dotPha(p); });
+            m.dat(16, Menu.o(Material.NETHER_STAR, "&5&l4. Ngũ Đại Lưu Phái (/luuphai)",
+                    "&8&m────────────────────",
+                    "&7• 5 lưu phái: &bKiếm&7, &6Thể&7, &aĐạo&7, &ePhật&7, &cMa&7.",
+                    "&7• Công pháp & Chuyển tu mua tại &dTàng Kinh Các &7(&f/tangkinh&7).",
+                    "&7• Lưu ý: &cNghiệp lực quá cao sẽ bị ép buộc nhập ma!",
+                    "",
+                    "&e▸ Bấm để mở /luuphai"), t -> luuPhaiMenu(p));
+            m.dat(20, Menu.o(Material.PLAYER_HEAD, "&e&l5. Linh Thạch (Đầu Người Chơi)",
+                    "&8&m────────────────────",
+                    "&7• 4 bậc định danh riêng:",
                     "&7  &bHạ &7(1) | &dTrung &7(100) | &5Thượng &7(10k) | &6Cực &7(1M).",
-                    "&7• Chuột phải: hấp thu tu vi ngay.",
-                    "&7• Shift + chuột phải: cất cả xấp vào ví.",
-                    "&7• Rơi khi đào quặng kim cương & săn quái!"));
-            m.dat(16, Menu.o(Material.NAME_TAG, "&d4. Danh Hiệu Chat & Tab",
-                    "&7• Danh hiệu hiển thị cạnh cảnh giới trên chat/tab.",
-                    "&7• Mở &f/danhhieu &7để chọn danh hiệu đã mở khóa.",
-                    "&7• Ghé Chủ Thành (/spam) mở khóa &d[Tiên Thành Khách]&7!"));
-        } else if (trang == 1) {
-            m.dat(10, Menu.o(Material.WOODEN_SWORD, "&61. Trang Bị Luyện Khí (Đồ Da & Kiếm Gỗ)",
+                    "&7• &fChuột phải: &7hấp thu tu vi ngay lập tức.",
+                    "&7• &fShift + Chuột phải: &7cất cả xấp vào ví &f/linhthach&7.",
+                    "&7• Rơi khi đào quặng kim cương & săn quái thù địch.",
+                    "",
+                    "&e▸ Bấm để mở Ví Linh Thạch"), t -> viLinhThach(p));
+            m.dat(22, Menu.o(Material.NAME_TAG, "&d&l6. Danh Hiệu Chat & Tab",
+                    "&8&m────────────────────",
+                    "&7• Hiển thị cạnh cảnh giới trên khung chat & tablist.",
+                    "&7• Mở &f/danhhieu &7để xem điều kiện và trang bị.",
+                    "&7• Ghé Chủ Thành (&f/spam&7) mở khóa &d[Tiên Thành Khách]&7!",
+                    "",
+                    "&e▸ Bấm để mở /danhhieu"), t -> danhHieu(p));
+            m.dat(24, Menu.o(Material.WRITTEN_BOOK, "&a&l7. Sách Nhập Môn & Bảng Tu Vi",
+                    "&8&m────────────────────",
+                    "&7• &f/sachhd &7- Nhận quyển &aTu tiên nhập môn bảo điển&7.",
+                    "&7• &f/tuvi &7- Xem chỉ số, linh căn, máu, giáp, điểm tiềm năng.",
+                    "&7• &f/bangtuvi &7- Bật/tắt bảng thông tin bên phải màn hình.",
+                    "",
+                    "&e▸ Bấm để nhận Sách Hướng Dẫn"), t -> {
+                pl.cho(p, SachHuongDan.tao());
+                T.gui(p, "&aĐã nhận " + Lang.raw("book_title", "Tu tiên nhập môn bảo điển") + "!");
+            });
+        } else if (trangHienTai == 1) {
+            m.dat(10, Menu.o(Material.BLAZE_POWDER, "&b&l1. Pháp Thuật (/kynang)",
+                    "&8&m────────────────────",
+                    "&7• Có &e4 ô Pháp Thuật (1–4)&7, học từ &dBí Tịch &7ở &f/tangkinh&7.",
+                    "&7• &aJava: &7bấm &fF &7(hoặc Shift+F) vào Chế Độ Skill,",
+                    "&7  rồi nhấn phím &f1–4 &7để thi triển.",
+                    "&7• &fShift + Q &7khi cầm kiếm/pháp bảo: đổi kỹ năng nhanh.",
+                    "&7• &bBedrock: &7dùng lệnh &f/kynang <tên>&7.",
+                    "",
+                    "&e▸ Bấm để mở /kynang"), t -> kyNang(p));
+            m.dat(12, Menu.o(Material.TRIDENT, "&d&l2. Thần Thông (/thanthong)",
+                    "&8&m────────────────────",
+                    "&7• Có &e5 ô Thần Thông riêng: &fZ / X / C / V / B&7.",
+                    "&7• &aCó mod client: &7gắn phím lệnh &f/thanthong cast <z|x|c|v|b>&7.",
+                    "&7• &bVanilla không mod: &7nhấn &fF &7vào Chế Độ Skill,",
+                    "&7  sau đó nhấn phím &f5, 6, 7, 8, 9 &7tương ứng &fZ, X, C, V, B&7.",
+                    "&7• Học từ Bí Tịch Thần Thông tại Tàng Kinh Các / Nhiệm Vụ.",
+                    "",
+                    "&e▸ Bấm để mở /thanthong"), t -> thanThong(p));
+            m.dat(14, Menu.o(Material.TOTEM_OF_UNDYING, "&6&l3. Các Thần Thông Nổi Bật (v1.13.0)",
+                    "&8&m────────────────────",
+                    "&e• Lôi Hải: &7Giới vực &b100 block&7, &c3 tia sét/s&7 dồn sinh vật.",
+                    "&7  Tốn 50 LL/s (giảm theo tiểu cảnh giới), ấn lại để tắt.",
+                    "&e• Pháp Thiên Tượng Địa: &7Phóng to &c20 lần&7, tăng mạnh",
+                    "&7  tầm đánh, sát thương & phá khối trực tiếp.",
+                    "&e• Vạn Kiếm Quy Tông: &7Triệu hồi tối đa &b100 thanh kiếm&7.",
+                    "&e• Thiên Phạt Lôi Kiếp: &7Giáng 3 đạo thiên lôi mục tiêu.",
+                    "&e• Tinh Thần Hộ Thể: &7Hộ thuẫn giảm 65% sát thương (10s).",
+                    "&e• Phá Không Độn: &7Lướt 16 ô chém xuyên kẻ địch."));
+            m.dat(16, Menu.o(Material.FEATHER, "&e&l4. Phi Hành & Ngự Kiếm",
+                    "&8&m────────────────────",
+                    "&7• Lệnh: &f/phihanh&7, &f/ngukhi&7, &f/ngukiem &7hoặc &f/bay&7.",
+                    "&7• &aLuyện Khí: &7dùng Ngự Khí lướt gió.",
+                    "&7• &bTrúc Cơ / Kim Đan: &7mở Phi Hành & Ngự Kiếm.",
+                    "&7• Gõ lại lệnh để thu hồi linh khí, hạ cánh an toàn.",
+                    "",
+                    "&e▸ Bấm để bật/tắt Phi Hành"), t -> {
+                NguoiChoi n = pl.kho.lay(p.getUniqueId());
+                p.closeInventory();
+                if (n != null) pl.phiHanh.togglePhiHanh(p, n, false);
+            });
+            m.dat(20, Menu.o(Material.SKELETON_SKULL, "&c&l5. Uy Áp Cảnh Giới (/uyap)",
+                    "&8&m────────────────────",
+                    "&7• Mở từ &aLuyện Khí &7trở lên, áp chế Phàm Nhân & kẻ yếu hơn.",
+                    "&7• Bật Uy Áp tiêu hao &a0 Linh Khí &7(miễn phí!).",
+                    "&7• Cảnh giới & tầng càng cao uy áp càng khủng khiếp.",
+                    "&7• &6Kim Đan &7mở uy áp có thể đè chết Luyện Khí & Trúc Cơ!",
+                    "",
+                    "&e▸ Bấm để bật/tắt Uy Áp"), t -> {
+                NguoiChoi n = pl.kho.lay(p.getUniqueId());
+                p.closeInventory();
+                if (n != null) pl.uyAp.toggle(p, n);
+            });
+            m.dat(22, Menu.o(Material.TNT, "&4&l6. Tự Bạo (/tubao)",
+                    "&8&m────────────────────",
+                    "&7• Kỹ năng có sẵn cho tu sĩ khi lâm vào tuyệt cảnh.",
+                    "&7• Bộc phát &c300% bán kính & sát thương &7tùy tu vi!",
+                    "&7• Cân nhắc kỹ trước khi sử dụng để đồng quy vu tận."));
+            m.dat(24, Menu.o(Material.BOOK, "&a&l7. Nội Tại & Liên Chiêu (/noitai)",
+                    "&8&m────────────────────",
+                    "&7• Hệ thống bị động tự động kích hoạt khi tu luyện/chiến đấu.",
+                    "&7• Phối hợp đúng thứ tự kỹ năng để tung &eCombo Liên Chiêu&7.",
+                    "",
+                    "&e▸ Bấm để mở /noitai"), t -> noiTai(p));
+        } else if (trangHienTai == 2) {
+            m.dat(10, Menu.o(Material.WOODEN_SWORD, "&6&l1. Trang Bị Luyện Khí",
+                    "&8&m────────────────────",
                     "&7• Giai đoạn Luyện Khí dùng &eKiếm Gỗ &7và &eGiáp Da&7",
                     "&7  nhưng được plugin siêu buff chỉ số!",
                     "&7• 4 bậc: &bHạ &7→ &dTrung &7→ &5Thượng &7→ &6Cực Phẩm&7.",
                     "&7• Mặc đủ 4 món Giáp Da kích hoạt &aSet Bonus&7:",
                     "&7  +15 Máu, +8% Phòng Ngự & hào quang dưới chân!"));
-            m.dat(12, Menu.o(Material.ENCHANTED_BOOK, "&e2. Phù Phép Nâng Cấp (/nangcap)",
+            m.dat(12, Menu.o(Material.ENCHANTED_BOOK, "&e&l2. Cường Hóa (/nangcap)",
+                    "&8&m────────────────────",
                     "&7• Cầm trang bị Luyện Khí trên tay chính.",
                     "&7• Mở &f/nangcap &7hoặc gặp &6Luyện Khí Sư &7tại Chủ Thành.",
                     "&7• Dùng &ePhù Nâng Cấp &7cường hóa từ &f+0 → +10&7.",
-                    "&7• Mỗi cấp tăng +22% chỉ số cơ bản!",
-                    "&7• Mang &bPhù Bảo Hộ &7để tránh rớt cấp khi xịt."));
-            m.dat(14, Menu.o(Material.SLIME_BALL, "&c3. Vật Liệu & Quái Rơi",
-                    "&7• Giết quái thù địch để rơi vật liệu:",
-                    "&7  &6Linh Bì&7, &aYêu Đan&7, &fTinh Thiết&7, &2Mộc Linh&7,",
-                    "&7  &3Huyền Ngọc&7, &5Hồn Thạch&7, &ePhù Nâng Cấp&7.",
-                    "&7• Quái mạnh (Enderman, Blaze, Boss...) tăng x2.2 tỉ lệ!",
+                    "&7• Mỗi cấp tăng &a+22% chỉ số cơ bản&7!",
+                    "&7• Mang &bPhù Bảo Hộ &7để tránh rớt cấp khi thất bại.",
+                    "",
+                    "&e▸ Bấm để mở /nangcap"), t -> nangCap(p));
+            m.dat(14, Menu.o(Material.HEART_OF_THE_SEA, "&b&l3. Pháp Bảo & Khảm Ngọc",
+                    "&8&m────────────────────",
+                    "&7• &f/phabao &7- Luyện chế & tế luyện pháp bảo bản mệnh.",
+                    "&7• &f/khamngoc &7- Khảm hoặc tháo linh ngọc trên pháp bảo",
+                    "&7  để tăng mạnh sát thương, thủ, chí mạng, linh lực.",
+                    "",
+                    "&e▸ Bấm để mở /phabao"), t -> { p.closeInventory(); pl.phaBao.menu(p); });
+            m.dat(16, Menu.o(Material.BREWING_STAND, "&a&l4. Lò Luyện Đan (/luyendan)",
+                    "&8&m────────────────────",
+                    "&7• Hái linh thảo, thu thập dược liệu trong thế giới.",
+                    "&7• Luyện đan tăng tu vi, &eTrúc Cơ Đan&7, &bHộ Mạch Đan&7,",
+                    "&7  &bTị Lôi Đan &7và nhiều linh đan quý hiếm khác.",
+                    "",
+                    "&e▸ Bấm để mở /luyendan"), t -> { p.closeInventory(); pl.luyenDan.menu(p); });
+            m.dat(20, Menu.o(Material.CHEST, "&d&l5. Túi Trữ Vật (/tui)",
+                    "&8&m────────────────────",
+                    "&7• Kho đồ di động riêng từ &e27 → 54 ô &7tùy cảnh giới.",
+                    "&7• Mang theo vật liệu, đan dược, phù nâng cấp an toàn.",
+                    "",
+                    "&e▸ Bấm để mở /tui"), t -> { p.closeInventory(); pl.tui.mo(p); });
+            m.dat(22, Menu.o(Material.SLIME_BALL, "&c&l6. Vật Liệu & Yêu Thú",
+                    "&8&m────────────────────",
+                    "&7• Săn quái rơi: &6Linh Bì&7, &aYêu Đan&7, &fTinh Thiết&7,",
+                    "&7  &2Mộc Linh&7, &3Huyền Ngọc&7, &5Hồn Thạch&7, &ePhù Nâng Cấp&7.",
+                    "&7• Quái mạnh (Enderman, Blaze, Boss...) tăng &ax2.2 tỉ lệ&7!",
                     "&7• Đào quặng rơi Tinh Thiết, chặt gỗ rơi Mộc Linh."));
-            m.dat(16, Menu.o(Material.BEACON, "&b4. Triều Không Gian & Chủ Thành",
-                    "&7• Gõ &f/spam &7để đến ngay Chủ Thành an toàn.",
+            m.dat(24, Menu.o(Material.ENDER_CHEST, "&5&l7. Linh Bảo Các (/quayruong)",
+                    "&8&m────────────────────",
+                    "&7• Quay rương kỳ ngộ săn vật phẩm quý hiếm,",
+                    "&7  bí tịch công pháp, phù & lượng lớn linh thạch.",
+                    "",
+                    "&e▸ Bấm để mở /quayruong"), t -> quayRuong(p));
+        } else if (trangHienTai == 3) {
+            m.dat(10, Menu.o(Material.BEACON, "&b&l1. Chủ Thành Oriental Dragon (/spam)",
+                    "&8&m────────────────────",
+                    "&7• Gõ &f/spam &7để dịch chuyển về Chủ Thành an toàn.",
                     "&7• Gặp 5 NPC bất tử: &6Luyện Khí Sư&7, &aĐan Dược Sư&7,",
-                    "&7  &5Chợ Đen&7, &eTiền Trang&7, &bDẫn Lộ Nhân&7."));
+                    "&7  &5Chợ Đen&7, &eTiền Trang&7, &bDẫn Lộ Nhân&7.",
+                    "&7• Ghé lần đầu mở khóa danh hiệu &d[Tiên Thành Khách]&7.",
+                    "",
+                    "&e▸ Bấm để về Chủ Thành"), t -> { p.closeInventory(); pl.khongGian.denChuThanh(p); });
+            m.dat(12, Menu.o(Material.COMPASS, "&a&l2. Triều Không Gian & RTP",
+                    "&8&m────────────────────",
+                    "&7• &f/khonggian &7- Menu dịch chuyển các khu vực Tu Tiên.",
+                    "&7• &f/rtp &7- Random spawn thế giới chính phạm vi &e10M block&7.",
+                    "",
+                    "&e▸ Bấm để mở /khonggian"), t -> khongGianMenu(p));
+            m.dat(14, Menu.o(Material.GOLD_INGOT, "&e&l3. Cửa Hàng & Chợ Đen",
+                    "&8&m────────────────────",
+                    "&7• &f/shop &7- Mua bán toàn bộ khối & tài nguyên Minecraft.",
+                    "&7• &f/tushop &7- Cửa hàng đan dược & vật phẩm Tu Tiên.",
+                    "&7• &f/choden &7- Chợ đen đổi giá biến động mỗi giờ.",
+                    "",
+                    "&e▸ Bấm để mở /shop"), t -> { p.closeInventory(); pl.shopKhoi.mo(p, 0, 0); });
+            m.dat(16, Menu.o(Material.EMERALD, "&2&l4. Ví Linh Thạch (/linhthach)",
+                    "&8&m────────────────────",
+                    "&7• Cất giữ Linh Thạch an toàn tránh rơi mất khi chết.",
+                    "&7• Đồng bộ & quy đổi tiền server (Vault) nhanh chóng.",
+                    "",
+                    "&e▸ Bấm để mở /linhthach"), t -> viLinhThach(p));
+            m.dat(20, Menu.o(Material.WRITABLE_BOOK, "&d&l5. Nhiệm Vụ & Điểm Danh",
+                    "&8&m────────────────────",
+                    "&7• &f/nhiemvu &7- Nhiệm vụ ngày, tuần & chính tuyến",
+                    "&7  (có thể thưởng &dBí Tịch Thần Thông&7!).",
+                    "&7• &f/diemdanh &7- Quà hằng ngày: Linh Thạch & Phù miễn phí.",
+                    "",
+                    "&e▸ Bấm để mở /nhiemvu"), t -> { p.closeInventory(); pl.nhiemVu.menu(p); });
+            m.dat(22, Menu.o(Material.GOLDEN_HELMET, "&6&l6. Bảng Xếp Hạng (/bxh)",
+                    "&8&m────────────────────",
+                    "&7• Xem top cảnh giới & tu vi các đạo hữu đang online.",
+                    "",
+                    "&e▸ Bấm để mở /bxh"), t -> bxh(p));
+            m.dat(24, Menu.o(Material.BOOKSHELF, "&5&l7. Tàng Kinh Các (/tangkinh)",
+                    "&8&m────────────────────",
+                    "&7• Mua công pháp chuyển tu, &bBí Tịch Pháp Thuật",
+                    "&7  và &dBí Tịch Thần Thông &7để xây dựng lưu phái riêng.",
+                    "",
+                    "&e▸ Bấm để mở /tangkinh"), t -> tangKinhCac(p));
         } else {
-            m.dat(10, Menu.o(Material.COMMAND_BLOCK, "&bDanh Sách Lệnh Cơ Bản",
-                    "&f/menu &7- Mở bảng tổng hợp",
-                    "&f/tuvi &7- Thông tin cá nhân, chỉ số, tiềm năng",
-                    "&f/kynang &7- Kỹ năng (Java: Shift+F | Bedrock: /kynang <tên>)",
-                    "&f/nghe &7- Bảng 10 kỹ nghệ",
-                    "&f/danhhieu &7- Chọn danh hiệu chat & tab",
-                    "&f/nangcap &7- Cường hóa trang bị Luyện Khí"));
-            m.dat(12, Menu.o(Material.COMPASS, "&aLệnh Di Chuyển & Giao Dịch",
-                    "&f/spam &7- Dịch chuyển về Chủ Thành",
-                    "&f/khonggian &7- Menu Triều Không Gian",
-                    "&f/tushop &7- Cửa hàng đan dược",
-                    "&f/choden &7- Chợ đen đổi giá mỗi giờ",
-                    "&f/linhthach &7- Ví linh thạch & đổi tiền server",
-                    "&f/diemdanh &7- Nhận quà hằng ngày | &f/bxh &7- BXH"));
-            m.dat(22, Menu.o(Material.HEART_OF_THE_SEA, "&dTính Năng v1.6.0",
-                    "&f/phabao &7- Luyện chế, tế luyện pháp bảo | &f/khamngoc",
-                    "&f/luyendan &7- Hái linh thảo, luyện đan",
-                    "&f/tui &7- Túi trữ vật 27–54 ô theo cảnh giới",
-                    "&f/nhiemvu &7- Nhiệm vụ ngày & tuần",
+            m.dat(10, Menu.o(Material.COMMAND_BLOCK, "&b&lLệnh Cơ Bản & Tu Luyện",
+                    "&8&m────────────────────",
+                    "&f/menu &7- Bảng tổng hợp | &f/hd &7- Hướng dẫn này",
+                    "&f/sachhd &7- Nhận sách nhập môn",
+                    "&f/tuvi &7- Thông tin & chỉ số | &f/bangtuvi &7- Bảng phải",
+                    "&f/tuluyen &7- Ngồi thiền | &f/sit &7- Ngồi nghỉ",
+                    "&f/dotpha &7- Đột phá | &f/dokiep &7- Độ kiếp",
+                    "&f/nghe &7- 10 kỹ nghệ | &f/danhhieu &7- Danh hiệu"));
+            m.dat(12, Menu.o(Material.IRON_SWORD, "&6&lLệnh Chiến Đấu & Kỹ Năng",
+                    "&8&m────────────────────",
+                    "&f/kynang &7- Pháp thuật (1–4) | &f/thanthong &7- Thần thông",
                     "&f/noitai &7- Nội tại bị động & liên chiêu",
-                    "&7Shift+Q khi cầm kiếm/pháp bảo: đổi kỹ năng nhanh"));
-            m.dat(14, Menu.o(Material.REDSTONE, "&cLệnh OP Riêng (Quản Trị)",
-                    "&f/ttop reload &7- Tải lại config",
+                    "&f/phihanh &7| &f/ngukhi &7| &f/ngukiem &7| &f/bay",
+                    "&f/uyap &7- Uy áp (0 LL) | &f/tubao &7- Tự bạo 300%",
+                    "&f/luuphai &7- Lưu phái | &f/tangkinh &7- Tàng Kinh Các"));
+            m.dat(14, Menu.o(Material.CHEST_MINECART, "&a&lLệnh Trang Bị & Vật Phẩm",
+                    "&8&m────────────────────",
+                    "&f/nangcap &7- Cường hóa trang bị (+0 → +10)",
+                    "&f/phabao &7- Luyện chế, tế luyện pháp bảo",
+                    "&f/khamngoc &7- Khảm & tháo linh ngọc",
+                    "&f/luyendan &7- Lò luyện đan dược",
+                    "&f/tui &7- Túi trữ vật | &f/quayruong &7- Quay rương"));
+            m.dat(16, Menu.o(Material.ENDER_PEARL, "&e&lLệnh Di Chuyển, Shop & XH",
+                    "&8&m────────────────────",
+                    "&f/spam &7- Chủ Thành | &f/khonggian &7- Triều Không Gian",
+                    "&f/rtp &7- Dịch chuyển ngẫu nhiên 10M block",
+                    "&f/shop &7- Shop khối | &f/tushop &7- Shop tu tiên",
+                    "&f/choden &7- Chợ đen | &f/linhthach &7- Ví linh thạch",
+                    "&f/nhiemvu &7- Nhiệm vụ | &f/diemdanh &7- Điểm danh | &f/bxh"));
+            m.dat(20, Menu.o(Material.REDSTONE, "&c&lLệnh OP: Quản Trị & Chỉnh Sửa",
+                    "&8&m────────────────────",
+                    "&f/ttop reload &7- Tải lại config.yml & menus.yml",
+                    "&f/ttop menu &7- GUI chỉnh sửa 23 menu",
+                    "&f/ttop gia &7(hoặc &f/ttgia&7) - Set giá đồ & khối",
+                    "&f/ttop sync &7- Kiểm tra Vault, PAPI, Triều Không Gian",
+                    "&f/ttop test &7| &f/ttop nocd &7- Test & xóa hồi chiêu",
+                    "&f/ttop yeuthu &7- Quản lý yêu thú & giới hạn cảnh giới"));
+            m.dat(22, Menu.o(Material.NETHERITE_INGOT, "&4&lLệnh OP: Người Chơi & Chủ Thành",
+                    "&8&m────────────────────",
                     "&f/ttop give <người> <vật phẩm> [sl]",
                     "&f/ttop set <người> <cảnh giới> <tầng>",
-                    "&f/ttop title <người> <danh hiệu>",
-                    "&f/ttop rebuildcity &7- Xây lại Chủ Thành & NPC",
-                    "&f/ttop npc spawn <loại>|remove|list|clear"));
-            m.dat(16, Menu.o(Material.SUNFLOWER, "&eMẹo Tân Thủ",
-                    "&7• Mỗi ngày gõ &f/diemdanh &7để nhận Linh Thạch & Phù.",
-                    "&7• Cất Linh Thạch vào ví bằng &f/linhthach gui&7.",
-                    "&7• Đừng quên ghé &f/spam &7gặp Luyện Khí Sư sớm nhất",
-                    "&7  để đổi Kiếm Gỗ buff cày quái cực nhanh!"));
+                    "&f/ttop addtuvi | addlt | setlc | title | book | skill",
+                    "&f/ttop city &7| &f/ttop rebuildcity &7| &f/ttop setspawn",
+                    "&f/ttop npc spawn <loại>|move|remove|list|clear",
+                    "&f/ttop choden &7- Quản lý chợ đen"));
+            m.dat(24, Menu.o(Material.SUNFLOWER, "&e&lLộ Trình Tân Thủ Nhanh",
+                    "&8&m────────────────────",
+                    "&71. &f/diemdanh &7nhận quà & cất vào &f/linhthach&7.",
+                    "&72. &f/spam &7gặp Luyện Khí Sư đổi Kiếm Gỗ buff.",
+                    "&73. Luyện &f/nghe &7đủ 100 cấp → mở Linh Căn.",
+                    "&74. &f/tuluyen &7gần Thạch Anh Tím (Shift để đứng dậy).",
+                    "&75. Mở &f/kynang &7& &f/thanthong &7phối chiêu săn quái!"));
         }
 
-        if (trang > 0) m.dat(38, Menu.o(Material.ARROW, "&e← Trang trước"), t -> huongDan(p, trang - 1));
-        m.dat(40, Menu.o(Material.NETHER_STAR, "&bVề /menu"), t -> menuTong(p));
-        if (trang < 2) m.dat(42, Menu.o(Material.ARROW, "&eTrang sau →"), t -> huongDan(p, trang + 1));
+        if (trangHienTai > 0) m.dat(38, Menu.o(Material.ARROW, "&e← Trang trước (" + trangHienTai + "/" + TONG_TRANG + ")"), t -> huongDan(p, trangHienTai - 1));
+        m.dat(40, Menu.o(Material.NETHER_STAR, "&b&lVề /menu &8(" + (trangHienTai + 1) + "/" + TONG_TRANG + ")"), t -> menuTong(p));
+        if (trangHienTai < TONG_TRANG - 1) m.dat(42, Menu.o(Material.ARROW, "&eTrang sau (" + (trangHienTai + 2) + "/" + TONG_TRANG + ") →"), t -> huongDan(p, trangHienTai + 1));
         vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("hd", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -224,7 +442,7 @@ final class GiaoDien {
     void danhHieu(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         boolean op = p.hasPermission("tutien.admin");
-        Menu m = new Menu("&8Chọn Danh Hiệu Chat & Tab", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("danhhieu", "&8Chọn Danh Hiệu Chat & Tab") : "&8Chọn Danh Hiệu Chat & Tab", 4);
         int slot = 10;
         for (DanhHieu d : DanhHieu.values()) {
             while (slot % 9 == 0 || slot % 9 == 8) slot++;
@@ -248,6 +466,7 @@ final class GiaoDien {
         m.dat(30, Menu.o(Material.ARROW, "&7← Về Tu Vi"), t -> tuVi(p, p));
         m.dat(32, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("danhhieu", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -256,7 +475,7 @@ final class GiaoDien {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         Luat l = pl.luat; Luat.ChiSo c = l.chiSoTong(p, n);
         TrangBi.ChiSoTrangBi tb = TrangBi.congDon(p);
-        Menu m = new Menu("&b&l✦ TU VI & CHỈ SỐ: &f" + p.getName() + " &b&l✦", 6); boolean minh = xem.equals(p);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("tuvi", "&b&l✦ TU VI & CHỈ SỐ: &f" + p.getName() + " &b&l✦") : "&b&l✦ TU VI & CHỈ SỐ: &f" + p.getName() + " &b&l✦", 6); boolean minh = xem.equals(p);
         List<String> d = new ArrayList<>();
         d.add("&8&m────────────────────");
         d.add("&7▸ Danh hiệu: " + n.layDanhHieu().tag);
@@ -344,6 +563,7 @@ final class GiaoDien {
             m.dat(52, Menu.o(Material.ENDER_EYE, "&5Chợ Đen (/choden)", "&7Đổi sau &e" + pl.choDen.conPhut() + " phút"), t -> choDen(p));
         }
         vien(m, 6);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("tuvi", m, xem);
         xem.openInventory(m.getInventory());
     }
     private static String co(boolean b) { return b ? "&asẵn sàng" : "&8chưa dùng"; }
@@ -356,7 +576,7 @@ final class GiaoDien {
         int soBaoHo = pl.demVatPham(p, VatPham.PHU_BAO_HO);
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
 
-        Menu m = new Menu("&8Lò Cường Hóa Luyện Khí (/nangcap)", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("nangcap", "&8Lò Cường Hóa Luyện Khí (/nangcap)") : "&8Lò Cường Hóa Luyện Khí (/nangcap)", 4);
         if (loai == null) {
             m.dat(13, Menu.o(Material.BARRIER, "&cChưa cầm trang bị Luyện Khí!",
                     "&7Hãy cầm &eKiếm Gỗ &7hoặc &eGiáp Da Luyện Khí",
@@ -434,13 +654,14 @@ final class GiaoDien {
                 "&7Phù Bảo Hộ: &b" + soBaoHo,
                 "&7Linh Thạch ví: &b" + T.so(n.vi)));
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("nangcap", m, p);
         p.openInventory(m.getInventory());
     }
 
     // ==================== NPC LUYỆN KHÍ SƯ (TRAO ĐỔI TRANG BỊ SIÊU BUFF) ====================
     void npcLuyenKhi(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        Menu m = new Menu("&6&lLuyện Khí Sư - Trao Đổi Trang Bị", 6);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("luyenkhi", "&6&lLuyện Khí Sư - Trao Đổi Trang Bị") : "&6&lLuyện Khí Sư - Trao Đổi Trang Bị", 6);
 
         // Hàng 1: Kiếm Gỗ Luyện Khí (4 phẩm cấp)
         themGoi(m, p, n, 10, TrangBi.Loai.KIEM_GO, TrangBi.Pham.HA, 20, VatPham.MOC_LINH, 3, VatPham.TINH_THIET, 2);
@@ -471,6 +692,7 @@ final class GiaoDien {
         m.dat(40, Menu.o(Material.ANVIL, "&e&lMở Lò Cường Hóa (/nangcap)", "&7Dùng Phù Nâng Cấp để cộng +1 → +10"), t -> nangCap(p));
         m.dat(49, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 6);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("luyenkhi", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -528,14 +750,12 @@ final class GiaoDien {
         if (chuoi > 7) chuoi = 1;
         final int chuoiF = chuoi;
 
-        long thuongLt = 15L * chuoiF;
         int thuongPhu = chuoiF >= 5 ? 2 : 1;
 
-        Menu m = new Menu("&8Điểm Danh Hằng Ngày", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("diemdanh", "&8Điểm Danh Hằng Ngày") : "&8Điểm Danh Hằng Ngày", 4);
         m.dat(13, Menu.o(daNhan ? Material.MINECART : Material.CHEST_MINECART,
                 daNhan ? "&a✔ Hôm nay đã điểm danh!" : "&e&lBấm Nhận Quà Ngày " + chuoiF + "/7",
                 "&7Phần thưởng:",
-                "&7• &b+" + thuongLt + " hạ phẩm linh thạch (ví)",
                 "&7• &e+" + thuongPhu + " Phù Nâng Cấp",
                 chuoiF == 7 ? "&6• +1 Phù Bảo Hộ (Thưởng ngày 7!)" : "&7• Ngày 7 tặng thêm &bPhù Bảo Hộ",
                 "",
@@ -543,16 +763,16 @@ final class GiaoDien {
                 daNhan ? null : t -> {
                     n.ngayDiemDanh = homNay;
                     n.chuoiDiemDanh = chuoiF;
-                    n.vi += thuongLt;
                     pl.cho(p, VatPham.PHU_NANG_CAP.tao(thuongPhu));
                     if (chuoiF == 7) pl.cho(p, VatPham.PHU_BAO_HO.tao(1));
                     pl.kho.luu(n);
                     HieuUng.dotPha(p);
-                    T.gui(p, "&a✦ Điểm danh ngày " + chuoiF + "/7! Nhận &b+" + thuongLt + " LT &avà &e+" + thuongPhu + " Phù Nâng Cấp&a!");
+                    T.gui(p, "&a✦ Điểm danh ngày " + chuoiF + "/7! Nhận &e+" + thuongPhu + " Phù Nâng Cấp&a!");
                     diemDanh(p);
                 });
         m.dat(31, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("diemdanh", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -570,7 +790,7 @@ final class GiaoDien {
             if (t != 0) return t;
             return Double.compare(b.getValue().tuVi, a.getValue().tuVi);
         });
-        Menu m = new Menu("&6&lBảng Xếp Hạng Tu Vi (Online)", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("bxh", "&6&lBảng Xếp Hạng Tu Vi (Online)") : "&6&lBảng Xếp Hạng Tu Vi (Online)", 4);
         int slot = 10;
         for (int i = 0; i < Math.min(ds.size(), 14); i++) {
             while (slot % 9 == 0 || slot % 9 == 8) slot++;
@@ -585,11 +805,13 @@ final class GiaoDien {
         }
         m.dat(31, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("bxh", m, p);
         p.openInventory(m.getInventory());
     }
 
     // ==================== /KHONGGIAN ====================
     void khongGianMenu(Player p) {
+        if (pl.menuEditor != null) { pl.menuEditor.moMenuTuyBien(p, "khonggian"); return; }
         Menu m = new Menu("&5&lTriều Không Gian - Dịch Chuyển", 4);
         m.dat(11, Menu.o(Material.BEACON, "&b&lChủ Thành (/spam)",
                 "&7Quảng trường an toàn trên tiên đảo",
@@ -606,7 +828,7 @@ final class GiaoDien {
     // ==================== CÁC MENU GỐC (GIỮ NGUYÊN & LIÊN KẾT /MENU) ====================
     void nghe(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        Menu m = new Menu("&8Kỹ nghệ: " + n.tongNghe() + "/" + pl.luat.mocDaiThanh() + " cấp", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("nghe", "&8Kỹ nghệ: " + n.tongNghe() + "/" + pl.luat.mocDaiThanh() + " cấp") : "&8Kỹ nghệ: " + n.tongNghe() + "/" + pl.luat.mocDaiThanh() + " cấp", 4);
         int[] o = {10, 11, 12, 13, 14, 19, 20, 21, 22, 23};
         for (KyNghe k : KyNghe.values()) {
             int i = k.ordinal();
@@ -616,6 +838,7 @@ final class GiaoDien {
         m.dat(30, Menu.o(Material.ARROW, "&7← Về Tu Vi"), t -> tuVi(p, p));
         m.dat(32, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("nghe", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -624,7 +847,7 @@ final class GiaoDien {
         String tienNang = pl.getConfig().getString("ky-nang.tien-nang", "LINH_THACH");
         long heSo = Math.max(1, pl.getConfig().getLong("ky-nang.he-so-gia", 1));
         double maxLl = pl.luat.chiSoTong(p, n).linhLuc();
-        Menu m = new Menu("&b&l✦ GÁN PHÁP THUẬT (1-4) · &e" + n.diemKyNang + " ĐIỂM &b&l✦", 6);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("kynang", "&b&l✦ GÁN PHÁP THUẬT (1-4) · &e" + n.diemKyNang + " ĐIỂM &b&l✦") : "&b&l✦ GÁN PHÁP THUẬT (1-4) · &e" + n.diemKyNang + " ĐIỂM &b&l✦", 6);
 
         // Vách ngăn giữa danh sách sách (trái) và cột trang bị (phải)
         ItemStack vach = Menu.o(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "&b| &7Cột Trang Bị →");
@@ -733,13 +956,14 @@ final class GiaoDien {
         vi(p, m, 49);
         m.dat(51, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 6);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("kynang", m, p);
         p.openInventory(m.getInventory());
     }
 
     // ==================== /THANTHONG (GÁN Ô Z / X / C / V / B) ====================
     void thanThong(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        Menu m = new Menu("&d&l✦ GÁN THẦN THÔNG (Z/X/C/V/B) · &e" + n.diemKyNang + "Đ &d&l✦", 6);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("thanthong", "&d&l✦ GÁN THẦN THÔNG (Z/X/C/V/B) · &e" + n.diemKyNang + "Đ &d&l✦") : "&d&l✦ GÁN THẦN THÔNG (Z/X/C/V/B) · &e" + n.diemKyNang + "Đ &d&l✦", 6);
 
         ItemStack vach = Menu.o(Material.MAGENTA_STAINED_GLASS_PANE, "&d| &7Cột Trang Bị Z/X/C/V/B →");
         for (int r = 0; r <= 4; r++) m.dat(r * 9 + 6, vach, null);
@@ -847,6 +1071,7 @@ final class GiaoDien {
         vi(p, m, 49);
         m.dat(51, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 6);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("thanthong", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -866,7 +1091,7 @@ final class GiaoDien {
     // ==================== /NOITAI (BẬT/TẮT KỸ NĂNG BỊ ĐỘNG) ====================
     void noiTai(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        Menu m = new Menu("&6&l✦ BẬT/TẮT BỊ ĐỘNG " + n.noiTaiDeo.size() + "/" + NoiTai.DEO_MAX + " · &e" + n.diemKyNang + "Đ &6&l✦", 5);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("noitai", "&6&l✦ BẬT/TẮT BỊ ĐỘNG " + n.noiTaiDeo.size() + "/" + NoiTai.DEO_MAX + " · &e" + n.diemKyNang + "Đ &6&l✦") : "&6&l✦ BẬT/TẮT BỊ ĐỘNG " + n.noiTaiDeo.size() + "/" + NoiTai.DEO_MAX + " · &e" + n.diemKyNang + "Đ &6&l✦", 5);
 
         ItemStack vach = Menu.o(Material.ORANGE_STAINED_GLASS_PANE, "&6| &7Ô Đang Bật →");
         for (int r = 1; r <= 3; r++) m.dat(r * 9 + 6, vach, null);
@@ -958,6 +1183,7 @@ final class GiaoDien {
         m.dat(39, Menu.o(Material.BOOKSHELF, "&dMua Tâm Pháp Bị Động"), t -> shopBiTich(p, BiTich.Loai.NOITAI));
         m.dat(40, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("noitai", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -980,7 +1206,7 @@ final class GiaoDien {
     void shop(Player p) {
         List<Map<?, ?>> ds = pl.getConfig().getMapList("shop");
         NguoiChoi n = pl.kho.lay(p.getUniqueId());
-        Menu m = new Menu("&8Cửa hàng tu tiên", 5);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("tushop", "&8Cửa hàng tu tiên") : "&8Cửa hàng tu tiên", 5);
         int slot = 10;
         for (int i = 0; i < Math.min(ds.size(), 21); i++) {
             String vp = String.valueOf(ds.get(i).get("vat-pham"));
@@ -998,10 +1224,15 @@ final class GiaoDien {
                 if (pl.giaoDich(p, vp, sl, gia * sl, tien)) shop(p);
             });
         }
+        m.dat(37, Menu.o(Material.GRASS_BLOCK, "&aShop Khối MC (/shop)", "&7Mua bán toàn bộ khối & tài nguyên"), t -> pl.shopKhoi.mo(p, 0, 0));
         m.dat(38, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vi(p, m, 40);
         m.dat(42, Menu.o(Material.ENDER_EYE, "&5Chợ Đen (/choden)", "&7Hàng hiếm đổi giá mỗi &e" + pl.choDen.conPhut() + " phút"), t -> choDen(p));
+        if (p.hasPermission("tutien.admin")) {
+            m.dat(43, Menu.o(Material.ANVIL, "&6&lSet Giá (OP)", "&eMở menu chỉnh giá đồ Tu Tiên & MC"), t -> pl.giaEditor.moChinh(p));
+        }
         vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("tushop", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -1010,7 +1241,7 @@ final class GiaoDien {
         List<ChoDen.Hang> ds = pl.choDen.hang();
         long ky = pl.choDen.ky();
         NguoiChoi n = pl.kho.lay(p.getUniqueId());
-        Menu m = new Menu("&0Chợ đen - đổi hàng sau " + pl.choDen.conPhut() + "p", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("choden", "&0Chợ đen - đổi hàng sau " + pl.choDen.conPhut() + "p") : "&0Chợ đen - đổi hàng sau " + pl.choDen.conPhut() + "p", 4);
         for (int i = 0; i < Math.min(ds.size(), 21); i++) {
             ChoDen.Hang h = ds.get(i);
             int k = i;
@@ -1032,20 +1263,22 @@ final class GiaoDien {
         vi(p, m, 31);
         m.dat(33, Menu.o(Material.CLOCK, "&eThời Gian Đổi Hàng", "&7Còn &f" + pl.choDen.conPhut() + " phút", "&7Kho hàng dùng chung toàn server"), null);
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("choden", m, p);
         p.openInventory(m.getInventory());
     }
 
     void viLinhThach(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        double giaBan = pl.getConfig().getDouble("linh-thach.gia-ban", 100);
-        double giaMua = pl.getConfig().getDouble("linh-thach.gia-mua", 0);
-        Menu m = new Menu("&8Ví Linh Thạch & Đồng Bộ Tiền", 4);
+        double giaBan = pl.getConfig().getDouble("linh-thach.gia-ban", 10000);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("linhthach", "&8Ví Linh Thạch & Đồng Bộ Tiền") : "&8Ví Linh Thạch & Đồng Bộ Tiền", 4);
         m.dat(4, Menu.o(Material.GOLD_INGOT, "&e&lTổng Quan Tài Sản",
                 "&7Linh thạch trong ví: &b" + T.so(n.vi) + " hạ phẩm",
                 pl.tien.co() ? "&7Tiền server (" + pl.tien.ten() + "): &e" + T.so(pl.tien.du(p)) : "&cChưa kết nối Vault/Economy",
                 "&7Nguồn tiền tệ: &f" + pl.tien.nguon(),
-                giaBan > 0 ? "&7Bán: &b1 LT &7→ &e" + T.so(giaBan) + " " + pl.tien.ten() : "&8Đang tắt bán LT",
-                giaMua > 0 ? "&7Mua: &e" + T.so(giaMua) + " " + pl.tien.ten() + " &7→ &b1 LT" : "&8Đang tắt mua LT"), null);
+                "&7Quy đổi: &f1 Thượng = 10 Trung = 100 Hạ",
+                giaBan > 0 ? "&7Bán: &b1 Hạ Phẩm &7→ &e" + T.so(giaBan) + " " + pl.tien.ten() : "&8Đang tắt bán LT",
+                "&cShop KHÔNG bán lại Linh Thạch",
+                "&8Nguồn duy nhất: đào quặng kim cương (1%/0.1%/0.01%)"), null);
 
         m.dat(10, Menu.o(Material.HOPPER, "&bGửi Hết Linh Thạch", "&7Cất toàn bộ linh thạch trong túi vào ví"), t -> {
             pl.guiHetLinhThach(p, n); viLinhThach(p);
@@ -1058,24 +1291,32 @@ final class GiaoDien {
             int sl = t.isRightClick() ? 16 : 1;
             pl.rutLinhThach(p, n, VatPham.LINH_THACH_TRUNG, sl); viLinhThach(p);
         });
+        m.dat(13, VatPham.LINH_THACH_THUONG.tao(1), t -> {
+            int sl = t.isRightClick() ? 16 : 1;
+            pl.rutLinhThach(p, n, VatPham.LINH_THACH_THUONG, sl); viLinhThach(p);
+        });
 
         m.dat(15, Menu.o(Material.SUNFLOWER, "&aBán LT → Tiền Server",
-                giaBan > 0 ? "&7Tỉ giá: &b1 LT &7→ &e" + T.so(giaBan) : "&cĐã tắt",
-                "&7Chuột trái: bán 1 LT", "&7Shift: bán 10 LT", "&7Chuột phải: bán 64 LT"), t -> {
+                giaBan > 0 ? "&7Tỉ giá: &b1 Hạ Phẩm &7→ &e" + T.so(giaBan) + " " + pl.tien.ten() : "&cĐã tắt",
+                "&71 Trung Phẩm (10 hạ) → &e" + T.so(giaBan * 10),
+                "&71 Thượng Phẩm (100 hạ) → &e" + T.so(giaBan * 100),
+                "&7Chuột trái: bán 1 Hạ Phẩm", "&7Shift: bán 10 Hạ Phẩm", "&7Chuột phải: bán 64 Hạ Phẩm"), t -> {
             int sl = t.isRightClick() ? 64 : (t.isShiftClick() ? 10 : 1);
             pl.doiLinhThach(p, n, true, sl); viLinhThach(p);
         });
-        m.dat(16, Menu.o(Material.EMERALD_BLOCK, "&eMua LT bằng Tiền Server",
-                giaMua > 0 ? "&7Tỉ giá: &e" + T.so(giaMua) + " &7→ &b1 LT" : "&cĐã tắt",
-                "&7Chuột trái: mua 1 LT", "&7Shift: mua 10 LT", "&7Chuột phải: mua 64 LT"), t -> {
-            int sl = t.isRightClick() ? 64 : (t.isShiftClick() ? 10 : 1);
-            pl.doiLinhThach(p, n, false, sl); viLinhThach(p);
-        });
+        m.dat(16, Menu.o(Material.BARRIER, "&cShop Không Bán Linh Thạch",
+                "&7Linh thạch cực kỳ khan hiếm!",
+                "&7Chỉ kiếm được khi đào quặng kim cương tự nhiên:",
+                "&7• Hạ phẩm: &b1% &8(không phụ thuộc Gia Tài)",
+                "&7• Trung phẩm: &d0.1% &8(= 10 Hạ phẩm)",
+                "&7• Thượng phẩm: &50.01% &8(= 10 Trung phẩm)"), null);
 
-        m.dat(29, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
-        m.dat(31, Menu.o(Material.EMERALD, "&aMở Cửa Hàng"), t -> shop(p));
-        m.dat(33, Menu.o(Material.ENDER_EYE, "&5Mở Chợ Đen"), t -> choDen(p));
+        m.dat(28, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
+        m.dat(30, Menu.o(Material.GRASS_BLOCK, "&aShop Khối Minecraft (/shop)", "&7Mua bán toàn bộ khối & tài nguyên"), t -> pl.shopKhoi.mo(p, 0, 0));
+        m.dat(32, Menu.o(Material.EMERALD, "&aCửa Hàng Tu Tiên (/tushop)"), t -> shop(p));
+        m.dat(34, Menu.o(Material.ENDER_EYE, "&5Chợ Đen (/choden)"), t -> choDen(p));
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("linhthach", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -1091,7 +1332,7 @@ final class GiaoDien {
     void luuPhaiMenu(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         LuuPhai cur = n.layLuuPhai();
-        Menu m = new Menu("&b&l✦ " + Lang.raw("path_choose_title", "Ngũ Đại Lưu Phái") + " ✦", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("luuphai", "&b&l✦ " + Lang.raw("path_choose_title", "Ngũ Đại Lưu Phái") + " ✦") : "&b&l✦ " + Lang.raw("path_choose_title", "Ngũ Đại Lưu Phái") + " ✦", 4);
         int[] slots = {10, 12, 14, 16, 22};
         LuuPhai[] all = LuuPhai.values();
         for (int i = 0; i < all.length; i++) {
@@ -1117,13 +1358,14 @@ final class GiaoDien {
             T.gui(p, "&aĐã nhận " + Lang.raw("book_title", "Tu tiên nhập môn bảo điển") + "!");
         });
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("luuphai", m, p);
         p.openInventory(m.getInventory());
     }
 
     // ==================== /TANGKINH (CÔNG PHÁP & CHUYỂN TU) ====================
     void tangKinhCac(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        Menu m = new Menu("&d&l✦ " + Lang.raw("city_district_scripture", "Tàng Kinh Các") + " ✦", 5);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("tangkinh", "&d&l✦ " + Lang.raw("city_district_scripture", "Tàng Kinh Các") + " ✦") : "&d&l✦ " + Lang.raw("city_district_scripture", "Tàng Kinh Các") + " ✦", 5);
         long gia = pl.getConfig().getLong("chuyen-tu.gia-lt", 200);
         int[] slots = {10, 12, 14, 16, 22};
         LuuPhai[] all = LuuPhai.values();
@@ -1179,6 +1421,7 @@ final class GiaoDien {
         m.dat(40, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vi(p, m, 42);
         vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("tangkinh", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -1259,7 +1502,7 @@ final class GiaoDien {
     // ==================== /QUAYRUONG (LINH BẢO CÁC - GACHA) ====================
     void quayRuong(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        Menu m = new Menu("&b&l✦ " + Lang.raw("gacha_title", "Linh Bảo Các · Kỳ Ngộ") + " ✦", 4);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("quayruong", "&b&l✦ " + Lang.raw("gacha_title", "Linh Bảo Các · Kỳ Ngộ") + " ✦") : "&b&l✦ " + Lang.raw("gacha_title", "Linh Bảo Các · Kỳ Ngộ") + " ✦", 4);
         m.dat(11, Menu.o(Material.CHEST, "&a&l" + Lang.raw("gacha_tier_1", "Phàm phẩm bảo rương"),
                 "&7Giá: &b15 hạ phẩm LT",
                 "&7Rơi: Đan dược, vật liệu, Phù Nâng Cấp",
@@ -1275,6 +1518,7 @@ final class GiaoDien {
         m.dat(31, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> menuTong(p));
         vi(p, m, 33);
         vien(m, 4);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("quayruong", m, p);
         p.openInventory(m.getInventory());
     }
 
@@ -1302,7 +1546,7 @@ final class GiaoDien {
             else if (roll < 45) { reward = TrangBi.tao(TrangBi.Loai.AO_DA, TrangBi.Pham.CUC, 2); rare = true; }
             else if (roll < 70) { reward = CongPhap.tao(LuuPhai.values()[r.nextInt(LuuPhai.values().length)], true); rare = true; }
             else if (roll < 88) { reward = VatPham.TAY_LINH_DAN.tao(1); rare = true; }
-            else { reward = VatPham.LINH_THACH_TRUNG.tao(3); }
+            else { reward = VatPham.PHU_BAO_HO.tao(2); }
         }
         rewardName = reward.hasItemMeta() && reward.getItemMeta().hasDisplayName() ? reward.getItemMeta().getDisplayName() : reward.getType().name();
         pl.cho(p, reward);

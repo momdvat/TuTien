@@ -13,8 +13,11 @@ import java.util.*;
 
 public final class TuTienPlugin extends JavaPlugin {
     Luat luat; Kho kho; Tien tien = new Tien() {}; TuLuyen tuLuyen; DoKiep doKiep; ThiTrien thiTrien; PhiHanh phiHanh;
+    VanKiem vanKiem; UyAp uyAp; PhapThien phapThien; LoiHai loiHai;
+    HaiMang haiMang; PhapKhi phapKhi; PhuLuc phuLuc; LuyenKhiMenu luyenKhiMenu;
     ChoDen choDen; GiaoDien giaoDien; MenuEditor menuEditor; TrieuKhongGian khongGian;
-    PhaBao phaBao; TuiTruVat tui; LuyenDan luyenDan; NpcTuTien npc; NhiemVu nhiemVu; YamlConfiguration linhDia;
+    ShopKhoi shopKhoi; GiaEditor giaEditor; CongCuPhamNhan congCu;
+    PhaBao phaBao; TuiTruVat tui; LuyenDan luyenDan; NpcTuTien npc; NhiemVu nhiemVu; YeuThu yeuThu; YamlConfiguration linhDia;
     private Attribute mauMax; private final Map<UUID, BossBar> thanh = new HashMap<>(); private int dem;
 
     @Override public void onEnable() {
@@ -26,6 +29,7 @@ public final class TuTienPlugin extends JavaPlugin {
         CongPhap.KEY_RESPEC = new NamespacedKey(this, "tt_chuyen_tu");
         BiTich.KEY_LOAI = new NamespacedKey(this, "tt_bitich_loai");
         BiTich.KEY_MA = new NamespacedKey(this, "tt_bitich_ma");
+        CongCuPhamNhan.KEY_LOAI = new NamespacedKey(this, "tt_cong_cu_pn");
         saveDefaultConfig();
         Lang.init(this);
         luat = new Luat(getConfig());
@@ -34,10 +38,14 @@ public final class TuTienPlugin extends JavaPlugin {
         if (mauMax == null) mauMax = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("generic.max_health"));
         linhDia = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "linhdia.yml"));
         kho = new Kho(this); tuLuyen = new TuLuyen(this); doKiep = new DoKiep(this);
-        thiTrien = new ThiTrien(this); phiHanh = new PhiHanh(this); choDen = new ChoDen(this); giaoDien = new GiaoDien(this);
+        thiTrien = new ThiTrien(this); phiHanh = new PhiHanh(this); vanKiem = new VanKiem(this); uyAp = new UyAp(this); phapThien = new PhapThien(this); loiHai = new LoiHai(this); haiMang = new HaiMang(this); phapKhi = new PhapKhi(this); phuLuc = new PhuLuc(this); luyenKhiMenu = new LuyenKhiMenu(this); choDen = new ChoDen(this); giaoDien = new GiaoDien(this);
         menuEditor = new MenuEditor(this);
+        shopKhoi = new ShopKhoi(this);
+        giaEditor = new GiaEditor(this);
+        congCu = new CongCuPhamNhan(this);
+        congCu.dangKyCongThuc();
         khongGian = new TrieuKhongGian(this);
-        phaBao = new PhaBao(this); tui = new TuiTruVat(this); luyenDan = new LuyenDan(this); npc = new NpcTuTien(this); nhiemVu = new NhiemVu(this);
+        phaBao = new PhaBao(this); tui = new TuiTruVat(this); luyenDan = new LuyenDan(this); npc = new NpcTuTien(this); nhiemVu = new NhiemVu(this); yeuThu = new YeuThu(this);
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
             tien = new TienVault();
             getLogger().info("Đã nối Vault (" + tien.nguon() + ").");
@@ -54,6 +62,7 @@ public final class TuTienPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new SuKien(this), this);
         getServer().getPluginManager().registerEvents(tui, this);
         getServer().getPluginManager().registerEvents(npc, this);
+        getServer().getPluginManager().registerEvents(yeuThu, this);
         Lenh l = new Lenh(this);
         for (String c : getDescription().getCommands().keySet()) {
             if (getCommand(c) != null) {
@@ -78,8 +87,9 @@ public final class TuTienPlugin extends JavaPlugin {
             var tren = p.getOpenInventory().getTopInventory();
             if (tren != null && tren.getHolder() instanceof Menu) p.closeInventory();
         }
-        luyenDan.huyHet(); tui.dongHet(); npc.dungHet();
-        tuLuyen.dungHet(); phiHanh.tatHet(); thiTrien.xoaHoaCau(); doKiep.huyHet();
+        luyenDan.huyHet(); tui.dongHet(); npc.dungHet(); if (yeuThu != null) yeuThu.huyHet();
+        if (congCu != null) congCu.xoaCongThucCu();
+        tuLuyen.dungHet(); phiHanh.tatHet(); if (vanKiem != null) vanKiem.dungHet(); if (uyAp != null) uyAp.tatHet(); if (phapThien != null) phapThien.tatHet(); if (loiHai != null) loiHai.tatHet(); if (haiMang != null) haiMang.huyHet(); if (phapKhi != null) phapKhi.tatHet(); thiTrien.huyHetServer(); doKiep.huyHet();
         kho.luuHet(); thanh.values().forEach(BossBar::removeAll);
     }
 
@@ -89,6 +99,7 @@ public final class TuTienPlugin extends JavaPlugin {
         n.dangChonGanKyNang = null;
         n.dangChonGanThanThong = null;
         n.dangChonGanNoiTai = null;
+        n.kyNang.putIfAbsent(KyNang.TU_BAO, 1);
         apDung(p, n);
         n.rank = tien.rank(p);
         if (!n.daNhanSach) {
@@ -102,6 +113,7 @@ public final class TuTienPlugin extends JavaPlugin {
             Bukkit.getScheduler().runTaskLater(this, () -> randomSpawn(p, true), 25L);
         }
         nhiemVu.lamMoi(p, n);
+        if (congCu != null) congCu.moKhoaCongThuc(p);
         hienThi(p, n);
     }
 
@@ -226,8 +238,9 @@ public final class TuTienPlugin extends JavaPlugin {
 
     void ra(Player p) {
         NguoiChoi n = kho.lay(p.getUniqueId()); if (n == null) return;
-        luyenDan.huy(p, n); tui.ra(p);
-        tuLuyen.dung(p, null); phiHanh.tat(p, null); doKiep.hong(p, n, "bỏ trốn khỏi thiên đạo"); kho.luu(n); kho.ds.remove(p.getUniqueId());
+        luyenDan.huy(p, n); tui.ra(p); thiTrien.huyTatCa(p);
+        if (congCu != null) congCu.xoaNguoi(p.getUniqueId());
+        tuLuyen.dung(p, null); phiHanh.tat(p, null); if (vanKiem != null) vanKiem.dung(p, null); if (uyAp != null) uyAp.tat(p.getUniqueId()); if (phapThien != null) phapThien.tat(p, null); if (loiHai != null) loiHai.tat(p, null); if (haiMang != null) haiMang.huy(p, false); doKiep.hong(p, n, "bỏ trốn khỏi thiên đạo"); kho.luu(n); kho.ds.remove(p.getUniqueId());
         BossBar b = thanh.remove(p.getUniqueId()); if (b != null) b.removeAll();
         xoaNametag(p);
     }
@@ -242,6 +255,11 @@ public final class TuTienPlugin extends JavaPlugin {
         if (!p.isDead() && p.getHealth() > mauToiDa(p)) p.setHealth(mauToiDa(p));
         if (hp > 40) { p.setHealthScale(40); p.setHealthScaled(true); } else p.setHealthScaled(false);
         n.linhLuc = Math.min(n.linhLuc, c.linhLuc());
+        if (Luat.laTichCoc(n)) {
+            if (p.getFoodLevel() < 20) p.setFoodLevel(20);
+            if (p.getSaturation() < 20f) p.setSaturation(20f);
+            p.setExhaustion(0f);
+        }
     }
 
     void themNghe(Player p, KyNghe k, int xp) {
@@ -265,6 +283,11 @@ public final class TuTienPlugin extends JavaPlugin {
         HieuUng.dotPha(p);
         p.sendTitle(T.c(luat.tag(n)), T.c("&7Máu &c" + T.so(c.hp()) + " &7| ST &6x" + String.format(Locale.US, "%.2f", c.satThuong()) + " &7| PN &9" + T.so(c.phongNgu()) + "%"), 5, 50, 15);
         T.gui(p, "&aLên " + luat.tag(n) + "&a! Còn &e" + n.diemTiemNang + "&a điểm tiềm năng (/tuvi), &e" + n.diemKyNang + "&a điểm kỹ năng (/kynang).");
+        if (n.canhGioi == 1 && n.tang == 4) {
+            T.gui(p, "&a✦ Đã tiến vào &e&lTÍCH CỐC&a! Từ nay bỏ thanh độ đói, không cần ăn uống!");
+            HieuUng.tichCoc(p);
+            p.setFoodLevel(20); p.setSaturation(20f);
+        }
         if (n.tang == CanhGioi.TANG_MAX) T.gui(p, n.canhGioi == 1 ? "&eBình cảnh Luyện Khí: tu đầy thanh rồi &f/dotpha&e." : luat.canDoKiep(n) ? "&eĐã đủ điều kiện &f/dokiep&e." : "&eĐã đến tầng cuối.");
         if (n.canhGioi == 1 && n.layLuuPhai() == null) {
             p.sendTitle(T.c("&b&l" + Lang.raw("path_choose_title", "Chọn đạo thời khắc")),
@@ -318,11 +341,30 @@ public final class TuTienPlugin extends JavaPlugin {
         boolean day = n.canhGioi > 0 && n.tang >= CanhGioi.TANG_MAX && n.tuVi >= luat.can(n);
         switch (v) {
             case LINH_THACH_HA, LINH_THACH_TRUNG, LINH_THACH_THUONG, LINH_THACH_CUC -> {
-                if (day) { T.gui(p, "&eTu vi đã đầy, hấp thu cũng vô ích."); return; }
-                double x = getConfig().getDouble("linh-thach.hap-thu." + v.pham(), 0);
-                themTuVi(p, n, x);
+                double maxLl = luat.chiSoTong(p, n).linhLuc();
+                boolean llDay = n.linhLuc >= maxLl - 0.01;
+                if (day && llDay) { T.gui(p, "&eTu vi và linh lực đều đã đầy."); return; }
+                double x = day ? 0 : getConfig().getDouble("linh-thach.hap-thu." + v.pham(), 0);
+                double flatLl = switch (v) {
+                    case LINH_THACH_HA -> getConfig().getDouble("linh-thach.hoi-linh-luc.HA", 40);
+                    case LINH_THACH_TRUNG -> getConfig().getDouble("linh-thach.hoi-linh-luc.TRUNG", 300);
+                    case LINH_THACH_THUONG -> getConfig().getDouble("linh-thach.hoi-linh-luc.THUONG", 2000);
+                    default -> getConfig().getDouble("linh-thach.hoi-linh-luc.CUC", 15000);
+                };
+                double pctLl = switch (v) {
+                    case LINH_THACH_HA -> 0.18;
+                    case LINH_THACH_TRUNG -> 0.45;
+                    case LINH_THACH_THUONG -> 0.80;
+                    default -> 1.0;
+                };
+                double hoiLl = llDay ? 0 : Math.min(maxLl - n.linhLuc, Math.max(flatLl, maxLl * pctLl));
+                n.linhLuc = Math.min(maxLl, n.linhLuc + hoiLl);
+                if (x > 0) themTuVi(p, n, x);
                 HieuUng.tuLuyen(p);
-                T.gui(p, "Hấp thu &b+" + T.so(x) + " tu vi&7.");
+                StringBuilder msg = new StringBuilder("Cắn " + v.ten + "&7: ");
+                if (hoiLl > 0) msg.append("&b+").append(T.so(hoiLl)).append(" linh lực");
+                if (x > 0) msg.append(hoiLl > 0 ? " &7| " : "").append("&a+").append(T.so(x)).append(" tu vi");
+                T.gui(p, msg.toString());
             }
             case TU_LINH_DAN, TU_KHI_DAN -> {
                 if (day) { T.gui(p, "&eTu vi đã đầy."); return; }
@@ -426,6 +468,11 @@ public final class TuTienPlugin extends JavaPlugin {
         return true;
     }
     boolean giaoDich(Player p, String id, int sl, long g, String loai) {
+        VatPham vp = VatPham.tim(id);
+        if (vp != null && vp.laLinhThach()) {
+            T.gui(p, "&cShop không bán lại Linh Thạch! Chỉ có thể đào quặng kim cương tự nhiên.");
+            return false;
+        }
         NguoiChoi n = kho.lay(p.getUniqueId()); ItemStack i = taoHang(id, sl); if (n == null || i == null || g < 0) return false;
         if (!truTien(p, n, g, loai)) return false;
         cho(p, i); kho.luu(n); T.gui(p, "&aĐã mua, trả " + gia(g, loai) + "&a."); return true;
@@ -458,19 +505,17 @@ public final class TuTienPlugin extends JavaPlugin {
         T.gui(p, "Đã rút &b" + (sl - tra) + " " + v.ten + "&7." + (tra > 0 ? " Túi đầy, " + tra + " viên vẫn ở trong ví." : ""));
     }
     void doiLinhThach(Player p, NguoiChoi n, boolean ban, long sl) {
-        double g = getConfig().getDouble(ban ? "linh-thach.gia-ban" : "linh-thach.gia-mua", 0);
+        if (!ban) {
+            T.gui(p, "&cShop không bán lại Linh Thạch! Chỉ có thể tìm bằng cách đào quặng kim cương tự nhiên (Hạ 1% | Trung 0.1% | Thượng 0.01%).");
+            return;
+        }
+        double g = getConfig().getDouble("linh-thach.gia-ban", 10000);
         if (!tien.co() || g <= 0) { T.gui(p, "&cServer chưa mở chức năng quy đổi này."); return; }
         if (sl < 1) return;
-        if (ban) {
-            if (n.vi < sl) { T.gui(p, "&cVí không đủ: cần " + T.so(sl) + ", có " + T.so(n.vi) + "."); return; }
-            if (!tien.cong(p, sl * g)) { T.gui(p, "&cPlugin tiền tệ từ chối giao dịch."); return; }
-            n.vi -= sl;
-            T.gui(p, "&aĐã bán &b" + T.so(sl) + " hạ phẩm LT &anhận &e" + T.so(sl * g) + " " + tien.ten() + "&a.");
-        } else {
-            if (!tien.tru(p, sl * g)) { T.gui(p, "&cKhông đủ " + tien.ten() + ": cần " + T.so(sl * g) + "."); return; }
-            n.vi += sl;
-            T.gui(p, "&aĐã mua &b" + T.so(sl) + " hạ phẩm LT &abằng &e" + T.so(sl * g) + " " + tien.ten() + "&a.");
-        }
+        if (n.vi < sl) { T.gui(p, "&cVí không đủ: cần " + T.so(sl) + ", có " + T.so(n.vi) + "."); return; }
+        if (!tien.cong(p, sl * g)) { T.gui(p, "&cPlugin tiền tệ từ chối giao dịch."); return; }
+        n.vi -= sl;
+        T.gui(p, "&aĐã bán &b" + T.so(sl) + " hạ phẩm LT &anhận &e" + T.so(sl * g) + " " + tien.ten() + "&a.");
         kho.luu(n);
     }
     void cho(Player p, ItemStack i) { for (ItemStack d : p.getInventory().addItem(i).values()) p.getWorld().dropItem(p.getLocation(), d); }
@@ -489,14 +534,16 @@ public final class TuTienPlugin extends JavaPlugin {
     }
 
     private void giay() {
-        dem++; tuLuyen.giay(); phiHanh.giay(); doKiep.giay(); luyenDan.giay(); npc.giay();
+        dem++; tuLuyen.giay(); phiHanh.giay(); if (vanKiem != null) vanKiem.giay(); if (uyAp != null) uyAp.giay(); if (phapThien != null) phapThien.giay(); if (loiHai != null) loiHai.giay(); if (haiMang != null) haiMang.giay(); doKiep.giay(); luyenDan.giay(); npc.giay(); thiTrien.giay(); if (yeuThu != null) yeuThu.giay();
+        double hoiMacDinh = getConfig().getDouble("linh-luc.hoi-moi-giay", 0.0025);
+        double hoiThien = getConfig().getDouble("linh-luc.hoi-thien-moi-giay", 0.012);
         for (Player p : Bukkit.getOnlinePlayers()) {
             NguoiChoi n = kho.lay(p.getUniqueId()); if (n == null) continue;
             Luat.ChiSo c = luat.chiSoTong(p, n);
             double m = c.linhLuc();
-            // Không hồi linh lực thụ động khi đang phi hành để tránh bay vô hạn
-            if (!phiHanh.dangBay(p.getUniqueId())) {
-                n.linhLuc = Math.min(m, n.linhLuc + m * (tuLuyen.ds.containsKey(p.getUniqueId()) ? 0.04 : 0.015) + m * NoiTai.hoiLinh(NoiTai.cap(n, NoiTai.TU_HOI_LINH)));
+            // Đã giảm tốc độ hồi linh lực thụ động để khuyến khích cắn linh thạch; không hồi khi đang bay, bật Hô Phong hoặc Lôi Hải
+            if (!phiHanh.dangBay(p.getUniqueId()) && !thiTrien.dangHoPhong(p.getUniqueId()) && (loiHai == null || !loiHai.dangBat(p.getUniqueId()))) {
+                n.linhLuc = Math.min(m, n.linhLuc + m * (tuLuyen.ds.containsKey(p.getUniqueId()) ? hoiThien : hoiMacDinh) + m * NoiTai.hoiLinh(NoiTai.cap(n, NoiTai.TU_HOI_LINH)));
             }
             if (dem % 10 == 0) n.rank = tien.rank(p);
             if (dem % 60 == 0) nhiemVu.lamMoi(p, n);
@@ -667,6 +714,7 @@ public final class TuTienPlugin extends JavaPlugin {
         luat = new Luat(getConfig());
         choDen.taiLai();
         if (menuEditor != null) menuEditor.tai();
+        if (shopKhoi != null) shopKhoi.tai();
         for (Player p : Bukkit.getOnlinePlayers()) {
             NguoiChoi n = kho.lay(p.getUniqueId());
             if (n != null) apDung(p, n);

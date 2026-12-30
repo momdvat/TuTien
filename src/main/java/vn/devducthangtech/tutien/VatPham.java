@@ -19,16 +19,16 @@ enum VatPham {
     // 4 bậc Linh Thạch (định danh bằng đầu người chơi custom texture)
     LINH_THACH_HA(Material.PLAYER_HEAD, "&b&lHạ Phẩm Linh Thạch", "linh_thach_ha",
             "http://textures.minecraft.net/texture/7d4a5c1b8b5b9e3f5e0c2a8b4d7c3f1a2e4b6c8d0f2a4b6c8d0e2f4a6b8c0d2",
-            false, "Linh thạch tinh khiết hạ phẩm (1)", "Chuột phải: hấp thu tu vi", "Ngồi xổm + chuột phải: cất cả xấp vào ví"),
+            false, "Linh thạch tinh khiết hạ phẩm (1)", "Bán cho hệ thống: 10,000 tiền game", "Chuột phải: hấp thu tu vi | Ngồi xổm: cất ví"),
     LINH_THACH_TRUNG(Material.PLAYER_HEAD, "&d&lTrung Phẩm Linh Thạch", "linh_thach_trung",
             "http://textures.minecraft.net/texture/c7a8d3f2e1b4a6c9d0e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4",
-            true, "Bằng 100 hạ phẩm linh thạch", "Chuột phải: hấp thu | Ngồi xổm: cất ví"),
+            true, "Bằng 10 hạ phẩm linh thạch (100,000 tiền)", "Chuột phải: hấp thu | Ngồi xổm: cất ví"),
     LINH_THACH_THUONG(Material.PLAYER_HEAD, "&5&lThượng Phẩm Linh Thạch", "linh_thach_thuong",
             "http://textures.minecraft.net/texture/3e7a9c1d5f2b4e6a8c0d2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4",
-            true, "Bằng 10,000 hạ phẩm linh thạch", "Chuột phải: hấp thu | Ngồi xổm: cất ví"),
+            true, "Bằng 10 trung phẩm / 100 hạ phẩm (1,000,000 tiền)", "Chuột phải: hấp thu | Ngồi xổm: cất ví"),
     LINH_THACH_CUC(Material.PLAYER_HEAD, "&6&lCực Phẩm Linh Thạch", "linh_thach_cuc",
             "http://textures.minecraft.net/texture/8f1c3e5a7b9d0f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0",
-            true, "Bằng 1,000,000 hạ phẩm linh thạch", "Chuột phải: hấp thu | Ngồi xổm: cất ví"),
+            true, "Bằng 10 thượng phẩm / 1,000 hạ phẩm (10,000,000 tiền)", "Chuột phải: hấp thu | Ngồi xổm: cất ví"),
 
     // Đan dược & Quyển trục
     GIAY_LINH_CAN(Material.PAPER, "&e&lQuyển Trục Trắc Linh", null, null, true,
@@ -179,7 +179,7 @@ enum VatPham {
     boolean laLinhThao() { return ordinal() >= LINH_THAO.ordinal() && ordinal() <= THIEN_LINH_QUA.ordinal(); }
     boolean laNgoc() { return ordinal() >= NGOC_HOA.ordinal(); }
 
-    /** Giá trị quy ra hạ phẩm, 0 nếu không phải linh thạch. */
-    long haPham() { return ordinal() > 3 ? 0 : (long) Math.pow(100, ordinal()); }
+    /** Giá trị quy ra hạ phẩm, 0 nếu không phải linh thạch. Hệ số 1:10 (Hạ=1, Trung=10, Thượng=100, Cực=1000). */
+    long haPham() { return ordinal() > 3 ? 0 : (long) Math.pow(10, ordinal()); }
     String pham() { return name().substring("LINH_THACH_".length()); }
 }

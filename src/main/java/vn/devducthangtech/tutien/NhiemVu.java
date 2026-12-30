@@ -97,9 +97,9 @@ final class NhiemVu {
     private double tuVi(NguoiChoi n, Muc m) { return n.canhGioi == 0 ? 0 : m.phut * pl.luat.cg(n).tuLuyen() * (n.linhCan == null ? 1 : n.linhCan.tocDo); }
 
     private void traThuong(Player p, NguoiChoi n, Muc m) {
-        n.nvNhan.add(m); n.vi += lt(m); pl.cho(p, m.qua.tao(m.slQua));
+        n.nvNhan.add(m); pl.cho(p, m.qua.tao(m.slQua));
         double tv = tuVi(n, m); if (tv > 0) pl.themTuVi(p, n, tv);
-        StringBuilder s = new StringBuilder("&aThưởng &f" + m.ten + "&a: &b+" + lt(m) + " LT" + (tv > 0 ? "&a, &b+" + T.so(tv) + " tu vi" : "") + "&a, " + m.qua.ten + " &fx" + m.slQua);
+        StringBuilder s = new StringBuilder("&aThưởng &f" + m.ten + "&a: " + (tv > 0 ? "&b+" + T.so(tv) + " tu vi&a, " : "") + m.qua.ten + " &fx" + m.slQua);
         if (m.tuan) {
             VatPham ng = pl.phaBao.ngocNgauNhien(); pl.cho(p, ng.tao(1)); s.append("&a, ").append(ng.ten);
             if (r.nextDouble() * 100 < pl.getConfig().getDouble("nhiem-vu.tuan-phap-bao", 20)) { var pb = pl.phaBao.ngauNhien(PhaBao.Pham.THUONG); pl.cho(p, pb); s.append("&a, ").append(pb.getItemMeta().getDisplayName()); }
@@ -115,7 +115,7 @@ final class NhiemVu {
     void menu(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         lamMoi(p, n);
-        Menu m = new Menu("&8Nhiệm Vụ Tu Tiên (/nhiemvu)", 5);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("nhiemvu", "&8Nhiệm Vụ Tu Tiên (/nhiemvu)") : "&8Nhiệm Vụ Tu Tiên (/nhiemvu)", 5);
         LocalDateTime gio = LocalDateTime.now(); long ph = Duration.between(gio, gio.toLocalDate().plusDays(1).atStartOfDay()).toMinutes();
         m.dat(4, Menu.o(Material.WRITABLE_BOOK, "&e&lNhiệm Vụ Trưởng Lão", "&7Ngày: &f" + tomTat(n, false) + " &8(đổi sau " + ph / 60 + "g" + ph % 60 + "p)", "&7Tuần: &f" + tomTat(n, true) + " &8(đổi vào thứ Hai)"));
         int o = 10, o2 = 28;
@@ -125,7 +125,7 @@ final class NhiemVu {
             int slot = x.tuan ? o2 : o; if (x.tuan) o2 += 2; else o += 2;
             if (slot % 9 == 8 || slot % 9 == 0) continue; // config đặt quá nhiều nhiệm vụ
             m.dat(slot, Menu.o(nhan ? Material.MINECART : x.icon, (x.tuan ? "&d[Tuần] " : "&e[Ngày] ") + "&f" + x.ten,
-                    "&7Tiến độ: " + (xg ? "&a" : "&e") + T.so(t) + "/" + T.so(x.can), "", "&6Phần thưởng:", "&7• &b" + lt(x) + " hạ phẩm LT",
+                    "&7Tiến độ: " + (xg ? "&a" : "&e") + T.so(t) + "/" + T.so(x.can), "", "&6Phần thưởng:",
                     tv > 0 ? "&7• &b" + T.so(tv) + " tu vi" : "&8• Tu vi (cần Luyện Khí)", "&7• " + x.qua.ten + " &fx" + x.slQua,
                     x.tuan ? "&7• 1 linh ngọc, cơ hội nhận pháp bảo" : "", nhan ? "&8Đã nhận thưởng" : xg ? "&a✔ Bấm để nhận thưởng!" : "&7Chưa hoàn thành"), !xg || nhan ? null : c -> {
                 // Menu có thể mở qua nửa đêm: kiểm tra lại từ đầu
@@ -138,7 +138,9 @@ final class NhiemVu {
                 n.chinhTuyen < ChinhTuyen.values().length ? "&7Kế tiếp: &f" + ChinhTuyen.values()[n.chinhTuyen].ten : "&aĐã hoàn thành tất cả!",
                 "&eBấm để mở danh sách & nhận Bí Tịch"), t -> menuChinhTuyen(p));
         m.dat(40, Menu.o(Material.NETHER_STAR, "&b← Về Menu"), t -> pl.giaoDien.menuTong(p));
-        pl.giaoDien.vien(m, 5); p.openInventory(m.getInventory());
+        pl.giaoDien.vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("nhiemvu", m, p);
+        p.openInventory(m.getInventory());
     }
 
     void menuChinhTuyen(Player p) {
@@ -160,17 +162,15 @@ final class NhiemVu {
                     "&7Yêu cầu: &e" + ct.moTa,
                     "&6Phần thưởng:",
                     "&7• " + tenSach,
-                    "&7• &b+" + ct.lt + " hạ phẩm LT",
                     "",
                     daNhan ? "&8Đã nhận thưởng" : (!hienTai ? "&8Hoàn thành chương trước đó" : du ? "&a✔ Bấm để nhận Bí Tịch!" : "&cChưa đạt yêu cầu")),
                     (!hienTai || !du) ? null : c -> {
                         if (n.chinhTuyen != idx || !ct.dat(n)) { menuChinhTuyen(p); return; }
                         n.chinhTuyen = idx + 1;
-                        n.vi += ct.lt;
                         if (sach != null) pl.cho(p, sach);
                         pl.kho.luu(n);
                         HieuUng.dotPha(p);
-                        T.gui(p, "&a✦ Hoàn thành Chính Tuyến &f" + ct.ten + "&a! Nhận " + tenSach + " &avà &b+" + ct.lt + " LT&a!");
+                        T.gui(p, "&a✦ Hoàn thành Chính Tuyến &f" + ct.ten + "&a! Nhận " + tenSach + "&a!");
                         menuChinhTuyen(p);
                     });
         }

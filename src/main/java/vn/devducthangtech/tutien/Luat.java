@@ -92,6 +92,34 @@ final class Luat {
         while (n.dinh < moc) { n.dinh++; n.diemKyNang += cf.getInt("diem-moi-tang.ky-nang", 1); n.diemTiemNang += cf.getInt("diem-moi-tang.tiem-nang", 2); }
     }
     static boolean moKhoa(NguoiChoi n, KyNang k) { return n.canhGioi > k.canhGioi || n.canhGioi == k.canhGioi && n.tang >= k.tang; }
+    /** Từ Luyện Khí tầng 4 (trung kỳ) trở lên tiến vào Tích Cốc, bỏ thanh độ đói. */
+    static boolean laTichCoc(NguoiChoi n) { return n != null && (n.canhGioi >= 2 || (n.canhGioi == 1 && n.tang >= 4)); }
+
+    /**
+     * Hệ số chênh lệch cảnh giới & tiểu cảnh giới (v1.14.0):
+     * - Cách 1 đại cảnh giới là đứt: Trúc Cơ 9 đánh Kim Đan bị áp chế 92% sát thương (x0.08)!
+     * - Cách 2+ đại cảnh giới gần như bất khả xâm phạm (x0.005).
+     * - Cùng đại cảnh giới nhưng thua tiểu tầng: mỗi tầng giảm mạnh (~16% mỗi tầng).
+     * - Cao đánh thấp: x2.5 mỗi đại cảnh giới chênh lệch.
+     */
+    static double heSoChenhLechCanhGioi(NguoiChoi cong, NguoiChoi thu) {
+        if (cong == null || thu == null) return 1.0;
+        int cgCong = UyAp.canhGioiThuc(cong);
+        int cgThu = UyAp.canhGioiThuc(thu);
+        int bacCong = UyAp.bacTuVi(cong);
+        int bacThu = UyAp.bacTuVi(thu);
+        int cgDiff = cgCong - cgThu;
+        if (cgDiff <= -2) return 0.005;
+        if (cgDiff == -1) return 0.08;
+        if (cgDiff == 0) {
+            int bacDiff = bacCong - bacThu;
+            if (bacDiff < 0) return Math.max(0.22, Math.pow(0.84, -bacDiff));
+            if (bacDiff > 0) return Math.min(2.6, Math.pow(1.13, bacDiff));
+            return 1.0;
+        }
+        if (cgDiff == 1) return 2.5;
+        return 8.0;
+    }
 
     void lenCanhGioi(NguoiChoi n) { n.canhGioi++; n.tang = 1; n.tuVi = 0; n.rungKimDan = false; thuong(n); }
 

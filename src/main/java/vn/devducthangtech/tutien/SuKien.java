@@ -26,6 +26,16 @@ final class SuKien implements Listener {
     // ---------- vào ra ----------
     @EventHandler(priority = EventPriority.LOWEST) public void vao(PlayerJoinEvent e) { pl.vao(e.getPlayer()); }
     @EventHandler public void ra(PlayerQuitEvent e) { pl.ra(e.getPlayer()); }
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void tichCoc(FoodLevelChangeEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return;
+        if (Luat.laTichCoc(pl.kho.lay(p.getUniqueId()))) {
+            e.setCancelled(true);
+            p.setFoodLevel(20);
+            p.setSaturation(20f);
+            p.setExhaustion(0f);
+        }
+    }
     @EventHandler public void hoiSinh(PlayerRespawnEvent e) {
         Bukkit.getScheduler().runTask(pl, () -> {
             Player p = e.getPlayer();
@@ -126,8 +136,16 @@ final class SuKien implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void dao(BlockBreakEvent e) {
         Block b = e.getBlock(); Object[] k = nghe(b.getType());
-        if (k == null) { haiThao(e); return; }
-        boolean cay = CAY.contains(b.getType()), dat = !cay && goDau(b); Player p = e.getPlayer();
+        Player p = e.getPlayer();
+        if (k == null) {
+            haiThao(e);
+            if (pl.congCu != null && p.getGameMode() != GameMode.CREATIVE) pl.congCu.xuLyPha(p, b);
+            return;
+        }
+        boolean cay = CAY.contains(b.getType()), dat = !cay && goDau(b);
+        if (p.getGameMode() != GameMode.CREATIVE && pl.congCu != null) {
+            pl.congCu.xuLyPha(p, b);
+        }
         if (dat || p.getGameMode() == GameMode.CREATIVE) return;
         if (cay && b.getBlockData() instanceof Ageable a && a.getAge() < a.getMaximumAge()) return;
         ItemStack tay = p.getInventory().getItemInMainHand();
@@ -150,18 +168,20 @@ final class SuKien implements Listener {
                 b.getWorld().dropItemNaturally(b.getLocation(), VatPham.MOC_LINH.tao(1));
             }
         }
-        // Rơi Linh Thạch đầu người chơi khi đào quặng kim cương
+        // Rơi Linh Thạch CHỈ khi đào quặng kim cương tự nhiên (cố định, KHÔNG phụ thuộc Gia Tài / Fortune)
         if (b.getType().name().endsWith("DIAMOND_ORE") && e.isDropItems() && !tay.containsEnchantment(Enchantment.SILK_TOUCH)) {
-            double x = Math.random() * 100;
+            double x = Math.random() * 100.0;
+            double[] macDinh = {1.0, 0.1, 0.01, 0.0};
             for (int i = 3; i >= 0; i--) {
-                VatPham v = VatPham.values()[i]; double t = pl.getConfig().getDouble("linh-thach.roi." + v.pham(), 0);
-                if (x < t) {
+                VatPham v = VatPham.values()[i];
+                double t = pl.getConfig().getDouble("linh-thach.roi." + v.pham(), macDinh[i]);
+                if (t > 0 && x < t) {
                     b.getWorld().dropItemNaturally(b.getLocation(), v.tao(1));
                     T.gui(p, "&aLinh quang lóe lên! Rơi ra " + v.ten);
                     if (i > 0) Bukkit.broadcastMessage(T.c(T.TIEN_TO + "&f" + p.getName() + " &7đào được " + v.ten + "&7!"));
                     break;
                 }
-                x -= t;
+                x -= Math.max(0, t);
             }
         }
     }
@@ -206,6 +226,7 @@ final class SuKien implements Listener {
             return;
         }
         if (mob instanceof Player) return;
+        if (pl.yeuThu != null) pl.yeuThu.roiDo(mob, p);
         pl.themNghe(p, KyNghe.SAN_YEU, mob instanceof Enemy ? 6 : 2);
         // Ma Tu săn giết động vật & yêu thú nhận tu vi giảm dần theo cảnh giới
         if (np != null && np.layLuuPhai() == LuuPhai.MA_TU && np.canhGioi > 0) {
@@ -223,7 +244,7 @@ final class SuKien implements Listener {
             HieuUng.hat(mob.getLocation().add(0, 1, 0), "SOUL_FIRE_FLAME", 6, 0.3, 0.4, 0.3, 0.03);
         }
 
-        // Hệ thống Quái Rơi (Linh Thạch đầu người chơi + Vật Liệu + Phù Nâng Cấp)
+        // Hệ thống Quái Rơi (Vật Liệu + Phù Nâng Cấp; Linh Thạch CHỈ rơi khi đào quặng kim cương)
         ConfigurationSection qr = pl.getConfig().getConfigurationSection("quai-roi");
         if (qr == null) return;
         Location loc = mob.getLocation();
@@ -234,9 +255,6 @@ final class SuKien implements Listener {
                 || mobType.equals("ENDER_DRAGON") || mobType.equals("WITHER");
         double hs = quaiManh ? 2.2 : 1.0;
 
-        roiThu(loc, p, VatPham.LINH_THACH_HA, qr.getDouble("linh-thach-ha", 18.0) * hs, false);
-        roiThu(loc, p, VatPham.LINH_THACH_TRUNG, qr.getDouble("linh-thach-trung", 1.8) * hs, true);
-        roiThu(loc, p, VatPham.LINH_THACH_THUONG, qr.getDouble("linh-thach-thuong", 0.15) * hs, true);
         roiThu(loc, p, VatPham.LINH_BI, qr.getDouble("linh-bi", 25.0) * hs, false);
         roiThu(loc, p, VatPham.YEU_DAN_SO, qr.getDouble("yeu-dan-so", 20.0) * hs, false);
         roiThu(loc, p, VatPham.TINH_THIET, qr.getDouble("tinh-thiet", 15.0) * hs, false);
@@ -287,9 +305,12 @@ final class SuKien implements Listener {
             Player p = b.getDamager() instanceof Player q ? q : b.getDamager() instanceof Projectile j && j.getShooter() instanceof Player q ? q : null;
             NguoiChoi n = p == null ? null : pl.kho.lay(p.getUniqueId());
             if (n != null && p != null) {
+                if (pl.vanKiem != null && pl.vanKiem.dangBat(p.getUniqueId()) && b.getDamager() == p) {
+                    pl.vanKiem.khoaMucTieuBangCuDam(p, e.getEntity());
+                }
                 TrangBi.ChiSoTrangBi tb = TrangBi.congDon(p);
                 x += tb.satThuong();
-                x *= pl.luat.chiSo(n).satThuong();
+                x *= pl.luat.chiSo(n).satThuong() * (pl.phapThien != null ? pl.phapThien.heSoSatThuong(p.getUniqueId()) : 1.0);
                 boolean chiMang = false;
                 if (tb.chiMang() > 0 && Math.random() * 100 < tb.chiMang()) {
                     x *= 1.65;
@@ -310,6 +331,19 @@ final class SuKien implements Listener {
                 if (TrangBi.laTrangBi(vuKhi)) {
                     HieuUng.danhTrung(e.getEntity().getLocation(), chiMang, TrangBi.pham(vuKhi).name());
                 }
+                if (e.getEntity() instanceof Player q) {
+                    NguoiChoi nq = pl.kho.lay(q.getUniqueId());
+                    if (nq != null) {
+                        x *= Luat.heSoChenhLechCanhGioi(n, nq);
+                        if (pl.haiMang != null && pl.haiMang.laNguyenAnh(p.getUniqueId())
+                                && q.getHealth() - x <= pl.mauToiDa(q) * 0.40 && !p.equals(q)) {
+                            if (pl.haiMang.thucHienDoatXa(p, q)) {
+                                e.setCancelled(true);
+                                return;
+                            }
+                        }
+                    }
+                }
             }
         }
         if (e.getEntity() instanceof Player p) {
@@ -319,6 +353,7 @@ final class SuKien implements Listener {
                 long gio = System.currentTimeMillis();
                 if (n.hoTheDen > gio) x *= 1 - n.hoTheGiam;
                 if (n.hoTamDen > gio) x *= 0.85;
+                if (pl.phapKhi != null) x = pl.phapKhi.xuLyHoThanThuan(p, n, x);
                 int kt = NoiTai.cap(n, NoiTai.HO_THE_KHI_THUAN);
                 // Chỉ đỡ đòn đánh (kể cả kỹ năng, nguyên nhân CUSTOM), không phí vào lửa cháy hay té ngã
                 if (kt > 0 && (n.boHoiChieu || gio >= n.khiThuanCho) && x > 0 && (e instanceof EntityDamageByEntityEvent || c.equals("CUSTOM"))) {
@@ -336,7 +371,12 @@ final class SuKien implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void batKhuat(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof Player p) || e.getFinalDamage() < p.getHealth()) return;
         String c = e.getCause().name(); if (c.equals("VOID") || c.equals("KILL") || c.equals("SUICIDE")) return;
-        NguoiChoi n = pl.kho.lay(p.getUniqueId()); int bk = n == null ? 0 : NoiTai.cap(n, NoiTai.BAT_KHUAT); long gio = System.currentTimeMillis();
+        NguoiChoi n = pl.kho.lay(p.getUniqueId());
+        if (n != null && pl.haiMang != null && pl.haiMang.xuLyTuVong(p, n, e.getFinalDamage())) {
+            e.setCancelled(true);
+            return;
+        }
+        int bk = n == null ? 0 : NoiTai.cap(n, NoiTai.BAT_KHUAT); long gio = System.currentTimeMillis();
         if (bk == 0 || (!n.boHoiChieu && gio < n.batKhuatCho) || p.getInventory().getItemInMainHand().getType() == Material.TOTEM_OF_UNDYING || p.getInventory().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING) return;
         e.setCancelled(true);
         if (!n.boHoiChieu) n.batKhuatCho = gio + NoiTai.batKhuatCho(bk);
@@ -349,7 +389,9 @@ final class SuKien implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void biDanh(EntityDamageEvent e) {
         if (e.getEntity() instanceof Player p && e.getFinalDamage() > 0) {
-            if (e.getCause() == EntityDamageEvent.DamageCause.SUFFOCATION && pl.tuLuyen.dangTrongThoiGianAnHan(p.getUniqueId())) {
+            if (pl.tuLuyen.dangKhoa(p.getUniqueId())
+                    && (e.getCause() == EntityDamageEvent.DamageCause.SUFFOCATION
+                    || e.getCause() == EntityDamageEvent.DamageCause.FALL)) {
                 return;
             }
             pl.tuLuyen.dung(p, "&cBị quấy nhiễu, tâm thần chấn động!");
@@ -372,6 +414,9 @@ final class SuKien implements Listener {
     public void vungKiem(PlayerAnimationEvent e) {
         if (e.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
         Player p = e.getPlayer();
+        if (pl.vanKiem != null && pl.vanKiem.dangBat(p.getUniqueId())) {
+            pl.vanKiem.khoaMucTieuBangCuDam(p, null);
+        }
         NguoiChoi n = pl.kho.lay(p.getUniqueId());
         if (n == null || n.canhGioi <= 0 || n.layLuuPhai() != LuuPhai.KIEM_TU) return;
         Material m = p.getInventory().getItemInMainHand().getType();
@@ -385,11 +430,15 @@ final class SuKien implements Listener {
         pl.thanhNho(p, "&b" + Lang.raw("path_sword_swing", "Kiếm ý lưu chuyển") + " &f+" + T.so(xp));
     }
 
-    // ---------- Lưu phái: Phật Tu dập đầu tụng kinh (nhấn Shift, cooldown 1.2s chống macro) ----------
+    // ---------- Lưu phái: Phật Tu dập đầu tụng kinh (nhấn Shift, cooldown 1.2s chống macro) + Shift thoát Tu Luyện ----------
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void dapDauTungKinh(PlayerToggleSneakEvent e) {
         if (!e.isSneaking()) return;
         Player p = e.getPlayer();
+        if (pl.tuLuyen.dangKhoa(p.getUniqueId())) {
+            pl.tuLuyen.dung(p, "Xuất định.");
+            return;
+        }
         NguoiChoi n = pl.kho.lay(p.getUniqueId());
         if (n == null || n.canhGioi <= 0 || n.layLuuPhai() != LuuPhai.PHAT_TU) return;
         long now = System.currentTimeMillis();
@@ -411,6 +460,12 @@ final class SuKien implements Listener {
         Player p = e.getEntity();
         pl.tuLuyen.dung(p, null);
         pl.phiHanh.tat(p, null);
+        if (pl.vanKiem != null) pl.vanKiem.dung(p, null);
+        if (pl.uyAp != null) pl.uyAp.tat(p.getUniqueId());
+        if (pl.phapThien != null) pl.phapThien.tat(p, null);
+        if (pl.loiHai != null) pl.loiHai.tat(p, null);
+        if (pl.haiMang != null) pl.haiMang.huy(p, false);
+        pl.thiTrien.huyTatCa(p);
         NguoiChoi n = pl.kho.lay(p.getUniqueId());
         if (n != null) {
             n.cheDoSkill = false;
@@ -430,17 +485,45 @@ final class SuKien implements Listener {
             }
         }
     }
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void xuongGhe(org.bukkit.event.entity.EntityDismountEvent e) {
-        if (e.getEntity() instanceof Player p && pl.tuLuyen.ds.containsKey(p.getUniqueId())) {
-            // Bỏ qua sự kiện dismount giả trong 1.5s đầu (client/ViaVersion đồng bộ ghế) khi người chơi không bấm Shift
-            if (!p.isSneaking() && pl.tuLuyen.dangTrongThoiGianAnHan(p.getUniqueId())) return;
-            pl.tuLuyen.dung(p, null);
+        if (e.getEntity() instanceof Player p && pl.tuLuyen.dangKhoa(p.getUniqueId())) {
+            // Chỉ cho phép thoát khi người chơi chủ động bấm Shift; chặn mọi dismount giả do lag/ViaVersion/va chạm khối
+            if (!p.isSneaking()) {
+                e.setCancelled(true);
+                return;
+            }
+            pl.tuLuyen.dung(p, "Xuất định.");
         }
     }
-    @EventHandler public void doiTheGioi(PlayerChangedWorldEvent e) { pl.phiHanh.tat(e.getPlayer(), null); }
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void diChuyenTuLuyen(PlayerMoveEvent e) {
+        Player p = e.getPlayer();
+        if (!pl.tuLuyen.dangKhoa(p.getUniqueId()) || p.isSneaking()) return;
+        TuLuyen.Phien s = pl.tuLuyen.ds.get(p.getUniqueId());
+        if (s == null || e.getTo() == null) return;
+        if (s.ghe != null && s.ghe.isValid() && !s.ghe.getPassengers().contains(p)) {
+            if (Math.abs(e.getTo().getX() - s.lockX) > 0.05
+                    || Math.abs(e.getTo().getY() - s.lockY) > 0.35
+                    || Math.abs(e.getTo().getZ() - s.lockZ) > 0.05) {
+                e.setCancelled(true);
+                s.ghe.addPassenger(p);
+            }
+        }
+    }
+    @EventHandler public void doiTheGioi(PlayerChangedWorldEvent e) {
+        pl.phiHanh.tat(e.getPlayer(), null);
+        if (pl.vanKiem != null) pl.vanKiem.dung(e.getPlayer(), null);
+        if (pl.phapThien != null) pl.phapThien.tat(e.getPlayer(), null);
+        if (pl.loiHai != null) pl.loiHai.tat(e.getPlayer(), "&e✦ &f" + e.getPlayer().getName() + " &eđã rời thế giới, &9Lôi Hải &etự tắt.");
+    }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void doiCheDo(PlayerGameModeChangeEvent e) { pl.phiHanh.tat(e.getPlayer(), null); }
+    public void doiCheDo(PlayerGameModeChangeEvent e) {
+        pl.phiHanh.tat(e.getPlayer(), null);
+        if (pl.vanKiem != null) pl.vanKiem.dung(e.getPlayer(), null);
+        if (pl.phapThien != null) pl.phapThien.tat(e.getPlayer(), null);
+        if (pl.loiHai != null) pl.loiHai.tat(e.getPlayer(), null);
+    }
     @EventHandler public void dichChuyen(PlayerTeleportEvent e) {
         if (e.getCause() == PlayerTeleportEvent.TeleportCause.COMMAND || e.getCause() == PlayerTeleportEvent.TeleportCause.PLUGIN) {
             Player p = e.getPlayer();
@@ -451,8 +534,30 @@ final class SuKien implements Listener {
 
     // ---------- vật phẩm và phím ----------
     @EventHandler public void bam(PlayerInteractEvent e) {
+        if (e.getAction() == Action.LEFT_CLICK_BLOCK && e.getClickedBlock() != null) {
+            if (e.getBlockFace() != null && pl.congCu != null) {
+                pl.congCu.luuMat(e.getPlayer().getUniqueId(), e.getBlockFace());
+            }
+            if (pl.phapThien != null && pl.phapThien.dangBat(e.getPlayer().getUniqueId())) {
+                pl.phapThien.phaKhoiQuanh(e.getPlayer(), e.getClickedBlock(), 2);
+            }
+        }
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         ItemStack hand = e.getItem();
+        if (PhapKhi.laPhapKhi(hand) && e.getHand() == EquipmentSlot.HAND) {
+            if (e.getClickedBlock() != null && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking()) {
+                e.setUseItemInHand(Event.Result.DENY);
+                return;
+            }
+            e.setCancelled(true);
+            pl.phapKhi.suDung(e.getPlayer(), e.getPlayer().getInventory().getItemInMainHand());
+            return;
+        }
+        if (PhuLuc.doc(hand) != null && e.getHand() == EquipmentSlot.HAND) {
+            e.setCancelled(true);
+            pl.phuLuc.suDung(e.getPlayer(), e.getPlayer().getInventory().getItemInMainHand());
+            return;
+        }
         if (PhaBao.doc(hand) != null) {
             Player p = e.getPlayer(); ItemStack chinh = p.getInventory().getItemInMainHand();
             if (e.getClickedBlock() != null && e.getClickedBlock().getType().isInteractable() && !p.isSneaking()) { e.setUseItemInHand(Event.Result.DENY); return; }
@@ -562,15 +667,17 @@ final class SuKien implements Listener {
     }
     @EventHandler public void cheTao(PrepareItemCraftEvent e) {
         for (ItemStack i : e.getInventory().getMatrix())
-            if (VatPham.cua(i) != null || TrangBi.laTrangBi(i) || PhaBao.doc(i) != null) { e.getInventory().setResult(null); return; }
+            if (VatPham.cua(i) != null || TrangBi.laTrangBi(i) || PhaBao.doc(i) != null || CongCuPhamNhan.laCongCu(i) || PhapKhi.laPhapKhi(i) || PhuLuc.doc(i) != null) { e.getInventory().setResult(null); return; }
     }
 
     @EventHandler public void menu(InventoryClickEvent e) {
         if (!(e.getInventory().getHolder() instanceof Menu m)) return;
         e.setCancelled(true);
         if (m.bamO != null) {
-            if (e.getRawSlot() >= 0 && e.getRawSlot() < e.getInventory().getSize() && (e.isLeftClick() || e.isRightClick())) {
-                m.bamO.accept(e.getRawSlot(), e.getClick());
+            ClickType ct = e.getClick();
+            if (e.getRawSlot() >= 0 && e.getRawSlot() < e.getInventory().getSize()
+                    && (e.isLeftClick() || e.isRightClick() || ct == ClickType.MIDDLE || ct == ClickType.DROP || ct == ClickType.CONTROL_DROP)) {
+                m.bamO.accept(e.getRawSlot(), ct);
             }
             return;
         }
@@ -582,8 +689,12 @@ final class SuKien implements Listener {
     // ---------- chat: Paper AsyncChatEvent (chặn EssentialsChat nuốt tag) + legacy fallback ----------
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void chatPaper(io.papermc.paper.event.player.AsyncChatEvent e) {
-        if (!pl.getConfig().getBoolean("chat.bat", true)) return;
         Player p = e.getPlayer();
+        if (pl.giaEditor != null && pl.giaEditor.dangChoNhap(p.getUniqueId())) {
+            String raw = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(e.message());
+            if (pl.giaEditor.xuLyChat(p, raw)) { e.setCancelled(true); return; }
+        }
+        if (!pl.getConfig().getBoolean("chat.bat", true)) return;
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         String rank = n.rank == null ? "" : n.rank;
         String dh = n.layDanhHieu().tag;
@@ -598,8 +709,11 @@ final class SuKien implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void chat(AsyncPlayerChatEvent e) {
-        if (!pl.getConfig().getBoolean("chat.bat", true)) return;
         Player p = e.getPlayer();
+        if (pl.giaEditor != null && pl.giaEditor.dangChoNhap(p.getUniqueId())) {
+            if (pl.giaEditor.xuLyChat(p, e.getMessage())) { e.setCancelled(true); return; }
+        }
+        if (!pl.getConfig().getBoolean("chat.bat", true)) return;
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         String rank = n.rank == null ? "" : n.rank;
         String dh = n.layDanhHieu().tag;

@@ -35,11 +35,11 @@ linh-can:
 # tu-luyen: tu vi mỗi phút (v1.7.0 cân bằng rõ rệt để ngồi thiền luôn thấy +XP liên tục)
 # Độ cách biệt sức mạnh giữa các đại cảnh giới cực lớn: Kim Đan T1 mạnh hơn Trúc Cơ T9 nhiều lần!
 canh-gioi:
-  - {ten: "Luyện Khí", mau: "&a", tu-vi: 600,    he-so: 1.35, tu-luyen: 40,   hp: 20,   hp-tang: 2,  st: 1.0,   st-tang: 0.12, pn: 0,  pn-tang: 1.0, ll: 60,    ll-tang: 20,   do-kiep: 0}
-  - {ten: "Trúc Cơ",   mau: "&b", tu-vi: 3000,   he-so: 1.38, tu-luyen: 120,  hp: 60,   hp-tang: 6,  st: 3.0,   st-tang: 0.30, pn: 12, pn-tang: 1.5, ll: 400,   ll-tang: 80,   do-kiep: 15}
-  - {ten: "Kim Đan",   mau: "&6", tu-vi: 18000,  he-so: 1.40, tu-luyen: 360,  hp: 480,  hp-tang: 45, st: 24.0,  st-tang: 2.20, pn: 52, pn-tang: 2.0, ll: 3500,  ll-tang: 500,  do-kiep: 12}
-  - {ten: "Nguyên Anh", mau: "&d", tu-vi: 120000, he-so: 1.42, tu-luyen: 1000, hp: 1100, hp-tang: 65, st: 65.0,  st-tang: 6.00, pn: 68, pn-tang: 1.5, ll: 12000, ll-tang: 1500, do-kiep: 9}
-  - {ten: "Hóa Thần",  mau: "&c", tu-vi: 800000, he-so: 1.45, tu-luyen: 2800, hp: 1800, hp-tang: 25, st: 160.0, st-tang: 15.0, pn: 78, pn-tang: 0.8, ll: 40000, ll-tang: 5000, do-kiep: 0}
+  - {ten: "Luyện Khí", mau: "&a", tu-vi: 600,    he-so: 1.35, tu-luyen: 40,   hp: 20,   hp-tang: 8,   st: 1.0,   st-tang: 0.35, pn: 0,  pn-tang: 2.5, ll: 80,     ll-tang: 45,    do-kiep: 0}
+  - {ten: "Trúc Cơ",   mau: "&b", tu-vi: 3000,   he-so: 1.38, tu-luyen: 120,  hp: 160,  hp-tang: 45,  st: 6.0,   st-tang: 1.80, pn: 25, pn-tang: 3.0, ll: 800,    ll-tang: 300,   do-kiep: 15}
+  - {ten: "Kim Đan",   mau: "&6", tu-vi: 18000,  he-so: 1.40, tu-luyen: 360,  hp: 1100, hp-tang: 240, st: 45.0,  st-tang: 12.0, pn: 68, pn-tang: 2.0, ll: 8000,   ll-tang: 2500,  do-kiep: 12}
+  - {ten: "Nguyên Anh", mau: "&d", tu-vi: 120000, he-so: 1.42, tu-luyen: 1000, hp: 2048, hp-tang: 0,   st: 220.0, st-tang: 55.0, pn: 82, pn-tang: 1.2, ll: 50000,  ll-tang: 15000, do-kiep: 9}
+  - {ten: "Hóa Thần",  mau: "&c", tu-vi: 800000, he-so: 1.45, tu-luyen: 2800, hp: 2048, hp-tang: 0,   st: 950.0, st-tang: 220.0, pn: 90, pn-tang: 0.6, ll: 250000, ll-tang: 60000, do-kiep: 0}
 
 kim-dan:
   ti-le-rung-khi-chet: 5.0    # 5% tỉ lệ rụng Kim Đan khi chết (yếu xuống dưới mức Kim Đan tầng 1)
@@ -54,8 +54,41 @@ ky-nang:
   tien-nang: LINH_THACH       # LINH_THACH hoặc VAULT (loại tiền để nâng cấp kỹ năng)
   he-so-gia: 1                # nhân thêm giá nâng cấp (ví dụ nếu dùng VAULT có thể đặt 100)
   chong-anticheat: true       # bật chế độ an toàn với GrimAC/Vulcan/Matrix/Spartan (không bị kick Fly/Reach)
+  xoa-het-cd: true            # xóa toàn bộ hồi chiêu kỹ năng & thần thông
   duong-loi-phan-tram: 40     # Dương Lôi tốn % linh lực tối đa mỗi chiêu (tối thiểu 40)
+  thuy-long-phan-tram: 65     # Thủy Long Quấn tốn % linh lực tối đa ở Luyện Khí (rất nặng)
   shift-q-doi-chieu: true     # Shift+Q khi cầm kiếm/pháp bảo: đổi kỹ năng thay vì ném đồ
+
+van-kiem:
+  so-kiem-hien-thi: 480               # số lượng phi kiếm 3D render tối đa (mặc định 480, trần 1000; logic đếm đủ 10,000 thanh)
+  phan-tram-kich-hoat-kim-dan: 18.0   # % linh lực tối đa tiêu hao khi khởi động ở Kim Đan+
+  kim-dan-pct-nen: 1.5                # % linh lực tối đa / giây nền ở Kim Đan+
+  kim-dan-pct-moi-kiem: 0.08          # % linh lực tối đa / giây theo cấp số log (cực hạn 10,000 thanh)
+
+tu-bao:
+  pha-block: false                    # true = Tự Bạo phá hủy địa hình, false = chỉ nổ sát thương & hiệu ứng an toàn
+
+phap-thien:
+  phong-to: 20.0                      # tỷ lệ phóng to yêu cầu (tự kẹp an toàn ở giới hạn cứng Minecraft 16.0x)
+  pha-khoi: true                      # tự động phá khối khi bước đi & đấm vào địa hình
+  ban-kinh-pha-khoi: 3                # bán kính phá khối quanh thân
+
+loi-hai:
+  ban-kinh: 100.0                     # bán kính giới vực Lôi Hải (hình tròn)
+  tieu-hao-goc: 50.0                  # linh lực tiêu hao mỗi giây ở Luyện Khí T1 (giảm dần khi tiểu cảnh giới tăng)
+
+linh-luc:
+  hoi-moi-giay: 0.0025        # 0.25%/giây (giảm mạnh hồi thụ động để cắn linh thạch)
+  hoi-thien-moi-giay: 0.012   # 1.2%/giây khi ngồi thiền
+
+yeu-thu:
+  bat: true
+  tam-x: 0.0
+  tam-z: 0.0
+  max-canh-gioi: 1            # hiện tại giới hạn cao nhất: 1 = Luyện Khí (đổi 5 để mở đến Hóa Thần Lão Yêu Tổ)
+  max-tang: 9                 # hiện tại giới hạn cao nhất: tầng 9
+  tu-dong-spawn: true
+  gioi-han-quanh-nguoi: 5
 
 phi-hanh:
   # Tốc độ Tốc Hành Ngự Phong theo cảnh giới: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
@@ -78,6 +111,7 @@ phi-hanh:
     linh-luc-moi-giay: 2.5
 
 tu-luyen:
+  cach-mat-dat: 0.10          # ngồi sát cách mặt đất đúng 0.1 khối
   do-cao-ghe: 0.60            # Paper 1.20.4+/1.21.11: ArmorStand marker cần +0.60 để chân không thụt xuống đất
   lenh-sit-ngoai: ""          # tùy chọn: lệnh /sit plugin ngoài (vd "gsit:sit") nếu muốn gọi kèm
   cong-huong-ngu-hanh: 0.2    # +20% khi địa hình hợp hệ linh căn
@@ -103,11 +137,13 @@ do-kiep:
   hoi-chieu-phut: 30
 
 # % rơi khi đào quặng kim cương TỰ NHIÊN (quặng tự đặt lại hoặc Silk Touch không tính)
+# KHÔNG phụ thuộc phù phép Gia Tài (Fortune). Hệ số: 1 Thượng = 10 Trung = 100 Hạ
 linh-thach:
-  roi: {HA: 1.0, TRUNG: 0.1, THUONG: 0.01, CUC: 0.001}
+  roi: {HA: 1.0, TRUNG: 0.1, THUONG: 0.01, CUC: 0.0}
   hap-thu: {HA: 30, TRUNG: 300, THUONG: 3000, CUC: 30000}  # tu vi nhận khi chuột phải
-  gia-ban: 100                # bán 1 hạ phẩm được bao nhiêu tiền server (Vault/EssentialsX)
-  gia-mua: 120                # mua 1 hạ phẩm mất bao nhiêu tiền server (0 = tắt mua)
+  hoi-linh-luc: {HA: 40, TRUNG: 300, THUONG: 2000, CUC: 15000} # linh lực tối thiểu nhận khi cắn linh thạch
+  gia-ban: 10000              # bán 1 hạ phẩm được 10,000 tiền server (Trung = 100,000 | Thượng = 1,000,000)
+  gia-mua: 0                  # 0 = shop KHÔNG bán lại linh thạch
 
 chat:
   bat: true
@@ -140,10 +176,11 @@ nang-cap:
   gia-lt-goc: 10
 
 # Tỉ lệ % rơi khi giết quái thù địch (quái mạnh/boss tự nhân x2.2)
+# Linh thạch ĐÃ XÓA khỏi drop quái - chỉ rơi khi đào quặng kim cương tự nhiên!
 quai-roi:
-  linh-thach-ha: 1.0
-  linh-thach-trung: 0.1
-  linh-thach-thuong: 0.01
+  linh-thach-ha: 0.0
+  linh-thach-trung: 0.0
+  linh-thach-thuong: 0.0
   linh-bi: 25.0
   yeu-dan-so: 20.0
   tinh-thiet: 15.0
@@ -180,11 +217,10 @@ nhiem-vu:
 combo: {bat: true, cua-so-giay: 6}
 
 # tien: VAULT (tiền server) hoặc LINH_THACH (hạ phẩm, trừ trong ví)
+# Shop KHÔNG bán lại linh thạch! Chỉnh giá trong game bằng /ttop gia (hoặc /setgia)
 shop:
   - {vat-pham: HOI_XUAN_DAN, gia: 500,   tien: VAULT}
   - {vat-pham: HOI_LINH_DAN, gia: 500,   tien: VAULT}
-  - {vat-pham: LINH_THACH_HA, gia: 120,  tien: VAULT}
-  - {vat-pham: LINH_THACH_TRUNG, gia: 12000, tien: VAULT}
   - {vat-pham: TU_LINH_DAN,  gia: 10,    tien: LINH_THACH}
   - {vat-pham: HO_MACH_DAN,  gia: 30,    tien: LINH_THACH}
   - {vat-pham: TRUC_CO_DAN,  gia: 50,    tien: LINH_THACH}
@@ -202,8 +238,5 @@ cho-den:
     - {vat-pham: TI_LOI_DAN,   gia-tu: 45,    gia-den: 110,   gia-goc: 80,    kho: 2, trong-so: 15, tien: LINH_THACH}
     - {vat-pham: HO_MACH_DAN,  gia-tu: 15,    gia-den: 45,    gia-goc: 30,    kho: 3, trong-so: 20, tien: LINH_THACH}
     - {vat-pham: TAY_LINH_DAN, gia-tu: 250,   gia-den: 650,   gia-goc: 500,   kho: 1, trong-so: 6,  tien: LINH_THACH}
-    - {vat-pham: LINH_THACH_HA, gia-tu: 80,   gia-den: 150,   gia-goc: 120,   kho: 15, trong-so: 20, tien: VAULT}
-    - {vat-pham: LINH_THACH_TRUNG, gia-tu: 8000, gia-den: 15000, gia-goc: 12000, kho: 2, trong-so: 8, tien: VAULT}
-    - {vat-pham: LINH_THACH_THUONG, gia-tu: 600000, gia-den: 1100000, gia-goc: 1000000, kho: 1, trong-so: 2, tien: VAULT}
     - {vat-pham: TOTEM_OF_UNDYING, gia-tu: 40, gia-den: 120,  gia-goc: 80,    kho: 1, trong-so: 8,  tien: LINH_THACH}
     - {vat-pham: ENCHANTED_GOLDEN_APPLE, gia-tu: 60, gia-den: 150, gia-goc: 100, kho: 1, trong-so: 8, tien: LINH_THACH}

@@ -30,7 +30,7 @@ final class BiTich {
         return tao(Loai.KYNANG, k.name(), "&b&lBí Tịch: &f" + k.ten,
                 "&7Phân loại: &bPháp Thuật / Chiêu Thức",
                 "&7" + k.moTa,
-                "&7Linh lực gốc: &b" + k.linhLuc + " &7| Hồi chiêu: &f" + k.hoiChieu + "s",
+                "&7Linh lực gốc: &b" + k.linhLuc + " &7| Hồi chiêu: &a0s",
                 "&7Cảnh giới yêu cầu: &e" + tenCanhGioi(k.canhGioi, k.tang),
                 "",
                 "&a» Chuột phải để lĩnh ngộ!",
@@ -41,7 +41,7 @@ final class BiTich {
         return tao(Loai.THANTHONG, t.name(), "&d&lThần Thông: &f" + t.ten,
                 "&7Phân loại: &dThần Thông (Trang bị Z/X/C/V/B)",
                 "&7" + t.moTa,
-                "&7Linh lực gốc: &b" + t.linhLuc + " &7| Hồi chiêu: &f" + t.hoiChieu + "s",
+                "&7Linh lực gốc: &b" + t.linhLuc + " &7| Hồi chiêu: &a0s",
                 "&7Cảnh giới yêu cầu: &e" + tenCanhGioi(t.canhGioi, t.tang),
                 "",
                 "&a» Chuột phải để lĩnh ngộ!",
@@ -206,6 +206,9 @@ final class BiTich {
             case KIM_CANG -> 180;
             case NGU_KIEM -> 260;
             case LOI_DINH -> 320;
+            case HO_PHONG_HOAN_VU -> 120;
+            case THUY_LONG_QUAN -> 180;
+            case TU_BAO -> 0;
         };
     }
 
@@ -215,6 +218,7 @@ final class BiTich {
             case VAN_KIEM_QUY_TONG -> 600;
             case PHAP_THIEN_TUONG_DIA -> 750;
             case TINH_THAN_HO_THE -> 800;
+            case LOI_HAI -> 950;
             case PHA_KHONG_DON -> 1200;
         };
     }

@@ -97,13 +97,20 @@ final class PhiHanh {
             boolean datDat = ((Entity) p).isOnGround();
             if (!st.catCanh) {
                 // Client tự tắt bay khi chân còn chạm đất, nên phải nhấc người lên rồi mới bật bay lại.
-                // Đang giữ Shift (Shift+F) thì chờ thả phím.
-                if (st.tuoi > 60 || st.tuoi > 6 && p.isFlying() && !datDat && !p.isSneaking()) st.catCanh = true;
-                else if (!p.isSneaking()) {
-                    if (datDat && st.tuoi % 8 == 4) p.setVelocity(p.getVelocity().setY(0.42));
-                    else if (!datDat && !p.isFlying() && st.tuoi % 8 == 7) p.setFlying(true);
+                // Đang giữ Shift (Shift+F) thì chờ thả phím — KHÔNG được đếm timeout khi đang giữ Shift kẻo cưỡng chế thu kiếm!
+                if (p.isSneaking()) {
+                    st.tuoi = Math.max(0, st.tuoi - 1);
+                } else {
+                    if (st.tuoi > 60 || (st.tuoi > 4 && p.isFlying() && !datDat)) {
+                        st.catCanh = true;
+                    } else if (datDat && st.tuoi % 5 == 1) {
+                        Vector v = p.getVelocity();
+                        p.setVelocity(new Vector(v.getX(), 0.45, v.getZ()));
+                    } else if (!datDat && !p.isFlying() && st.tuoi % 3 == 0) {
+                        p.setFlying(true);
+                    }
                 }
-            } else if (st.loai == Loai.NGU_KIEM && datDat && !p.isFlying()) {
+            } else if (st.loai == Loai.NGU_KIEM && datDat && !p.isFlying() && !p.isSneaking()) {
                 tat(p, "&eĐã hạ cánh, thu hồi phi kiếm.");
                 continue;
             }
@@ -396,8 +403,13 @@ final class PhiHanh {
         batTacVu();
         p.setAllowFlight(true);
         p.setFlySpeed(tocDo);
-        p.setFlying(true);
         p.setFallDistance(0);
+        // Nhấc người chơi lên khỏi mặt đất trước khi bật bay để client không tự hủy trạng thái flying
+        if (((Entity) p).isOnGround()) {
+            Vector v = p.getVelocity();
+            p.setVelocity(new Vector(v.getX(), 0.45, v.getZ()));
+        }
+        p.setFlying(true);
         // Hiện ngay mô hình thanh kiếm dưới chân (0 tick delay)
         capNhatKiem(p, st, ((Entity) p).isOnGround());
         p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation(), 18, 0.4, 0.1, 0.4, 0.04);

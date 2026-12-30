@@ -257,7 +257,7 @@ final class PhaBao {
     // ---------- /phabao ----------
     void menu(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
-        Menu m = new Menu("&8Pháp Bảo Các (/phabao)", 5);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("phabao", "&8Pháp Bảo Các (/phabao)") : "&8Pháp Bảo Các (/phabao)", 5);
         ItemStack tay = p.getInventory().getItemInMainHand(); ThongTin t = doc(tay);
         m.dat(4, t == null ? Menu.o(Material.BARRIER, "&cTay chính chưa cầm pháp bảo", "&7Cầm pháp bảo rồi mở lại để khảm và tế luyện") : tay.clone());
         long phi = pl.getConfig().getLong("phap-bao.gia-luyen", 120); int o = 19;
@@ -282,7 +282,9 @@ final class PhaBao {
                     "&7Phí: &b" + T.so(phiTe(t)) + " hạ phẩm LT", "&7Tỉ lệ: &e" + T.so(tiLeTe(t)) + "%", "&7Thất bại chỉ mất linh thạch", "&eBấm để tế luyện"), c -> teLuyen(p, n, t));
         }
         m.dat(40, Menu.o(Material.ARROW, "&b← Về Menu"), c -> pl.giaoDien.menuTong(p));
-        pl.giaoDien.vien(m, 5); p.openInventory(m.getInventory());
+        pl.giaoDien.vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("phabao", m, p);
+        p.openInventory(m.getInventory());
     }
     private int canHuyen(Loai l) { return 3 + (l.vatLieu == VatPham.HUYEN_NGOC ? l.slVatLieu : 0); }
     private long giaNgoc() { return pl.getConfig().getLong("phap-bao.gia-ngoc", 40); }
@@ -323,7 +325,7 @@ final class PhaBao {
     void kham(Player p) {
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         ItemStack tay = p.getInventory().getItemInMainHand(); ThongTin t = doc(tay);
-        Menu m = new Menu("&8Khảm Linh Ngọc (/khamngoc)", 5);
+        Menu m = new Menu(pl.menuEditor != null ? pl.menuEditor.tieuDe("khamngoc", "&8Khảm Linh Ngọc (/khamngoc)") : "&8Khảm Linh Ngọc (/khamngoc)", 5);
         if (t == null) m.dat(13, Menu.o(Material.BARRIER, "&cTay chính chưa cầm pháp bảo!", "&7Cầm pháp bảo rồi mở lại &f/khamngoc", "&7Chưa có? Luyện chế tại &f/phabao"));
         else {
             m.dat(4, tay.clone());
@@ -354,6 +356,8 @@ final class PhaBao {
             }
         }
         m.dat(40, Menu.o(Material.ARROW, "&b← Pháp Bảo Các"), c -> menu(p));
-        pl.giaoDien.vien(m, 5); p.openInventory(m.getInventory());
+        pl.giaoDien.vien(m, 5);
+        if (pl.menuEditor != null) pl.menuEditor.apDung("khamngoc", m, p);
+        p.openInventory(m.getInventory());
     }
 }

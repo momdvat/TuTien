@@ -22,7 +22,10 @@ final class NpcTuTien implements Listener {
         THUONGNHAN("&a&lLinh Đan Thương Nhân", Villager.Profession.CLERIC), LUYENDAN("&6&lLuyện Đan Đại Sư", Villager.Profession.BUTCHER),
         PHABAO("&d&lPháp Bảo Các Chủ", Villager.Profession.TOOLSMITH), NHIEMVU("&e&lNhiệm Vụ Trưởng Lão", Villager.Profession.CARTOGRAPHER),
         CHODEN("&5&lHắc Thị Thương Nhân", Villager.Profession.NITWIT), TANGKINH("&b&lTàng Kinh Trưởng Lão", Villager.Profession.LIBRARIAN),
-        DOTPHA("&c&lHộ Pháp Đột Phá", Villager.Profession.ARMORER), TUI("&3&lTrữ Vật Chấp Sự", Villager.Profession.LEATHERWORKER);
+        DOTPHA("&c&lHộ Pháp Đột Phá", Villager.Profession.ARMORER), TUI("&3&lTrữ Vật Chấp Sự", Villager.Profession.LEATHERWORKER),
+        LYHAN("&6&lLý Hàn (Vật Liệu Luyện Khí)", Villager.Profession.WEAPONSMITH),
+        LUYENKHI("&e&lLuyện Khí Sư", Villager.Profession.MASON),
+        LUYENPHU("&d&lPhù Sư Đại Nhân", Villager.Profession.FLETCHER);
         final String ten; final Villager.Profession nghe;
         Loai(String ten, Villager.Profession nghe) { this.ten = ten; this.nghe = nghe; }
         String ma() { return name().toLowerCase(Locale.ROOT); }
@@ -138,6 +141,9 @@ final class NpcTuTien implements Listener {
             case TANGKINH -> pl.giaoDien.tangKinhCac(p);
             case DOTPHA -> pl.giaoDien.dotPhaMenu(p);
             case TUI -> pl.tui.mo(p);
+            case LYHAN -> pl.luyenKhiMenu.moShopLyHan(p);
+            case LUYENKHI -> pl.luyenKhiMenu.mo(p);
+            case LUYENPHU -> pl.luyenKhiMenu.moLuyenPhu(p);
         }
     }
     @EventHandler(priority = EventPriority.LOWEST) public void dau(EntityDamageEvent e) { if (laNpc(e.getEntity())) e.setCancelled(true); }

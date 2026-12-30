@@ -1,9 +1,9 @@
 name: TuTien
-version: 1.10.0
+version: 1.14.0
 main: vn.devducthangtech.tutien.TuTienPlugin
 api-version: '1.20'
 author: DevDucThangTech
-description: Tu tien v1.10.0 - Chu thanh Oriental Dragon Lobby, OP Menu Editor (/ttop menu), menus.yml
+description: Tu tien v1.14.0 - Van Kiem Quy Tong khoa co dinh & ban truc tiep tang toc, Uy Ap muc 1-4/toanluc (chenh >=1 dai canh gioi), can bang chi so & tieu hao, 2 mang Nguyen Anh/Hoa Than, Phap Khi nhan chu + Loi Lenh + Ho Than Thuan, Phu Luc, Luyen Khi/Phu menu & NPC Ly Han
 softdepend: [Vault, PlaceholderAPI, LuckPerms, Essentials, EssentialsChat, Geyser-Spigot, floodgate]
 commands:
   tutien: {description: Tro giup va lenh co ban, aliases: [tt]}
@@ -28,12 +28,19 @@ commands:
   dotpha: {description: Dot pha Truc Co}
   dokiep: {description: Do loi kiep}
   kynang: {description: Bang gan Phap Thuat (o 1-4), aliases: [skill, skills]}
+  tubao: {description: Ky nang co san Tu Bao (300% ban kinh & sat thuong tuy tu vi), aliases: [tuhuy]}
+  uyap: {description: Bat/tat Uy Ap theo canh gioi va tang (0 linh khi), aliases: [apche]}
   thanthong: {description: Bang gan Than Thong (o Z/X/C/V/B), aliases: [ttskill, divine]}
   nghe: {description: Bang 10 ky nghe, aliases: [kynghe]}
   tushop: {description: Cua hang tu tien, aliases: [shoptt]}
+  shop: {description: Cua hang toan bo khoi va tai nguyen Minecraft, aliases: [shopkhoi, cuahang]}
+  ttgia: {description: Menu OP set gia do Tu Tien va khoi Minecraft, aliases: [setgia, gia], permission: tutien.admin}
   choden: {description: Cho den, aliases: [blackmarket, cd]}
   linhthach: {description: Vi linh thach va doi tien te, aliases: [lt, vi]}
   phabao: {description: Phap Bao Cac luyen che va te luyen phap bao, aliases: [pb, phapbao]}
+  phapkhi: {description: Menu trang bi phap khi (Ho Than Thuan), aliases: [pk, thuan]}
+  luyenkhi: {description: Menu luyen che phap khi Luyen Khi ky, aliases: [lk, renkh]}
+  luyenphu: {description: Menu ve phu luc tu giay, aliases: [phu, vephu]}
   khamngoc: {description: Kham va thao linh ngoc tren phap bao, aliases: [kham]}
   tui: {description: Tui tru vat ca nhan, aliases: [bag, tuitruvat]}
   luyendan: {description: Lo luyen dan, aliases: [dan, alchemy]}

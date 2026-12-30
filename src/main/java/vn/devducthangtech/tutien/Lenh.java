@@ -51,6 +51,8 @@ final class Lenh implements TabExecutor {
                 else try { pl.thiTrien.dung(p, KyNang.valueOf(a[0].toUpperCase(Locale.ROOT))); }
                 catch (IllegalArgumentException e) { T.gui(p, "&cKhông có kỹ năng đó."); }
             }
+            case "tubao" -> pl.thiTrien.dung(p, KyNang.TU_BAO);
+            case "uyap" -> pl.uyAp.xuLyLenh(p, n, a);
             case "thanthong" -> {
                 if (a.length == 0) pl.giaoDien.thanThong(p);
                 else {
@@ -69,10 +71,15 @@ final class Lenh implements TabExecutor {
             }
             case "nghe" -> pl.giaoDien.nghe(p);
             case "tushop" -> pl.giaoDien.shop(p);
+            case "shop" -> pl.shopKhoi.mo(p, 0, 0);
+            case "ttgia" -> pl.giaEditor.moChinh(p);
             case "choden" -> pl.giaoDien.choDen(p);
             case "bangtuvi" -> { n.hienBang = !n.hienBang; pl.hienThi(p, n); T.gui(p, n.hienBang ? "Đã bật bảng tu vi." : "Đã tắt bảng tu vi."); }
             case "linhthach" -> linhThach(p, n, a);
             case "phabao" -> pl.phaBao.menu(p);
+            case "phapkhi" -> pl.phapKhi.menuTrangBi(p);
+            case "luyenkhi" -> pl.luyenKhiMenu.mo(p);
+            case "luyenphu" -> pl.luyenKhiMenu.moLuyenPhu(p);
             case "khamngoc" -> pl.phaBao.kham(p);
             case "tui" -> pl.tui.mo(p);
             case "luyendan" -> pl.luyenDan.menu(p);
@@ -91,7 +98,8 @@ final class Lenh implements TabExecutor {
                 case "help" -> {
                     s.sendMessage(T.c("&c&l=== LỆNH OP TU TIÊN (/ttop) ==="));
                     s.sendMessage(T.c("&f/ttop reload &7- Tải lại config.yml & menus.yml"));
-                    s.sendMessage(T.c("&f/ttop menu [edit|list|move|swap|hide|show|icon|name|action|add|remove|title|rows|border|reload|reset] &7- &eChỉnh sửa & sắp xếp /menu"));
+                    s.sendMessage(T.c("&f/ttop menu [tên_menu|menus|reload] &7- &eGUI chỉnh sửa 23 menu + Chọn chức năng (Shift+Phải)"));
+                    s.sendMessage(T.c("&f/ttop gia &7(hoặc &f/setgia&7) - &aMenu đồ vật Tu Tiên & Khối MC để set giá"));
                     s.sendMessage(T.c("&f/ttop sync &7- Xem trạng thái Vault, PAPI, Triều Không Gian"));
                     s.sendMessage(T.c("&f/ttop test &7- &eBộ lệnh TEST nhanh cảnh giới/chỉ số/chiêu thức/danh hiệu"));
                     s.sendMessage(T.c("&f/ttop nocd [người] [on|off|clear] &7- Xóa & bật/tắt bỏ hồi chiêu (test đột phá/độ kiếp/kỹ năng)"));
@@ -104,10 +112,16 @@ final class Lenh implements TabExecutor {
                     s.sendMessage(T.c("&f/ttop npc spawn <loại> &7| &f/ttop npc move <id> | remove | list | clear"));
                     s.sendMessage(T.c("&f/ttop book <người> <mã_sách> &7| &f/ttop skill unlockall|clear <người>"));
                     s.sendMessage(T.c("&f/ttop npc spawn|clear chuthanh &7- NPC Chủ Thành &7| &f/ttop choden"));
+                    s.sendMessage(T.c("&f/ttop yeuthu <info|cap|spawn|set> &7- Quản lý Yêu Thú & giới hạn cảnh giới"));
                 }
+                case "yeuthu", "yt" -> pl.yeuThu.xuLyLenh(s, a);
                 case "test" -> testCommand(s, a);
                 case "nocd", "clearcd" -> nocdCommand(s, a);
                 case "menu" -> pl.menuEditor.xuLyLenh(s instanceof Player p ? p : null, s, a);
+                case "gia", "setgia", "shopgia" -> {
+                    if (s instanceof Player p) pl.giaEditor.moChinh(p);
+                    else T.gui(s, "Chỉ dùng trong game.");
+                }
                 case "reload" -> { pl.taiLai(); T.gui(s, "&aĐã tải lại config v" + pl.getDescription().getVersion() + "."); }
                 case "sync" -> {
                     T.gui(s, "&bTrạng thái TuTien v" + pl.getDescription().getVersion() + ":");
@@ -280,6 +294,12 @@ final class Lenh implements TabExecutor {
         if (v != null) return v.tao(sl);
         ItemStack pb = PhaBao.tim(id);
         if (pb != null) return pb;
+        try {
+            return PhapKhi.tao(PhapKhi.Loai.valueOf(id));
+        } catch (IllegalArgumentException ignored) {}
+        try {
+            return PhuLuc.tao(PhuLuc.Loai.valueOf(id), sl);
+        } catch (IllegalArgumentException ignored) {}
         for (TrangBi.Loai l : TrangBi.Loai.values()) {
             if (id.startsWith(l.name() + "_")) {
                 String pName = id.substring(l.name().length() + 1);
@@ -302,11 +322,12 @@ final class Lenh implements TabExecutor {
                 if (v == null || sl < 1 || sl > 2304) { T.gui(p, "Dùng: &f/linhthach rut <ha|trung|thuong|cuc> <1-2304>"); return; }
                 pl.rutLinhThach(p, n, v, sl);
             }
-            case "ban", "mua" -> {
+            case "ban" -> {
                 long sl = a.length < 2 ? 0 : so(a[1]);
-                if (sl < 1) { T.gui(p, "Dùng: &f/linhthach " + k + " <số hạ phẩm>"); return; }
-                pl.doiLinhThach(p, n, k.equals("ban"), sl);
+                if (sl < 1) { T.gui(p, "Dùng: &f/linhthach ban <số hạ phẩm>"); return; }
+                pl.doiLinhThach(p, n, true, sl);
             }
+            case "mua" -> T.gui(p, "&cShop không bán lại Linh Thạch! Chỉ có thể đào quặng kim cương tự nhiên (Hạ 1% | Trung 0.1% | Thượng 0.01%).");
             case "chuyen" -> {
                 Player q = a.length < 3 ? null : Bukkit.getPlayerExact(a[1]); long sl = a.length < 3 ? 0 : so(a[2]); NguoiChoi m = q == null ? null : pl.kho.lay(q.getUniqueId());
                 if (m == null || sl < 1 || m == n) { T.gui(p, "Dùng: &f/linhthach chuyen <người chơi> <số>"); return; }
@@ -336,7 +357,7 @@ final class Lenh implements TabExecutor {
                     "&f/tuvi &7thông tin cá nhân, chỉ số, tiềm năng",
                     "&f/danhhieu &7chọn danh hiệu chat & tab",
                     "&f/nangcap &7cường hóa đồ Luyện Khí (+0 → +10)",
-                    "&f/kynang &7kỹ năng | &f/phihanh &7phi hành (Ngự Khí/Ngự Kiếm/Kim Đan)",
+                    "&f/kynang &7kỹ năng | &f/phihanh &7phi hành | &f/uyap &7bật/tắt uy áp (0 LL) | &f/tubao &7tự bạo 300%",
                     "&f/nghe &710 kỹ nghệ | &f/tuluyen &7ngồi thiền cứng kèm /sit",
                     "&f/tushop &7cửa hàng | &f/choden &7chợ đen | &f/linhthach &7ví linh thạch",
                     "&f/phabao &7pháp bảo | &f/khamngoc &7khảm linh ngọc | &f/tui &7túi trữ vật",
@@ -511,7 +532,7 @@ final class Lenh implements TabExecutor {
                 p.sendMessage(T.c("&7▸ Cảnh giới: " + pl.luat.tag(n) + " &7| Danh hiệu: " + n.layDanhHieu().tag));
                 p.sendMessage(T.c("&7▸ Máu: &c" + T.so(c.hp()) + " &7| ST: &6x" + String.format(Locale.US, "%.2f", c.satThuong()) + " &7| PN: &9" + T.so(c.phongNgu()) + "% &7| LL: &b" + T.so(c.linhLuc())));
                 p.sendMessage(T.c("&7▸ Cân bằng LK 1→4: cần &e" + T.so(need1to4) + " XP &7| Thiền gốc: &b" + T.so(sitBase) + " XP/phút &7(~&a" + T.so(need1to4 / sitBase / 60.0) + " giờ AFK&7)"));
-                p.sendMessage(T.c("&7▸ Rơi LT (quái/kim cương): &e" + pl.getConfig().getDouble("quai-roi.linh-thach-ha", 1.0) + "% &7/ &e" + pl.getConfig().getDouble("linh-thach.roi.HA", 1.0) + "%"));
+                p.sendMessage(T.c("&7▸ Rơi LT (chỉ kim cương): &e" + pl.getConfig().getDouble("linh-thach.roi.HA", 1.0) + "% Hạ | " + pl.getConfig().getDouble("linh-thach.roi.TRUNG", 0.1) + "% Trung | " + pl.getConfig().getDouble("linh-thach.roi.THUONG", 0.01) + "% Thượng"));
             }
             default -> {
                 int cg = Integer.parseInt(sub);
@@ -539,13 +560,38 @@ final class Lenh implements TabExecutor {
         List<String> d = null; boolean ad = s.hasPermission("tutien.admin");
         String cmd = c.getName().toLowerCase(Locale.ROOT);
         if (cmd.equals("kynang") && a.length == 1) d = Arrays.stream(KyNang.values()).map(x -> x.name().toLowerCase(Locale.ROOT)).toList();
+        else if (cmd.equals("uyap") && a.length == 1) d = List.of("1", "2", "3", "4", "toanluc", "off");
         else if (cmd.equals("thanthong")) d = a.length == 1 ? List.of("cast", "z", "x", "c", "v", "b") : a.length == 2 && a[0].equalsIgnoreCase("cast") ? List.of("z", "x", "c", "v", "b") : List.of();
         else if (cmd.equals("linhthach")) d = a.length == 1 ? List.of("gui", "rut", "ban", "mua", "chuyen") : a.length == 2 && a[0].equals("rut") ? List.of("ha", "trung", "thuong", "cuc") : a.length == 2 && a[0].equals("chuyen") ? null : List.of();
         else if (cmd.equals("ttop") && ad) {
-            if (a.length == 1) d = List.of("help", "menu", "test", "nocd", "clearcd", "reload", "sync", "give", "book", "skill", "set", "addtuvi", "addlt", "setlc", "title", "city", "rebuildcity", "setspawn", "npc", "choden");
-            else if (a[0].equalsIgnoreCase("menu") && a.length == 2) d = List.of("edit", "list", "move", "swap", "hide", "show", "icon", "name", "action", "add", "remove", "title", "rows", "border", "reload", "reset");
-            else if (a[0].equalsIgnoreCase("menu") && a.length == 3 && List.of("move", "swap", "hide", "show", "icon", "name", "action", "remove").contains(a[1].toLowerCase(Locale.ROOT))) d = new ArrayList<>(pl.menuEditor.ids());
-            else if (a[0].equalsIgnoreCase("menu") && a.length == 4 && a[1].equalsIgnoreCase("swap")) d = new ArrayList<>(pl.menuEditor.ids());
+            if (a.length == 1) d = List.of("help", "menu", "test", "nocd", "clearcd", "reload", "sync", "give", "book", "skill", "yeuthu", "set", "addtuvi", "addlt", "setlc", "title", "city", "rebuildcity", "setspawn", "npc", "choden");
+            else if (a[0].equalsIgnoreCase("menu")) {
+                List<String> subs = List.of("edit", "list", "menus", "move", "swap", "hide", "show", "icon", "name", "action", "add", "remove", "title", "rows", "border", "reload", "reset");
+                if (a.length == 2) {
+                    List<String> ds = new ArrayList<>(pl.menuEditor.menuKeys());
+                    ds.addAll(subs);
+                    d = ds;
+                } else if (a.length == 3) {
+                    String a1 = a[1].toLowerCase(Locale.ROOT);
+                    if (pl.menuEditor.menuKeys().contains(a1)) d = List.of("edit", "list", "move", "swap", "hide", "show", "icon", "name", "action", "add", "remove", "title", "rows", "border", "reset");
+                    else if (List.of("move", "swap", "hide", "show", "icon", "name", "action", "remove").contains(a1)) d = new ArrayList<>(pl.menuEditor.ids("menu-tong"));
+                } else if (a.length == 4) {
+                    String a1 = a[1].toLowerCase(Locale.ROOT), a2 = a[2].toLowerCase(Locale.ROOT);
+                    if (pl.menuEditor.menuKeys().contains(a1) && List.of("move", "swap", "hide", "show", "icon", "name", "action", "remove").contains(a2)) d = new ArrayList<>(pl.menuEditor.ids(a1));
+                    else if (a1.equals("action")) d = pl.menuEditor.actionIds();
+                    else if (a1.equals("swap")) d = new ArrayList<>(pl.menuEditor.ids("menu-tong"));
+                } else if (a.length == 5 && pl.menuEditor.menuKeys().contains(a[1].toLowerCase(Locale.ROOT))) {
+                    String a2 = a[2].toLowerCase(Locale.ROOT);
+                    if (a2.equals("action")) d = pl.menuEditor.actionIds();
+                    else if (a2.equals("swap")) d = new ArrayList<>(pl.menuEditor.ids(a[1].toLowerCase(Locale.ROOT)));
+                }
+            }
+            else if (a[0].equals("yeuthu") || a[0].equals("yt")) {
+                if (a.length == 2) d = List.of("info", "cap", "spawn", "set");
+                else if (a.length == 3 && a[1].equalsIgnoreCase("spawn")) d = new ArrayList<>(YeuThu.CHUNG_LOAI.keySet().stream().map(Enum::name).toList());
+                else if ((a.length == 6 && a[1].equalsIgnoreCase("spawn")) || (a.length == 5 && a[1].equalsIgnoreCase("set"))) d = Arrays.stream(YeuThu.He.values()).map(Enum::name).toList();
+                else d = List.of();
+            }
             else if (a[0].equals("city") && a.length == 2) d = List.of("setspawn", "lock", "radius", "info");
             else if (a[0].equals("city") && a.length == 3 && a[1].equalsIgnoreCase("lock")) d = List.of("on", "off");
             else if (a[0].equals("skill") && a.length == 2) d = List.of("unlockall", "clear");
@@ -574,6 +620,8 @@ final class Lenh implements TabExecutor {
                 for (VatPham v : VatPham.values()) items.add(v.name());
                 for (TrangBi.Loai lo : TrangBi.Loai.values()) for (TrangBi.Pham ph : TrangBi.Pham.values()) items.add(lo.name() + "_" + ph.name());
                 for (PhaBao.Loai lo : PhaBao.Loai.values()) for (PhaBao.Pham ph : PhaBao.Pham.values()) items.add(lo.name() + "_" + ph.name());
+                for (PhapKhi.Loai lo : PhapKhi.Loai.values()) items.add(lo.name());
+                for (PhuLuc.Loai lo : PhuLuc.Loai.values()) items.add(lo.name());
                 d = items;
             }
             else if (a[0].equals("setlc") && a.length == 3) d = Arrays.stream(LinhCan.values()).map(Enum::name).toList();
