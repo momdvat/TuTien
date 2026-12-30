@@ -90,7 +90,8 @@ final class Lenh implements TabExecutor {
             switch (k) {
                 case "help" -> {
                     s.sendMessage(T.c("&c&l=== LỆNH OP TU TIÊN (/ttop) ==="));
-                    s.sendMessage(T.c("&f/ttop reload &7- Tải lại config.yml"));
+                    s.sendMessage(T.c("&f/ttop reload &7- Tải lại config.yml & menus.yml"));
+                    s.sendMessage(T.c("&f/ttop menu [edit|list|move|swap|hide|show|icon|name|action|add|remove|title|rows|border|reload|reset] &7- &eChỉnh sửa & sắp xếp /menu"));
                     s.sendMessage(T.c("&f/ttop sync &7- Xem trạng thái Vault, PAPI, Triều Không Gian"));
                     s.sendMessage(T.c("&f/ttop test &7- &eBộ lệnh TEST nhanh cảnh giới/chỉ số/chiêu thức/danh hiệu"));
                     s.sendMessage(T.c("&f/ttop nocd [người] [on|off|clear] &7- Xóa & bật/tắt bỏ hồi chiêu (test đột phá/độ kiếp/kỹ năng)"));
@@ -106,6 +107,7 @@ final class Lenh implements TabExecutor {
                 }
                 case "test" -> testCommand(s, a);
                 case "nocd", "clearcd" -> nocdCommand(s, a);
+                case "menu" -> pl.menuEditor.xuLyLenh(s instanceof Player p ? p : null, s, a);
                 case "reload" -> { pl.taiLai(); T.gui(s, "&aĐã tải lại config v" + pl.getDescription().getVersion() + "."); }
                 case "sync" -> {
                     T.gui(s, "&bTrạng thái TuTien v" + pl.getDescription().getVersion() + ":");
@@ -540,7 +542,10 @@ final class Lenh implements TabExecutor {
         else if (cmd.equals("thanthong")) d = a.length == 1 ? List.of("cast", "z", "x", "c", "v", "b") : a.length == 2 && a[0].equalsIgnoreCase("cast") ? List.of("z", "x", "c", "v", "b") : List.of();
         else if (cmd.equals("linhthach")) d = a.length == 1 ? List.of("gui", "rut", "ban", "mua", "chuyen") : a.length == 2 && a[0].equals("rut") ? List.of("ha", "trung", "thuong", "cuc") : a.length == 2 && a[0].equals("chuyen") ? null : List.of();
         else if (cmd.equals("ttop") && ad) {
-            if (a.length == 1) d = List.of("help", "test", "nocd", "clearcd", "reload", "sync", "give", "book", "skill", "set", "addtuvi", "addlt", "setlc", "title", "city", "rebuildcity", "setspawn", "npc", "choden");
+            if (a.length == 1) d = List.of("help", "menu", "test", "nocd", "clearcd", "reload", "sync", "give", "book", "skill", "set", "addtuvi", "addlt", "setlc", "title", "city", "rebuildcity", "setspawn", "npc", "choden");
+            else if (a[0].equalsIgnoreCase("menu") && a.length == 2) d = List.of("edit", "list", "move", "swap", "hide", "show", "icon", "name", "action", "add", "remove", "title", "rows", "border", "reload", "reset");
+            else if (a[0].equalsIgnoreCase("menu") && a.length == 3 && List.of("move", "swap", "hide", "show", "icon", "name", "action", "remove").contains(a[1].toLowerCase(Locale.ROOT))) d = new ArrayList<>(pl.menuEditor.ids());
+            else if (a[0].equalsIgnoreCase("menu") && a.length == 4 && a[1].equalsIgnoreCase("swap")) d = new ArrayList<>(pl.menuEditor.ids());
             else if (a[0].equals("city") && a.length == 2) d = List.of("setspawn", "lock", "radius", "info");
             else if (a[0].equals("city") && a.length == 3 && a[1].equalsIgnoreCase("lock")) d = List.of("on", "off");
             else if (a[0].equals("skill") && a.length == 2) d = List.of("unlockall", "clear");

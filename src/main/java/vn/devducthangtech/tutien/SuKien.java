@@ -568,6 +568,12 @@ final class SuKien implements Listener {
     @EventHandler public void menu(InventoryClickEvent e) {
         if (!(e.getInventory().getHolder() instanceof Menu m)) return;
         e.setCancelled(true);
+        if (m.bamO != null) {
+            if (e.getRawSlot() >= 0 && e.getRawSlot() < e.getInventory().getSize() && (e.isLeftClick() || e.isRightClick())) {
+                m.bamO.accept(e.getRawSlot(), e.getClick());
+            }
+            return;
+        }
         var c = m.bam.get(e.getRawSlot());
         if (c != null && (e.isLeftClick() || e.isRightClick())) c.accept(e.getClick());
     }

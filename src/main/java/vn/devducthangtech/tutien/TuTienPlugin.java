@@ -13,7 +13,7 @@ import java.util.*;
 
 public final class TuTienPlugin extends JavaPlugin {
     Luat luat; Kho kho; Tien tien = new Tien() {}; TuLuyen tuLuyen; DoKiep doKiep; ThiTrien thiTrien; PhiHanh phiHanh;
-    ChoDen choDen; GiaoDien giaoDien; TrieuKhongGian khongGian;
+    ChoDen choDen; GiaoDien giaoDien; MenuEditor menuEditor; TrieuKhongGian khongGian;
     PhaBao phaBao; TuiTruVat tui; LuyenDan luyenDan; NpcTuTien npc; NhiemVu nhiemVu; YamlConfiguration linhDia;
     private Attribute mauMax; private final Map<UUID, BossBar> thanh = new HashMap<>(); private int dem;
 
@@ -35,6 +35,7 @@ public final class TuTienPlugin extends JavaPlugin {
         linhDia = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "linhdia.yml"));
         kho = new Kho(this); tuLuyen = new TuLuyen(this); doKiep = new DoKiep(this);
         thiTrien = new ThiTrien(this); phiHanh = new PhiHanh(this); choDen = new ChoDen(this); giaoDien = new GiaoDien(this);
+        menuEditor = new MenuEditor(this);
         khongGian = new TrieuKhongGian(this);
         phaBao = new PhaBao(this); tui = new TuiTruVat(this); luyenDan = new LuyenDan(this); npc = new NpcTuTien(this); nhiemVu = new NhiemVu(this);
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
@@ -665,6 +666,7 @@ public final class TuTienPlugin extends JavaPlugin {
         reloadConfig();
         luat = new Luat(getConfig());
         choDen.taiLai();
+        if (menuEditor != null) menuEditor.tai();
         for (Player p : Bukkit.getOnlinePlayers()) {
             NguoiChoi n = kho.lay(p.getUniqueId());
             if (n != null) apDung(p, n);

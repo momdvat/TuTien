@@ -11,9 +11,9 @@ import java.util.*;
 /** Triều Không Gian: Tiên Vực Chủ Thành phân khu phố, tường thành cao, 4 góc tháp canh, 7 NPC bất tử. */
 final class TrieuKhongGian {
     static final String TEN_WORLD = "trieu_khong_gian";
-    static final int TAM_X = 0, TAM_Y = 80, TAM_Z = 0;
+    static final int TAM_X = 0, TAM_Y = 101, TAM_Z = 0;
     static final int BAN_KINH = 44;
-    static final int BAN_KINH_BAO_VE = 60;
+    static final int BAN_KINH_BAO_VE = 150;
     static NamespacedKey KEY_NPC;
 
     private final TuTienPlugin pl;
@@ -46,13 +46,14 @@ final class TrieuKhongGian {
             world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
             world.setGameRule(GameRule.KEEP_INVENTORY, true);
             world.setGameRule(GameRule.FALL_DAMAGE, false);
-            world.setSpawnLocation(TAM_X, TAM_Y + 1, TAM_Z + 32);
+            world.setSpawnLocation(TAM_X, TAM_Y, TAM_Z);
 
-            if (!pl.getConfig().getBoolean("trieu-khong-gian.da-xay-v3", false)) {
+            boolean mapRieng = pl.getConfig().getBoolean("trieu-khong-gian.map-rieng", true);
+            if (!mapRieng && !pl.getConfig().getBoolean("trieu-khong-gian.da-xay-v3", false)) {
                 xayChuThanh(true);
                 pl.getConfig().set("trieu-khong-gian.da-xay-v3", true);
                 pl.saveConfig();
-            } else {
+            } else if (pl.getConfig().getBoolean("trieu-khong-gian.auto-spawn-npc", !mapRieng)) {
                 Bukkit.getScheduler().runTaskLater(pl, this::spawnNpc, 40L);
             }
         }
@@ -64,15 +65,15 @@ final class TrieuKhongGian {
             if (w != null) {
                 return new Location(w,
                         pl.getConfig().getDouble("trieu-khong-gian.spawn.x", TAM_X + 0.5),
-                        pl.getConfig().getDouble("trieu-khong-gian.spawn.y", TAM_Y + 1.0),
-                        pl.getConfig().getDouble("trieu-khong-gian.spawn.z", TAM_Z + 32.5),
-                        (float) pl.getConfig().getDouble("trieu-khong-gian.spawn.yaw", 180.0),
+                        pl.getConfig().getDouble("trieu-khong-gian.spawn.y", TAM_Y),
+                        pl.getConfig().getDouble("trieu-khong-gian.spawn.z", TAM_Z + 0.5),
+                        (float) pl.getConfig().getDouble("trieu-khong-gian.spawn.yaw", 0.0),
                         (float) pl.getConfig().getDouble("trieu-khong-gian.spawn.pitch", 0.0));
             }
         }
         if (world == null) khoiTao();
         World w = world != null ? world : Bukkit.getWorlds().get(0);
-        return new Location(w, TAM_X + 0.5, TAM_Y + 1.0, TAM_Z + 32.5, 180f, 0f);
+        return new Location(w, TAM_X + 0.5, TAM_Y, TAM_Z + 0.5, 0f, 0f);
     }
 
     boolean trongVungBaoVe(Location l) {

@@ -120,7 +120,19 @@ thanh-tu-vi: {bat: true}
 trieu-khong-gian:
   bat: true
   world: trieu_khong_gian
+  map-rieng: true
+  auto-spawn-npc: false
+  khoa-vung: true
+  ban-kinh-bao-ve: 150
+  spawn:
+    world: trieu_khong_gian
+    x: 0.5
+    y: 101.0
+    z: 0.5
+    yaw: 0.0
+    pitch: 0.0
   da-xay: false
+  da-xay-v3: true
 
 nang-cap:
   ti-le-goc: 95.0

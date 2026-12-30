@@ -35,6 +35,7 @@ final class GiaoDien {
 
     // ==================== /MENU TỔNG ====================
     void menuTong(Player p) {
+        if (pl.menuEditor != null) { pl.menuEditor.moMenuTong(p); return; }
         NguoiChoi n = pl.kho.lay(p.getUniqueId()); if (n == null) return;
         Luat.ChiSo c = pl.luat.chiSoTong(p, n);
         Menu m = new Menu("&b&l✦ MENU TU TIÊN TỔNG HỢP ✦", 6);

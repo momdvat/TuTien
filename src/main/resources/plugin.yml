@@ -1,9 +1,9 @@
 name: TuTien
-version: 1.9.0
+version: 1.10.0
 main: vn.devducthangtech.tutien.TuTienPlugin
 api-version: '1.20'
 author: DevDucThangTech
-description: Tu tien v1.9.0 - Bi Tich hoc skill, gan o 1-4 (F mode), Than Thong Z/X/C/V/B, Bi Dong, fix Ngu Kiem rut kiem duoi chan, Admin setup
+description: Tu tien v1.10.0 - Chu thanh Oriental Dragon Lobby, OP Menu Editor (/ttop menu), menus.yml
 softdepend: [Vault, PlaceholderAPI, LuckPerms, Essentials, EssentialsChat, Geyser-Spigot, floodgate]
 commands:
   tutien: {description: Tro giup va lenh co ban, aliases: [tt]}
