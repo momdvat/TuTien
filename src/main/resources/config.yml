@@ -1,6 +1,9 @@
-# ===== TU TIÊN v1.8.1 - DevDucThangTech =====
+# ===== TU TIÊN v1.20.0 - DevDucThangTech =====
 # Mọi text tu tiên được dịch từ tiếng Trung -> VietPhrase (xem PROMPT_VIETPHRASE.md)
 # Sửa xong gõ: /ttop reload
+
+# Đánh dấu đã áp bộ số cân bằng v1.20.0. Đừng xóa: thiếu dòng này plugin sẽ thử di trú lại các giá trị mặc định cũ
+phien-ban-can-bang: 120
 
 random-spawn:
   bat: true
@@ -25,21 +28,108 @@ pham-nhan:
 
 # ti-le: % ra khi mở giấy | truc-co: % đột phá Trúc Cơ | toc-do: nhân tốc độ tu luyện (v1.6.3 nerf chống lạm phát)
 linh-can:
-  CUC_PHAM:    {ti-le: 1,  truc-co: 50, toc-do: 2.0}
-  THUONG_PHAM: {ti-le: 7,  truc-co: 35, toc-do: 1.65}
-  TRUNG_PHAM:  {ti-le: 22, truc-co: 22, toc-do: 1.35}
-  HA_PHAM:     {ti-le: 35, truc-co: 12, toc-do: 1.15}
-  PHE_PHAM:    {ti-le: 35, truc-co: 5,  toc-do: 1.0}
+  CUC_PHAM:    {ti-le: 1,  truc-co: 45, toc-do: 1.55}
+  THUONG_PHAM: {ti-le: 7,  truc-co: 32, toc-do: 1.35}
+  TRUNG_PHAM:  {ti-le: 22, truc-co: 20, toc-do: 1.18}
+  HA_PHAM:     {ti-le: 35, truc-co: 11, toc-do: 1.05}
+  PHE_PHAM:    {ti-le: 35, truc-co: 5,  toc-do: 0.90}
 
 # tu-vi: tu vi cần ở tầng 1, mỗi tầng nhân he-so
 # tu-luyen: tu vi mỗi phút (v1.7.0 cân bằng rõ rệt để ngồi thiền luôn thấy +XP liên tục)
 # Độ cách biệt sức mạnh giữa các đại cảnh giới cực lớn: Kim Đan T1 mạnh hơn Trúc Cơ T9 nhiều lần!
+# v1.20.0: hp / hp-tang chỉ còn là ĐỘ DÀI THANH TIM Minecraft (tối đa 2048), pn là phòng ngự.
+# Máu, sát thương, linh lực THẬT lấy từ đường cong suc-manh bên dưới; st, st-tang, ll, ll-tang không còn dùng.
 canh-gioi:
-  - {ten: "Luyện Khí", mau: "&a", tu-vi: 600,    he-so: 1.35, tu-luyen: 40,   hp: 20,   hp-tang: 8,   st: 1.0,   st-tang: 0.35, pn: 0,  pn-tang: 2.5, ll: 80,     ll-tang: 45,    do-kiep: 0}
-  - {ten: "Trúc Cơ",   mau: "&b", tu-vi: 3000,   he-so: 1.38, tu-luyen: 120,  hp: 160,  hp-tang: 45,  st: 6.0,   st-tang: 1.80, pn: 25, pn-tang: 3.0, ll: 800,    ll-tang: 300,   do-kiep: 15}
-  - {ten: "Kim Đan",   mau: "&6", tu-vi: 18000,  he-so: 1.40, tu-luyen: 360,  hp: 1100, hp-tang: 240, st: 45.0,  st-tang: 12.0, pn: 68, pn-tang: 2.0, ll: 8000,   ll-tang: 2500,  do-kiep: 12}
-  - {ten: "Nguyên Anh", mau: "&d", tu-vi: 120000, he-so: 1.42, tu-luyen: 1000, hp: 2048, hp-tang: 0,   st: 220.0, st-tang: 55.0, pn: 82, pn-tang: 1.2, ll: 50000,  ll-tang: 15000, do-kiep: 9}
-  - {ten: "Hóa Thần",  mau: "&c", tu-vi: 800000, he-so: 1.45, tu-luyen: 2800, hp: 2048, hp-tang: 0,   st: 950.0, st-tang: 220.0, pn: 90, pn-tang: 0.6, ll: 250000, ll-tang: 60000, do-kiep: 0}
+  - {ten: "Luyện Khí", mau: "&a", tu-vi: 900,    he-so: 1.35, tu-luyen: 10,   hp: 20,   hp-tang: 8,   st: 1.0,   st-tang: 0.35, pn: 0,  pn-tang: 2.5, ll: 80,     ll-tang: 45,    do-kiep: 0}
+  - {ten: "Trúc Cơ",   mau: "&b", tu-vi: 4500,   he-so: 1.38, tu-luyen: 45,   hp: 160,  hp-tang: 45,  st: 6.0,   st-tang: 1.80, pn: 25, pn-tang: 3.0, ll: 800,    ll-tang: 300,   do-kiep: 15}
+  - {ten: "Kim Đan",   mau: "&6", tu-vi: 28000,  he-so: 1.40, tu-luyen: 140,  hp: 1100, hp-tang: 240, st: 45.0,  st-tang: 12.0, pn: 68, pn-tang: 2.0, ll: 8000,   ll-tang: 2500,  do-kiep: 12}
+  - {ten: "Nguyên Anh", mau: "&d", tu-vi: 180000, he-so: 1.42, tu-luyen: 380,  hp: 2048, hp-tang: 0,   st: 220.0, st-tang: 55.0, pn: 82, pn-tang: 1.2, ll: 50000,  ll-tang: 15000, do-kiep: 9}
+  - {ten: "Hóa Thần",  mau: "&c", tu-vi: 1200000, he-so: 1.45, tu-luyen: 1050, hp: 2048, hp-tang: 0,   st: 950.0, st-tang: 220.0, pn: 90, pn-tang: 0.6, ll: 250000, ll-tang: 60000, do-kiep: 0}
+
+# ===== Đường cong sức mạnh v1.20.0 =====
+# Chỉ số thật = gốc (Luyện Khí tầng 1) x bội số cảnh giới. Bội số nhân dồn theo từng tầng, sang đại cảnh giới thì lũy thừa.
+# Mặc định: LK9 = 6.9 nghìn, TC1 = 47.8 triệu, KĐ1 ~ 1e23, NA1 ~ 6e53, HT1 ~ 2e115 lần Luyện Khí tầng 1.
+suc-manh:
+  hp-goc: 28
+  st-goc: 1.35
+  ll-goc: 125
+  he-so-so-ky: 2.0            # lên tầng 2, 3
+  he-so-trung-ky: 3.0         # lên tầng 4, 5, 6
+  he-so-hau-ky: 4.0           # lên tầng 7, 8, 9
+  mu-dai-canh-gioi: 2.0       # bội số tầng 1 cảnh giới kế = (bội số tầng 9)^mũ
+  tran-an-toan: 1.0e+200      # trần bội số. Để 1.0e+30 thì Nguyên Anh và Hóa Thần sẽ mạnh bằng nhau
+  ap-che-them: 1.0            # nhân thêm mỗi đại cảnh giới chênh lệch; đường cong đã tách xa nên mặc định không nhân chồng
+  yeu-thu-mau: 1.0            # hệ số máu / sát thương của yêu thú, tán tu, boss so với tu sĩ cùng tu vi
+  yeu-thu-sat-thuong: 1.0
+
+# Chiêu dùng vượt cảnh giới gốc bao nhiêu đại cảnh giới thì chỉ tốn chừng này so với mức chuẩn (0, 1, 2, 3, từ 4 trở lên)
+tieu-hao:
+  he-so-vuot: [1.0, 0.25, 0.06, 0.01, 0.001]
+
+# ===== Siêu phạm vi (v1.22.0): bán kính thật của đại trận, thần thông, trận pháp, pháp bảo =====
+# Sửa xong gõ /ttop reload là ăn ngay. Có thể ghi một số duy nhất, ví dụ: loi-hai: 200
+sieu-pham-vi:
+  bat: true                   # false = quay về phạm vi nhỏ của bản 1.21
+  mat-do-khung: cao           # thap | vua | cao : lượng khói, kiếm, khô lâu ảo. Máy yếu hoặc đông người thì hạ xuống
+  toi-da-cung-luc: 4          # quá số trường vực này thì mật độ tự giảm dần
+  toi-da-vat-moi-chieu: 160   # số vật thể bay tối đa mỗi trường vực
+  toi-da-cum-nguoi: 8         # vẽ cho tối đa bao nhiêu nhóm người xem ở cách xa nhau
+  toi-da-muc-tieu: 60         # mỗi sóng đánh tối đa bao nhiêu mục tiêu, gần tâm trước
+  he-so-sat-thuong: 1.0       # nhân sát thương phần ngoài lõi (0 = chỉ còn hình ảnh)
+  sat-thuong-ria: 0.35        # ở sát rìa còn bao nhiêu phần sát thương
+  tha-vat-nuoi: true          # sóng ngoài lõi bỏ qua gia súc, dân làng, thú nuôi
+  ban-kinh-sat-thuong:        # muốn chiêu nào chỉ đẹp mà không đánh xa thì ghi thêm vào đây, cùng tên khóa bên dưới
+    chu-thien-tinh-dau: [80, 200]
+  ban-kinh:                   # tối đa 1000
+    tu-linh-tran: 50
+    tru-tien-kiem-tran: [500, 1000]          # ba tầng: 36, 1/5 và toàn bộ bán kính
+    chu-thien-tinh-dau: [150, 500]           # chiêu: [Luyện Khí, Trúc Cơ trở lên]
+    loi-hai: [100, 200]
+    ngu-hanh-diet-the: [75, 150]
+    kiem-vuc-phong-thien: [50, 100]
+    ban-co-khai-thien: [40, 80]
+    thien-phat-loi-kiep: [25, 50]
+    huyet-ma-phuong-hoang: [25, 50]
+    thien-dao-tran-ap: [80, 150]
+    cuu-kiep-thanh-lien: [80, 150]
+    nhat-kiem-khai-thien-mon: [50, 100]
+    cuu-thien-loi-tri: [50, 100]
+    bat-quai-tran-ma: [40, 80]
+    tu-tieu-than-loi: [40, 80]
+    van-hon-phien: [80, 110, 140, 160, 200]  # Hạ, Trung, Thượng, Cực, Tiên
+    van-kiem-hap: [120, 180]                 # pháp bảo: [Hạ phẩm, Tiên phẩm], phẩm ở giữa tự nội suy
+    cuu-tieu-loi-dinh: [140, 200]
+    dong-hoang-chung: [100, 160]
+    thai-cuc-am-duong-ban: [100, 150]
+    tru-tien-kiem-anh: [120, 180]
+    tu-dien-phi-luan: [80, 140]
+    huyen-vu-than-giap-phien: [80, 120]
+    huyen-thien-ho-lo: [100, 160]
+    cuu-pham-lien-dai: [80, 120]
+    ngu-sac-phien: [120, 180]
+    phe-kim-trung-hap: [100, 150]
+    phi-kiem: [40, 80]
+    dinh-lo: [40, 70]
+    than-an: [50, 80]
+    phong-linh-phien: [60, 100]
+    phach-hon-chung: [60, 100]
+    bat-quai-kinh: [30, 80]                  # pháp khí: [Luyện Khí, Hóa Thần]
+    tram-tien-phien: [30, 80]
+    xich-hoa-tien: [30, 80]
+    han-bang-thuong: [30, 80]
+    phu-tran-co: [30, 80]
+    doat-menh-tien: [30, 80]
+# ===== hết siêu phạm vi =====
+
+# ===== Môi trường của chiêu (khối giả gửi riêng cho người đứng gần, không đổi khối thật) =====
+moi-truong-chieu:
+  bat: true
+  doi-troi: true              # trời tối và mưa giông cục bộ khi dùng chiêu Lôi, Âm, Huyết, Tinh
+  tam-nhin: 56                # ai đứng trong khoảng này mới thấy (24-64)
+  toi-da-khoi: 480            # số khối giả tối đa mỗi chiêu (60-600)
+  khoi-moi-nhip: 60           # mỗi tick gửi tối đa bao nhiêu khối cho một chiêu
+  giay-ton-tai: 5             # 3-8 giây rồi trả lại khối thật
+  song-sat-thuong: 0.35       # sóng quét đúng bán kính cảnh gây bao nhiêu phần sát thương của chiêu
 
 kim-dan:
   ti-le-rung-khi-chet: 5.0    # 5% tỉ lệ rụng Kim Đan khi chết (yếu xuống dưới mức Kim Đan tầng 1)
@@ -54,41 +144,59 @@ ky-nang:
   tien-nang: LINH_THACH       # LINH_THACH hoặc VAULT (loại tiền để nâng cấp kỹ năng)
   he-so-gia: 1                # nhân thêm giá nâng cấp (ví dụ nếu dùng VAULT có thể đặt 100)
   chong-anticheat: true       # bật chế độ an toàn với GrimAC/Vulcan/Matrix/Spartan (không bị kick Fly/Reach)
+  thien-mon-can-ba-kiem: false # true = Nhất Kiếm Khai Thiên Môn cũng cần 3 thanh kiếm như Tru Tiên Kiếm Trận
   xoa-het-cd: true            # xóa toàn bộ hồi chiêu kỹ năng & thần thông
-  duong-loi-phan-tram: 40     # Dương Lôi tốn % linh lực tối đa mỗi chiêu (tối thiểu 40)
-  thuy-long-phan-tram: 65     # Thủy Long Quấn tốn % linh lực tối đa ở Luyện Khí (rất nặng)
+  duong-loi-phan-tram: 30     # Dương Lôi tốn % linh lực tối đa mỗi chiêu (đủ dùng 3 lần ở Luyện Khí)
+  thuy-long-phan-tram: 32     # Thủy Long Quấn tốn % linh lực tối đa ở Luyện Khí (đủ dùng 3 lần)
   shift-q-doi-chieu: true     # Shift+Q khi cầm kiếm/pháp bảo: đổi kỹ năng thay vì ném đồ
 
 van-kiem:
   so-kiem-hien-thi: 480               # số lượng phi kiếm 3D render tối đa (mặc định 480, trần 1000; logic đếm đủ 10,000 thanh)
-  phan-tram-kich-hoat-kim-dan: 18.0   # % linh lực tối đa tiêu hao khi khởi động ở Kim Đan+
-  kim-dan-pct-nen: 1.5                # % linh lực tối đa / giây nền ở Kim Đan+
-  kim-dan-pct-moi-kiem: 0.08          # % linh lực tối đa / giây theo cấp số log (cực hạn 10,000 thanh)
+  so-kiem-truc-co: 3000               # số kiếm tối đa ở Trúc Cơ (Luyện Khí cố định 120, Kim Đan trở lên 10,000)
+  luyen-khi-kich-hoat: 40.0           # % linh lực khai trận / mỗi giây theo cảnh giới
+  luyen-khi-moi-giay: 8.0
+  truc-co-kich-hoat: 18.0
+  truc-co-moi-giay: 3.5
+  kim-dan-kich-hoat: 4.5              # từ Kim Đan càng lên cao càng nhẹ
+  kim-dan-moi-giay: 0.9
+  nguyen-anh-kich-hoat: 1.1
+  nguyen-anh-moi-giay: 0.2
+  hoa-than-kich-hoat: 0.18
+  hoa-than-moi-giay: 0.035
 
 tu-bao:
   pha-block: false                    # true = Tự Bạo phá hủy địa hình, false = chỉ nổ sát thương & hiệu ứng an toàn
 
 phap-thien:
+  luyen-khi-moi-giay: 9.0             # % linh lực tối đa duy trì mỗi giây
+  truc-co-moi-giay: 4.5
+  kim-dan-moi-giay: 1.1
+  nguyen-anh-moi-giay: 0.27
+  hoa-than-moi-giay: 0.045
   phong-to: 20.0                      # tỷ lệ phóng to yêu cầu (tự kẹp an toàn ở giới hạn cứng Minecraft 16.0x)
   pha-khoi: true                      # tự động phá khối khi bước đi & đấm vào địa hình
   ban-kinh-pha-khoi: 3                # bán kính phá khối quanh thân
 
 loi-hai:
-  ban-kinh: 100.0                     # bán kính giới vực Lôi Hải (hình tròn)
-  tieu-hao-goc: 50.0                  # linh lực tiêu hao mỗi giây ở Luyện Khí T1 (giảm dần khi tiểu cảnh giới tăng)
+  ban-kinh: 100.0                     # chỉ dùng khi sieu-pham-vi.bat = false
+  luyen-khi-moi-giay: 4.0             # % linh lực tối đa mỗi giây theo đại cảnh giới
+  truc-co-moi-giay: 2.5
+  kim-dan-moi-giay: 0.62
+  nguyen-anh-moi-giay: 0.15
+  hoa-than-moi-giay: 0.025
 
 linh-luc:
-  hoi-moi-giay: 0.0025        # 0.25%/giây (giảm mạnh hồi thụ động để cắn linh thạch)
-  hoi-thien-moi-giay: 0.012   # 1.2%/giây khi ngồi thiền
+  hoi-moi-giay: 0.0018        # 0.18%/giây (hồi thụ động rất chậm, nên cắn linh thạch)
+  hoi-thien-moi-giay: 0.008   # 0.8%/giây khi ngồi thiền
 
 yeu-thu:
   bat: true
   tam-x: 0.0
   tam-z: 0.0
-  max-canh-gioi: 1            # hiện tại giới hạn cao nhất: 1 = Luyện Khí (đổi 5 để mở đến Hóa Thần Lão Yêu Tổ)
+  max-canh-gioi: 5            # trần chung; cảnh giới thật của từng vùng nằm ở yeu_thu_biomes.yml
   max-tang: 9                 # hiện tại giới hạn cao nhất: tầng 9
   tu-dong-spawn: true
-  gioi-han-quanh-nguoi: 5
+  # Giới hạn số lượng, khoảng cách, biome, bảng rơi: xem yeu_thu_biomes.yml
 
 phi-hanh:
   # Tốc độ Tốc Hành Ngự Phong theo cảnh giới: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
@@ -96,10 +204,10 @@ phi-hanh:
   toc-do-canh-gioi: [0.22, 0.27, 0.34, 0.42, 0.50]
   luyen-khi:
     thoi-gian-giay: 3          # Tốc Hành Ngự Phong siêu ngắn ở Luyện Khí (+1s mỗi 3 cấp, tối đa 6s)
-    phan-tram-linh-luc: 45     # % linh lực tối đa bị trừ khi kích hoạt ở Luyện Khí (tối thiểu 35)
+    phan-tram-linh-luc: 30     # % linh lực tối đa bị trừ khi kích hoạt ở Luyện Khí (đủ dùng 3 lần)
   truc-co:
     xp-moi-giay: 2             # Ngự Phong bay bằng pháp thuật ở Trúc Cơ tốn XP gốc + linh lực (giảm qua /tangkinh)
-    linh-luc-moi-giay: 8.0
+    linh-luc-moi-giay: 8.0     # điểm quy về Trúc Cơ (18 điểm = 1% linh lực tối đa), cảnh giới cao tự giảm
   ngu-kiem:
     xp-moi-giay: 1             # Thi triển Ngự Kiếm Thuật hoặc /ngukiem ở Trúc Cơ (giảm qua /tangkinh)
     linh-luc-moi-giay: 6.0
@@ -110,15 +218,50 @@ phi-hanh:
     xp-moi-giay: 0             # Kim Đan trở lên bay tự do bằng linh lực (không tốn XP gốc)
     linh-luc-moi-giay: 2.5
 
+cong-phap:
+  he-so-ngo: 1.0              # nhân tốc độ ngộ chiêu đặc quyền (0.5 = chậm một nửa)
+
+# Chỉnh rồi /ttop reload là ăn ngay, không cần build lại.
+# st = hệ số sát thương (nhân với chỉ số kỹ năng của người chơi), ll = % linh lực tối đa mỗi lần dùng
+# ll-truc-co là mốc chuẩn: Kim Đan, Nguyên Anh, Hóa Thần tự giảm theo tieu-hao.he-so-vuot
+chieu-doc-quyen:
+  PK_QUAN_CONG:  {st-luyen-khi: 24.5, st-truc-co: 35, ll-luyen-khi: 28, ll-truc-co: 14}  # Phệ Kim Quần Công (tổng 5 nhịp)
+  PK_PHAN_THAN:  {st-luyen-khi: 7, st-truc-co: 7, ll-luyen-khi: 36, ll-truc-co: 20}      # Trùng Phân Thân (mỗi con đánh 35%)
+  PK_TRUNG_THUONG: {st-luyen-khi: 22.4, st-truc-co: 33.6, ll-luyen-khi: 22, ll-truc-co: 11}  # Phệ Kim Trùng Thương
+  PK_TRUNG_VUONG: {st-luyen-khi: 45.5, st-truc-co: 80.5, ll-luyen-khi: 45, ll-truc-co: 28}   # Tử Kim Trùng Vương
+  TI_TINH_VAN:   {st-luyen-khi: 16, st-truc-co: 24, ll-luyen-khi: 13, ll-truc-co: 5}  # Tinh Vẫn Chỉ
+  TI_CHU_THIEN:  {st-luyen-khi: 30, st-truc-co: 48, ll-luyen-khi: 42, ll-truc-co: 22}  # Chu Thiên Tinh Đấu Trận
+  CD_DOAN_THUY:  {st-luyen-khi: 20, st-truc-co: 28, ll-luyen-khi: 12, ll-truc-co: 5.5}  # Đoạn Thủy Trảm
+  CD_DOAN_THIEN: {st-luyen-khi: 42, st-truc-co: 62, ll-luyen-khi: 44, ll-truc-co: 24}  # Nhất Đao Đoạn Thiên Nhai
+  LH_TRAN_AP:    {st-luyen-khi: 17, st-truc-co: 26, ll-luyen-khi: 15, ll-truc-co: 6}  # Thiên Đạo Trấn Áp
+  LH_LUC_DAO:    {st-luyen-khi: 26, st-truc-co: 56, ll-luyen-khi: 48, ll-truc-co: 28}  # Lục Đạo Luân Hồi Bàn
+  PH_PHUONG_DUC: {st-luyen-khi: 28, st-truc-co: 46, ll-luyen-khi: 38, ll-truc-co: 20}  # Phượng Dực Cửu Thiên
+  CL_CUU_KIEP:   {st-luyen-khi: 32, st-truc-co: 54, ll-luyen-khi: 40, ll-truc-co: 23}  # Cửu Kiếp Thanh Liên
+  TH_TAO_HOA_LO: {st-luyen-khi: 30, st-truc-co: 48, ll-luyen-khi: 42, ll-truc-co: 24}  # Âm Dương Tạo Hóa Lô
+
 tu-luyen:
+  he-so-luyen-khi: 0.30       # Luyện Khí chỉ tu nhanh bằng 30% số gốc
   cach-mat-dat: 0.10          # ngồi sát cách mặt đất đúng 0.1 khối
   do-cao-ghe: 0.60            # Paper 1.20.4+/1.21.11: ArmorStand marker cần +0.60 để chân không thụt xuống đất
   lenh-sit-ngoai: ""          # tùy chọn: lệnh /sit plugin ngoài (vd "gsit:sit") nếu muốn gọi kèm
-  cong-huong-ngu-hanh: 0.2    # +20% khi địa hình hợp hệ linh căn
-  nui-cao: 0.1                # +10% khi y >= 120
-  ban-dem: 0.05
-  moi-khoi-thach-anh-tim: 0.01 # khối amethyst quanh chỗ ngồi
-  toi-da-thach-anh-tim: 0.25
+  # Nồng độ linh khí: tính một lần lúc bắt đầu ngồi, cộng dồn các mục dưới rồi kẹp ở trần
+  cong-huong-ngu-hanh: 0.12   # địa hình hợp hệ linh căn
+  nui-cao: 0.08               # Y >= 120
+  dinh-nui: 0.15              # Y >= 160 (thay cho nui-cao, không cộng dồn)
+  troi-thoang: 0.05           # không có khối che trên đầu
+  ban-dem: 0.03
+  thuc-vat: 0.06              # gần rừng, hoa, thảm thực vật (bán kính 8)
+  thuy-linh: 0.06             # gần hồ nước, biển, thác (bán kính 10)
+  ngoc-thach: 0.08            # tối đa từ khối ngọc bích, lục bảo, beacon
+  tu-linh-tran: 0.25          # trong Tụ Linh Trận Bàn hoặc Bí Cảnh
+  moi-khoi-thach-anh-tim: 0.005
+  toi-da-thach-anh-tim: 0.12
+  tran-he-so-linh-khi: 1.65   # trần cứng của nồng độ linh khí
+  giam-moi-tang: 0.10         # mỗi tầng hấp thu chậm thêm 10%
+  giam-moi-tang-min: 0.20     # sàn 20%
+  binh-canh: 0.15             # tầng 3, 6, 9 chậm thêm 15%
+  bao-hoa-sau-phut: 45        # ngồi liên tục quá 45 phút thì đan điền bão hòa
+  bao-hoa-he-so: 0.70         # bão hòa còn 70% tốc độ (Thanh Thần Đan giải được)
 
 dot-pha:
   truc-co-dan: 20             # Trúc Cơ Đan cộng 20%
@@ -136,11 +279,35 @@ do-kiep:
   ban-kinh: 30                # chạy ra ngoài = thất bại
   hoi-chieu-phut: 30
 
+# ===== Diệt Thế Lôi Kiếp (v1.23.0): thiên kiếp Trúc Cơ lên Kim Đan. Các danh sách 3 số ứng với 3 pha =====
+diet-the-kiep:
+  bat: true                       # false = quay về kiểu 9 tia sét cũ
+  thoi-gian-giay: 60              # trụ đủ là thành, chia đều 3 pha
+  ban-kinh: 100                   # chạy ra ngoài = thất bại
+  # --- sát thương lên người độ kiếp, tính theo % máu tối đa mỗi đòn ---
+  loi-ap: [0.8, 1.4, 2.2]         # mỗi giây, không né được
+  sat-thuong-tia: [4, 6, 8]       # đạo lôi khóa vị trí, báo trước 0.5 giây
+  nhip-tia: [30, 20, 12]          # số tick giữa hai đạo (20 tick = 1 giây)
+  sat-thuong-cu-loi: [18, 25, 35] # cự lôi trụ, vòng đỏ báo trước 1.2 giây
+  nhip-cu-loi: [100, 60, 36]
+  truc-co-dan-giam: 10            # Trúc Cơ Đan giảm % sát thương kiếp này; Tị Lôi Đan dùng do-kiep.ti-loi-dan-giam
+  # --- sinh vật và người khác lạc vào vùng ---
+  sat-thuong-vung: 0.5            # mỗi giây, nhân với máu chuẩn của Kim Đan tầng 1; 0 = tắt
+  danh-vat-nuoi: true             # false = tha gia súc, dân làng
+  # --- hình ảnh, chỉnh xuống nếu máy yếu ---
+  mat-do: 1.0                     # 0.1 tới 2.5; máy chủ đuối thì tự giảm
+  set-that-moi-giay: [80, 140, 220] # sét THẬT của Minecraft (không vẽ model), giáng dày đặc phủ rộng (tối đa 400)
+  # --- địa hình ---
+  pha-dia-hinh: gia               # gia = nứt cháy giả, tự liền lại | that = phá khối THẬT, không hoàn lại | tat
+  toi-da-khoi-pha: 20000          # trần mỗi lần độ kiếp khi đặt "that"
+  khoi-pha-moi-tick: 60
+# ===== hết diệt thế lôi kiếp =====
+
 # % rơi khi đào quặng kim cương TỰ NHIÊN (quặng tự đặt lại hoặc Silk Touch không tính)
 # KHÔNG phụ thuộc phù phép Gia Tài (Fortune). Hệ số: 1 Thượng = 10 Trung = 100 Hạ
 linh-thach:
   roi: {HA: 1.0, TRUNG: 0.1, THUONG: 0.01, CUC: 0.0}
-  hap-thu: {HA: 30, TRUNG: 300, THUONG: 3000, CUC: 30000}  # tu vi nhận khi chuột phải
+  hap-thu: {HA: 18, TRUNG: 180, THUONG: 1800, CUC: 18000}  # tu vi nhận khi chuột phải
   hoi-linh-luc: {HA: 40, TRUNG: 300, THUONG: 2000, CUC: 15000} # linh lực tối thiểu nhận khi cắn linh thạch
   gia-ban: 10000              # bán 1 hạ phẩm được 10,000 tiền server (Trung = 100,000 | Thượng = 1,000,000)
   gia-mua: 0                  # 0 = shop KHÔNG bán lại linh thạch
@@ -152,6 +319,24 @@ chat:
 tab: {bat: true}
 bang-ben-phai: {bat: true}
 thanh-tu-vi: {bat: true}
+
+# Độn Quang: % linh lực tối đa mỗi giây theo Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
+don-quang:
+  linh-luc-moi-giay: [3.5, 0.9, 0.2, 0.035]
+  nhan-toc-do: [2.2, 2.8, 3.5, 3.5]      # nhân với phi-hanh.toc-do-canh-gioi
+  toc-do-toi-da: 0.95                 # trần tốc độ bay (Minecraft cho tối đa 1.0)
+
+van-hon-phien:
+  mau-toi-da-moi-lan: 12              # Huyền Âm Nhiếp Hồn hồi tối đa % máu mỗi lần
+
+tan-tu:
+  bat: true                           # tỉ lệ xuất hiện nằm ở yeu_thu_biomes.yml
+
+dau-gia:
+  bat: true
+  thoi-gian-gio: 24
+  phi-ban: 5                          # % phí trên giá bán được
+  toi-da-moi-nguoi: 5
 
 trieu-khong-gian:
   bat: true
@@ -194,10 +379,18 @@ quai-roi:
 
 # ===== v1.6.0 (server cũ không có các mục này vẫn chạy đúng bằng số mặc định bên dưới) =====
 # % rơi linh thảo. Hoa, cỏ, lá do người chơi đặt không tính
-linh-thao: {hoa: 8.0, co: 3.0, la-cay: 1.5, mua-mang: 5.0, quai: 5.0}
+linh-thao: {hoa: 8.0, co: 3.0, la-cay: 1.5, mua-mang: 5.0}
 
 luyen-dan:
   he-so-ti-le: 1.0            # nhân tỉ lệ thành công gốc của mọi đan phương
+
+# ===== Pháp bảo trong 4 ô trang bị bay quanh thân (/phabao) =====
+phap-bao-bay:
+  bat: true                   # tắt thì không ai thấy mô hình bay, chỉ số và chiêu vẫn hoạt động
+  tam-nhin: 48                # nhìn thấy từ bao nhiêu khối
+  toi-da-vat: 900             # tổng số vật thể bay của cả server
+  ti-le: 1.0                  # phóng to hoặc thu nhỏ mô hình
+  phap-khi-hoi-giay: 4        # hồi chiêu khi cầm pháp khí trên tay (linh lực đã rất rẻ ở cảnh giới cao)
 
 phap-bao:
   gia-luyen: 120              # hạ phẩm LT mỗi lần luyện chế
@@ -206,7 +399,7 @@ phap-bao:
   gia-te-luyen: 30            # nhân 1.4 mỗi cấp và nhân hệ số phẩm chất
   roi-ngoc-quai: 0.6          # % rơi linh ngọc từ quái thù địch
   roi-ngoc-quang: 3.0         # % từ quặng kim cương/ngọc lục bảo/mảnh vỡ cổ đại
-  roi-quai-manh: 0.4          # % rơi pháp bảo từ quái mạnh/boss
+  roi-quai-manh: 0.15         # % rơi pháp bảo từ quái mạnh/boss
 
 nhiem-vu:
   so-ngay: 3                  # tối đa 4
@@ -227,6 +420,7 @@ shop:
   - {vat-pham: TI_LOI_DAN,   gia: 80,    tien: LINH_THACH}
   - {vat-pham: TAY_LINH_DAN, gia: 500,   tien: LINH_THACH}
   - {vat-pham: TINH_TAM_DAN, gia: 60,    tien: LINH_THACH}
+  - {vat-pham: THANH_THAN_DAN, gia: 25,  tien: LINH_THACH}
 
 cho-den:
   doi-hang-phut: 60
@@ -240,3 +434,114 @@ cho-den:
     - {vat-pham: TAY_LINH_DAN, gia-tu: 250,   gia-den: 650,   gia-goc: 500,   kho: 1, trong-so: 6,  tien: LINH_THACH}
     - {vat-pham: TOTEM_OF_UNDYING, gia-tu: 40, gia-den: 120,  gia-goc: 80,    kho: 1, trong-so: 8,  tien: LINH_THACH}
     - {vat-pham: ENCHANTED_GOLDEN_APPLE, gia-tu: 60, gia-den: 150, gia-goc: 100, kho: 1, trong-so: 8, tien: LINH_THACH}
+
+# ===== v1.24.0: cân bằng chiến đấu, tầm xa, thời gian chiêu, Chính/Tà, linh dược, hộ thân
+can-bang-1-24: true # đánh dấu đã có các mục dưới đây, đừng xóa dòng này
+
+# Danh sách 5 số luôn theo thứ tự Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
+chien-dau:
+  quyen-kinh: [0.8, 1.5, 2.5, 3.0, 3.5]   # cộng vào sát thương gốc mỗi cú đánh thường (tay không của Minecraft chỉ là 1)
+  xuyen-giap: [10, 25, 45, 55, 65]        # % phòng ngự của đối thủ bị bỏ qua
+  xuyen-giap-moi-canh-gioi: 30            # cộng thêm khi cao hơn một đại cảnh giới
+  ap-che-moi-canh-gioi: 0.35              # +35% sát thương cho mỗi đại cảnh giới cao hơn
+  san-sat-thuong: 0.10                    # nhiều lớp giảm chồng nhau thì đòn của người chơi vẫn lọt ít nhất 10%
+  chieu-len-nguoi-dong-canh: 0.35         # chiêu lên người chơi cùng đại cảnh giới, để đấu tay đôi không bị một chiêu là xong
+  ngung-hoi-no-giay: 6                    # vừa giao chiến thì Tích Cốc không hồi máu kiểu no bụng
+
+tam-xa: # [tầng 1, tầng 9], đơn vị ô; không bao giờ ép server tải chunk
+  phap-thuat: {luyen-khi: [45, 70], truc-co: [80, 120], kim-dan: [120, 140]}
+  than-thong: {luyen-khi: [70, 110], truc-co: [120, 180], kim-dan: [180, 180]}
+
+thoi-gian-chieu: # giây ở cấp 1; mỗi cấp chiêu thêm 4%
+  phap-bao: [20, 30, 40, 50, 60]
+  phu-tro: [30, 60, 80, 100, 120]
+  bao-ho: [25, 40, 60, 75, 90]
+  hien-thanh: true # thanh đếm ngược của hộ thể và phụ trợ
+
+loi-kiem: # thần thông Cửu Thiên Lôi Kiếm và Cửu Thiên Lôi Lệnh
+  ban-kinh: {luyen-khi: 60, truc-co: 100}
+  so-dot: {luyen-khi: 5, truc-co: 8}
+  moi-dot: {luyen-khi: 60, truc-co: 120}  # số tia sét và kiếm ảnh mỗi đợt
+  pha-khoi: false
+
+dai-canh: # sóng chấn của thần thông
+  luyen-khi: 30
+  truc-co: 80
+  du-chan: 0.22 # phần sát thương của sóng lan ngoài lõi
+  mat-do: 1.0   # giảm xuống 0.5 nếu máy người chơi yếu
+
+than-thong: # dùng thần thông Trúc Cơ khi còn ở Luyện Khí: chỉ là hư ảnh
+  luyen-khi-ton-them: 2
+  luyen-khi-uy-luc: 0.6
+
+chinh-ta:
+  khac-che: 0.15   # Lôi, Phật, pháp khí Chính khắc Tà; Huyết, Ma, Hồn khắc Chính
+  he-so-roi: 1.0   # nhân tỉ lệ rơi vật liệu hệ phái
+  hien-chat: true
+
+dan-duoc:
+  doc-tan-moi-giay: 0.05
+
+linh-duoc:
+  bat: true
+  ti-le-chunk: 30            # % chunk có linh dược mọc hoang
+  tai-sinh-gio: 24           # chunk đã hái hết thì bao lâu mọc lại (giờ thật)
+  nam-moi-gio: 10            # cây hoang già thêm bao nhiêu năm mỗi giờ thật
+  nam-moi-gio-duoc-vien: 60  # cây trong Dược Viên
+  duoc-vien-toi-da: 27
+  yeu-thu-roi: false         # true: yêu thú lại rơi linh thảo như bản cũ
+  ti-le-yeu-thu-canh: 65     # % gốc từ 1.000 năm có yêu thú canh giữ
+
+ho-than:
+  cuu-mang-hoi-giay: 180
+# ===== hết v1.24.0
+
+# ===== v1.25.0: phá khối THẬT và Tru Tiên Kiếm Trận. Sửa xong gõ /ttop reload
+sieu-pham:
+  # Khối bị phá KHÔNG tự hồi lại. Plugin chia đất (WorldGuard, GriefPrevention...) vẫn được hỏi từng khối.
+  # Rương, lò, biển và mọi khối có ruột luôn được chừa lại.
+  pha-khoi:
+    bat: true                 # công tắc tổng; false = không chiêu nào dưới đây phá khối (bảo trì thì tắt ở đây)
+    the-gioi-cam: [trieu_khong_gian, tutien_bi_canh]
+    roi-item: false           # true = rơi đồ như đào tay, rất nặng máy với hố lớn
+    block-moi-tick: 300       # mỗi hố của chiêu thường phá tối đa bao nhiêu khối một tick
+    toi-da-moi-tick: 900      # tổng mọi hố cộng lại
+    ms-moi-tick: 12           # quá chừng này mili giây thì dừng, tick sau phá tiếp
+    max-depth: 45             # không khoét sâu hơn mặt đất chừng này
+    giu-day: 5                # luôn chừa bao nhiêu lớp sát đáy thế giới
+    ti-le-manh-bay: 0.05      # phần khối sát mặt đất văng lên thành mảnh vỡ
+    chieu:                    # bản Luyện Khí chỉ còn 60% cỡ hố; so-ho > 1 thì hố rải quanh chủ nhân
+      chu-thien-tinh-dau: {bat: true, ban-kinh: 14, do-sau: 12, vet-nut: 6}
+      ngu-hanh-diet-the: {bat: true, ban-kinh: 15, do-sau: 10, vet-nut: 5}
+      ban-co-khai-thien: {bat: true, ban-kinh: 10, do-sau: 9, vet-nut: 8}
+      thien-dao-tran-ap: {bat: true, ban-kinh: 14, do-sau: 6, vet-nut: 6}
+      nhat-kiem-khai-thien-mon: {bat: true, ban-kinh: 10, do-sau: 12, vet-nut: 6}
+      thien-phat-loi-kiep: {bat: true, ban-kinh: 6, do-sau: 5, vet-nut: 4}
+      huyet-ma-phuong-hoang: {bat: true, ban-kinh: 7, do-sau: 5, vet-nut: 4}
+      tu-tieu-than-loi: {bat: true, ban-kinh: 8, do-sau: 8, vet-nut: 5}
+      than-an: {bat: true, ban-kinh: 7, do-sau: 4, vet-nut: 4}
+      van-hon-phien: {bat: true, ban-kinh: 4, do-sau: 3, vet-nut: 3, so-ho: 6}
+      tru-tien-kiem-anh: {bat: true, ban-kinh: 4, do-sau: 5, vet-nut: 3, so-ho: 8}
+      van-kiem-hap: {bat: true, ban-kinh: 3, do-sau: 4, vet-nut: 2, so-ho: 8}
+      cuu-tieu-loi-dinh: {bat: true, ban-kinh: 4, do-sau: 4, vet-nut: 3, so-ho: 8}
+  tru-tien-kiem-tran:
+    pha-block: true           # kiếm cắm xuống khoét hố thật (còn cần pha-khoi.bat = true)
+    roi-item: false
+    block-moi-tick: 300       # mỗi chân kiếm
+    max-depth: 45
+    chieu-cao-kiem: 320       # 300 tới 600
+    khoang-cach-tu-tam: 100
+    do-nghieng-kiem: 7.0      # độ; mũi chúc vào tâm, chuôi ngả ra ngoài. 0 = dựng thẳng
+    do-cam-sau: 45
+    ban-kinh-ho-va-cham: 22
+    ban-kinh-xung-kich: 45    # hất văng và gây sát thương quanh mỗi chân kiếm
+    rung-chan: true
+    tam-rung: 250
+    phi-kiem-mat-do: cao      # thap 16 | vua 30 | cao 48, hoặc ghi thẳng số phi kiếm mỗi nhóm người xem (tối đa 120)
+    phi-kiem-pha-khoi: true   # mưa phi kiếm khoét lỗ nhỏ trên mặt đất
+    ti-le-phi-kiem-pha: 0.25
+    linh-luc-moi-giay: [6, 3.5, 0.9, 0.22, 0.04]   # % linh lực tối đa: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
+    tam-nhin: 500             # đứng cách tâm bao nhiêu khối còn được gửi hình đại kiếm
+    toi-da-nhom-xem: 4        # mỗi nhóm người đứng gần nhau tốn khoảng 210 vật thể
+    toi-da-tran: 2            # số kiếm trận cùng mở trên cả server
+# ===== hết v1.25.0

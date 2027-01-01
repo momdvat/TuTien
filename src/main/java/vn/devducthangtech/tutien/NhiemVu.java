@@ -94,7 +94,7 @@ final class NhiemVu {
     }
 
     private long lt(Muc m) { return Math.round(m.lt * pl.getConfig().getDouble("nhiem-vu.he-so-thuong", 1.0)); }
-    private double tuVi(NguoiChoi n, Muc m) { return n.canhGioi == 0 ? 0 : m.phut * pl.luat.cg(n).tuLuyen() * (n.linhCan == null ? 1 : n.linhCan.tocDo); }
+    private double tuVi(NguoiChoi n, Muc m) { return n.canhGioi == 0 ? 0 : m.phut * pl.luat.tuLuyen(n) * (n.linhCan == null ? 1 : n.linhCan.tocDo); }
 
     private void traThuong(Player p, NguoiChoi n, Muc m) {
         n.nvNhan.add(m); pl.cho(p, m.qua.tao(m.slQua));

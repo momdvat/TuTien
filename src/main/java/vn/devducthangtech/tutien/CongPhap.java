@@ -25,7 +25,7 @@ final class CongPhap {
         String prefix = Lang.raw(chuyenTu ? "gongfa_respec_prefix" : "gongfa_prefix", chuyenTu ? "Chuyển tu" : "Nhập môn");
         m.setDisplayName(T.c(path.mau + "&l[" + prefix + "] " + path.tenCongPhap()));
         List<String> lore = new ArrayList<>();
-        lore.add(T.c("&7" + Lang.raw("sb_path_label", "Lưu phái") + ": " + path.tenMau()));
+        lore.add(T.c("&7" + Lang.raw("sb_path_label", "Lưu phái") + ": " + path.tenMau() + " " + PhePhai.cua(path).nhan()));
         lore.add(T.c("&7" + path.moTa()));
         lore.add("");
         if (chuyenTu) {
@@ -34,6 +34,7 @@ final class CongPhap {
         } else {
             lore.add(T.c("&a" + Lang.raw("gongfa_lore_starter", "Công pháp nhập môn: chuột phải để lĩnh ngộ.")));
         }
+        BoCongPhap bo = LuyenKhiMenu.boCua(path); lore.add(T.c("&7Mở khóa &f" + LuyenKhiMenu.congThuc(bo).size() + " &7pháp khí và bộ hộ thân cùng hệ"));
         lore.add(T.c("&8Chuột phải để sử dụng"));
         m.setLore(lore);
         Enchantment glow = Registry.ENCHANTMENT.get(NamespacedKey.minecraft("unbreaking"));

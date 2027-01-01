@@ -1,0 +1,156 @@
+# ===== YÊU THÚ THEO BIOME (v1.19.0) — sửa xong gõ /ttop reload =====
+# tv: khoảng tu vi "cảnh giới.tầng-cảnh giới.tầng" (1 Luyện Khí, 2 Trúc Cơ, 3 Kim Đan, 4 Nguyên Anh, 5 Hóa Thần). Thiếu tv thì lấy khoảng của cả vùng.
+# roi: vật phẩm đặc trưng "MÃ:tỉ lệ %". drop: nhóm rơi chung SO_KY, TRUNG_KY, HAU_KY, BOSS.
+# chi-ban-dem: chỉ ra ban đêm. chi-biome: chỉ ra ở các biome này trong vùng.
+cau-hinh-spawn:
+  bat: true
+  khoang-cach-min: 18
+  khoang-cach-max: 36
+  gioi-han-quanh-nguoi: 4
+  gioi-han-toan-server: 80
+  chu-ky-giay: 20
+  world-blacklist:
+    - trieu_khong_gian
+    - tutien_bi_canh
+    - lobby
+  # Chỉ NATURAL, CHUNK_GEN và REINFORCEMENTS mới hóa yêu thú. Danh sách này loại thêm nếu cần
+  bo-qua-spawn-reason:
+    - SPAWNER
+    - BREEDING
+    - EGG
+    - CUSTOM
+    - COMMAND
+  bao-ve-thu-nuoi-gan-lang-ban-kinh: 12
+  ti-le-spawn-bot-tan-tu: 4.0      # % xuất hiện Tán Tu thay cho yêu thú
+  gioi-han-bot-quanh-nguoi: 1
+  bot-cach-tam-toi-thieu: 200      # tán tu không ra trong bán kính này quanh điểm spawn của world
+
+biomes:
+  # Dưới Y 45 và không thấy trời: ưu tiên trước mọi biome mặt đất
+  HANG_SAU:
+    match: [DRIPSTONE_CAVES, LUSH_CAVES, DEEP_DARK]
+    hang-duoi-y: 45
+    environment: NORMAL
+    canh-gioi-min: 1
+    canh-gioi-max: 1
+    tang-min: 4
+    tang-max: 8
+    mobs:
+      - {type: SKELETON,    ten: "Hầm Mộ Cốt Binh",   he: AM,  weight: 35, drop: TRUNG_KY, tv: "1.4-1.7", roi: ["COT_CUNG:25", "PHU_NANG_CAP:6"]}
+      - {type: CAVE_SPIDER, ten: "U Động Tri Thù",    he: DOC, weight: 30, drop: TRUNG_KY, tv: "1.4-1.8", roi: ["GAN_YEU:25", "HUYEN_THIET:15"]}
+      - {type: ENDERMAN,    ten: "Hư Không Ảnh Ma",   he: AM,  weight: 20, drop: HAU_KY,   tv: "1.7-2.3", roi: ["HON_THACH:8", "HUYEN_NGOC:12"]}
+      - {type: WARDEN,      ten: "Cổ Hoang Yêu Vương", he: AM, weight: 0.3, drop: BOSS,    tv: "3.1-3.5", chi-biome: [DEEP_DARK], roi: ["HON_THACH:60", "PHU_BAO_HO:30"]}
+    drop-them-biome:
+      - {vat-pham: NGOC_KIM, ti-le: 2.0, sl: "1"}
+
+  PLAINS_FOREST:
+    match: [PLAINS, SUNFLOWER_PLAINS, MEADOW, FOREST, BIRCH_FOREST, OLD_GROWTH_BIRCH_FOREST, FLOWER_FOREST, CHERRY_GROVE, PALE_GARDEN, TAIGA, OLD_GROWTH_PINE_TAIGA, OLD_GROWTH_SPRUCE_TAIGA, WINDSWEPT_FOREST, MUSHROOM_FIELDS]
+    environment: NORMAL
+    canh-gioi-min: 1
+    canh-gioi-max: 1
+    tang-min: 1
+    tang-max: 5
+    mobs:
+      - {type: ZOMBIE,   ten: "Thi Quỷ",       he: AM,  weight: 30, drop: SO_KY,    tv: "1.1-1.4", roi: ["LINH_BI:15", "YEU_COT:25"]}
+      - {type: SKELETON, ten: "Bạch Cốt Binh", he: AM,  weight: 25, drop: SO_KY,    tv: "1.1-1.4", roi: ["COT_CUNG:20", "YEU_DAN_SO:10"]}
+      - {type: SPIDER,   ten: "Độc Tri Thù",   he: DOC, weight: 20, drop: TRUNG_KY, tv: "1.2-1.5", roi: ["GAN_YEU:20"]}
+      - {type: WOLF,     ten: "Hắc Lang",      he: AM,  weight: 15, drop: SO_KY,    tv: "1.1-1.3", chi-biome: [FOREST, FLOWER_FOREST, BIRCH_FOREST, OLD_GROWTH_BIRCH_FOREST, TAIGA, OLD_GROWTH_PINE_TAIGA, OLD_GROWTH_SPRUCE_TAIGA], roi: ["LINH_BI:20", "HUYET_TINH:12"]}
+      - {type: CREEPER,  ten: "Bạo Liệt Yêu",  he: HOA, weight: 10, drop: TRUNG_KY, tv: "1.3-1.6", roi: ["TINH_THIET:20"]}
+    drop-them-biome:
+
+  SWAMP_JUNGLE:
+    match: [SWAMP, MANGROVE_SWAMP, JUNGLE, SPARSE_JUNGLE, BAMBOO_JUNGLE, DARK_FOREST]
+    environment: NORMAL
+    canh-gioi-min: 1
+    canh-gioi-max: 1
+    tang-min: 3
+    tang-max: 9
+    mobs:
+      - {type: SPIDER,      ten: "Độc Tri Thù",      he: DOC, weight: 20, drop: TRUNG_KY, tv: "1.3-1.7", roi: ["GAN_YEU:20"]}
+      - {type: CAVE_SPIDER, ten: "U Động Tri Thù",   he: DOC, weight: 15, drop: TRUNG_KY, tv: "1.3-1.7", roi: ["GAN_YEU:20"]}
+      - {type: SLIME,       ten: "Độc Nê Yêu",       he: DOC, weight: 25, drop: SO_KY,    tv: "1.2-1.5", roi: ["YEU_DAN_SO:18", "DA_CUNG:20"]}
+      - {type: WITCH,       ten: "Tà Tu Vu Nữ",      he: DOC, weight: 20, drop: HAU_KY,   tv: "1.5-1.9", roi: ["NGOC_MOC:5", "BI_CANH_THAO_DUOC:2"]}
+      - {type: ZOMBIE,      ten: "Đầm Lầy Thi Quỷ",  he: AM,  weight: 20, drop: TRUNG_KY, tv: "1.2-1.6", roi: ["LINH_BI:20"]}
+    drop-them-biome:
+      - {vat-pham: NGOC_MOC,  ti-le: 2.5, sl: "1"}
+      - {vat-pham: TRAM_TIEN_PHIEN, ti-le: 0.6, sl: "1", chi-biome: [BAMBOO_JUNGLE]}
+
+  DESERT_BADLANDS:
+    match: [DESERT, BADLANDS, ERODED_BADLANDS, WOODED_BADLANDS, SAVANNA, SAVANNA_PLATEAU, WINDSWEPT_SAVANNA]
+    environment: NORMAL
+    canh-gioi-min: 1
+    canh-gioi-max: 1
+    tang-min: 3
+    tang-max: 8
+    mobs:
+      - {type: HUSK,     ten: "Sa Mạc Thi Quỷ",   he: THO,  weight: 45, drop: TRUNG_KY, tv: "1.3-1.7", roi: ["DA_CUNG:20", "HOANG_TINH:15"]}
+      - {type: SKELETON, ten: "Cốt Xạ Sa Mạc",    he: AM,   weight: 25, drop: TRUNG_KY, tv: "1.3-1.6", roi: ["XICH_DONG:18", "COT_CUNG:20"]}
+      - {type: CREEPER,  ten: "Sa Viêm Bạo Yêu",  he: HOA,  weight: 20, drop: TRUNG_KY, tv: "1.4-1.8", roi: ["NGOC_HOA:3"]}
+      - {type: PILLAGER, ten: "Tán Tu Sa Mạc",    he: BINH, weight: 10, drop: HAU_KY,   tv: "1.6-1.9", roi: ["TINH_THIET:35", "BI_CANH_CHIEN_TRUONG:1.5"]}
+    drop-them-biome:
+      - {vat-pham: NGOC_THO,     ti-le: 2.5, sl: "1"}
+      - {vat-pham: HUYEN_THIET_AN, ti-le: 0.6, sl: "1", chi-biome: [BADLANDS, ERODED_BADLANDS, WOODED_BADLANDS]}
+
+  SNOW_MOUNTAIN:
+    match: [SNOWY_PLAINS, SNOWY_TAIGA, ICE_SPIKES, FROZEN_PEAKS, JAGGED_PEAKS, SNOWY_SLOPES, GROVE, STONY_PEAKS, WINDSWEPT_HILLS, WINDSWEPT_GRAVELLY_HILLS]
+    environment: NORMAL
+    canh-gioi-min: 1
+    canh-gioi-max: 2
+    tang-min: 1
+    tang-max: 9
+    mobs:
+      - {type: STRAY,      ten: "Hàn Băng Cốt Binh",  he: THUY, weight: 35, drop: TRUNG_KY, tv: "1.4-1.9", roi: ["NGOC_THUY:3"]}
+      - {type: SKELETON,   ten: "Sương Cốt Binh",     he: THUY, weight: 25, drop: TRUNG_KY, tv: "1.3-1.7", roi: ["HAN_NGOC_TOAI_PHIEN:18"]}
+      - {type: PHANTOM,    ten: "Dạ Xoa Lôi Ưng",     he: LOI,  weight: 20, drop: HAU_KY,   tv: "1.6-2.2", chi-ban-dem: true, roi: ["HUYEN_NGOC:15", "KIM_THIET:20", "LOI_VAN_TRUY:0.8"]}
+      - {type: VINDICATOR, ten: "Hàn Tuyết Ác Tu",    he: THUY, weight: 15, drop: HAU_KY,   tv: "1.7-2.2", roi: ["TINH_COT:20", "HAN_BANG_THUONG:1"]}
+      - {type: IRON_GOLEM, ten: "Sơn Thạch Khôi Lỗi", he: THO,  weight: 5,  drop: HAU_KY,   tv: "2.1-2.3", roi: ["HUYEN_THIET:40", "NGOC_THO:8", "PHA_QUAN_TRUY:1"]}
+      - {type: WOLF,       ten: "Tuyết Lang",         he: THUY, weight: 10, drop: SO_KY,    tv: "1.2-1.5", chi-biome: [SNOWY_TAIGA, GROVE], roi: ["LINH_BI:20"]}
+    drop-them-biome:
+      - {vat-pham: NGOC_THUY,     ti-le: 3.0,  sl: "1"}
+
+  DAI_DUONG:
+    match: [OCEAN, DEEP_OCEAN, WARM_OCEAN, LUKEWARM_OCEAN, DEEP_LUKEWARM_OCEAN, COLD_OCEAN, DEEP_COLD_OCEAN, FROZEN_OCEAN, DEEP_FROZEN_OCEAN, RIVER, FROZEN_RIVER, BEACH, SNOWY_BEACH, STONY_SHORE]
+    environment: NORMAL
+    duoi-nuoc: true                # yêu thú sinh trong nước, không đứng trên mặt biển
+    canh-gioi-min: 1
+    canh-gioi-max: 1
+    tang-min: 2
+    tang-max: 7
+    mobs:
+      - {type: DROWNED,  ten: "Thủy Quỷ",       he: THUY, weight: 70, drop: TRUNG_KY, tv: "1.2-1.7", roi: ["NGOC_THUY:4"]}
+      - {type: GUARDIAN, ten: "Thủy Tinh Yêu",  he: THUY, weight: 25, drop: HAU_KY,   tv: "1.6-2.2", chi-biome: [DEEP_OCEAN, DEEP_LUKEWARM_OCEAN, DEEP_COLD_OCEAN, DEEP_FROZEN_OCEAN], roi: ["HUYEN_NGOC:15", "HAN_NGOC_TOAI_PHIEN:20"]}
+      - {type: PHANTOM,  ten: "Hải Dạ Xoa",     he: LOI,  weight: 5,  drop: HAU_KY,   tv: "1.5-1.9", chi-ban-dem: true, roi: ["TINH_THIET:30"]}
+    drop-them-biome:
+      - {vat-pham: NGOC_THUY, ti-le: 2.0, sl: "1"}
+
+  NETHER_REALM:
+    match: [NETHER_WASTES, CRIMSON_FOREST, WARPED_FOREST, SOUL_SAND_VALLEY, BASALT_DELTAS]
+    environment: NETHER
+    y-min: 32
+    y-max: 118
+    canh-gioi-min: 2
+    canh-gioi-max: 3
+    tang-min: 1
+    tang-max: 6
+    mobs:
+      - {type: BLAZE,           ten: "Hỏa Viêm Yêu",       he: HOA, weight: 25, drop: HAU_KY, tv: "2.1-2.5", roi: ["NGOC_HOA:8", "XICH_HOA_TIEN:1"]}
+      - {type: MAGMA_CUBE,      ten: "Dung Nham Ma",       he: HOA, weight: 25, drop: HAU_KY, tv: "1.7-2.3", roi: ["HUYET_TINH:20", "NGOC_HOA:5"]}
+      - {type: WITHER_SKELETON, ten: "U Minh Kiếm Ma",     he: HOA, weight: 20, drop: BOSS,   tv: "2.3-2.8", roi: ["U_HON_CHAU:6", "BI_CANH_HON_UYEN:1"]}
+      - {type: PIGLIN_BRUTE,    ten: "Huyết Hỏa Yêu Tướng", he: HOA, weight: 15, drop: BOSS,  tv: "2.5-3.1", roi: ["HUYET_ANH_RIU:2"]}
+      - {type: GHAST,           ten: "U Hỏa Oan Hồn",      he: HOA, weight: 15, drop: HAU_KY, tv: "2.2-2.6", chi-biome: [NETHER_WASTES, SOUL_SAND_VALLEY, BASALT_DELTAS], roi: ["U_HON_CHAU:8"]}
+    drop-them-biome:
+      - {vat-pham: NGOC_HOA,   ti-le: 6.0, sl: "1"}
+      - {vat-pham: U_HON_CHAU, ti-le: 4.5, sl: "1"}
+
+  THE_END:
+    match: [THE_END, END_HIGHLANDS, END_MIDLANDS, SMALL_END_ISLANDS, END_BARRENS]
+    environment: THE_END
+    canh-gioi-min: 2
+    canh-gioi-max: 3
+    tang-min: 5
+    tang-max: 9
+    mobs:
+      - {type: ENDERMAN, ten: "Hư Không Ảnh Ma",   he: AM, weight: 70, drop: HAU_KY, tv: "2.5-3.3", roi: ["HON_THACH:15", "HUYEN_NGOC:20"]}
+      - {type: SHULKER,  ten: "Không Gian Yêu",    he: AM, weight: 30, drop: BOSS,   tv: "3.1-3.5", roi: ["HUYEN_NGOC:35", "HON_THACH:20"]}
+    drop-them-biome:
+      - {vat-pham: HUYEN_NGOC, ti-le: 5.0, sl: "1"}

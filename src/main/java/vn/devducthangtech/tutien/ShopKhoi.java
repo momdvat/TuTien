@@ -1,5 +1,6 @@
 package vn.devducthangtech.tutien;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -130,6 +131,7 @@ final class ShopKhoi {
         }
 
         if (!file.exists()) luuThongTinGoc();
+        kepGia();
     }
 
     private void luuThongTinGoc() {
@@ -138,6 +140,76 @@ final class ShopKhoi {
         yaml.set("gia.DIAMOND.ban", chuanKimCuongBan());
         yaml.set("gia.DIAMOND.bat", true);
         luuFile();
+    }
+
+    /** Món lấy được khi phá khối (số lượng nhiều nhất hoặc trung bình với Gia Tài III). */
+    private static final Object[][] TACH = {
+            {"CLAY", "CLAY_BALL", 4.0}, {"MELON", "MELON_SLICE", 9.0}, {"GLOWSTONE", "GLOWSTONE_DUST", 4.0},
+            {"SEA_LANTERN", "PRISMARINE_CRYSTALS", 5.0}, {"BOOKSHELF", "BOOK", 3.0}, {"GRAVEL", "FLINT", 1.0},
+            {"COAL_ORE", "COAL", 2.2}, {"DEEPSLATE_COAL_ORE", "COAL", 2.2}, {"EMERALD_ORE", "EMERALD", 2.2}, {"DEEPSLATE_EMERALD_ORE", "EMERALD", 2.2},
+            {"LAPIS_ORE", "LAPIS_LAZULI", 14.3}, {"DEEPSLATE_LAPIS_ORE", "LAPIS_LAZULI", 14.3},
+            {"REDSTONE_ORE", "REDSTONE", 6.0}, {"DEEPSLATE_REDSTONE_ORE", "REDSTONE", 6.0}, {"IRON_ORE", "RAW_IRON", 2.2}, {"DEEPSLATE_IRON_ORE", "RAW_IRON", 2.2},
+            {"GOLD_ORE", "RAW_GOLD", 2.2}, {"DEEPSLATE_GOLD_ORE", "RAW_GOLD", 2.2}, {"COPPER_ORE", "RAW_COPPER", 7.7}, {"DEEPSLATE_COPPER_ORE", "RAW_COPPER", 7.7},
+            {"NETHER_QUARTZ_ORE", "QUARTZ", 2.2}, {"AMETHYST_CLUSTER", "AMETHYST_SHARD", 8.8}};
+
+    private record CachLam(List<List<Material>> vao, Material ra, double sl) {}
+
+    private static List<Material> luaChon(org.bukkit.inventory.RecipeChoice c) {
+        if (c instanceof org.bukkit.inventory.RecipeChoice.MaterialChoice m) return m.getChoices();
+        if (c instanceof org.bukkit.inventory.RecipeChoice.ExactChoice x) return x.getChoices().stream().map(ItemStack::getType).toList();
+        return List.of();
+    }
+
+    /**
+     * Chặn vòng lặp in tiền: tính giá vốn rẻ nhất của từng món (mua thẳng, hoặc mua nguyên liệu rồi chế/nung/cắt/đập),
+     * lặp tới khi ổn định, rồi hạ giá thu mua xuống dưới giá vốn. Áp dụng cả giá admin tự đặt.
+     */
+    void kepGia() {
+        List<CachLam> cach = new ArrayList<>();
+        for (Iterator<org.bukkit.inventory.Recipe> it = Bukkit.recipeIterator(); it.hasNext(); ) {
+            org.bukkit.inventory.Recipe r;
+            try { r = it.next(); } catch (RuntimeException e) { continue; }
+            List<List<Material>> vao = new ArrayList<>();
+            if (r instanceof org.bukkit.inventory.ShapedRecipe s) {
+                Map<Character, org.bukkit.inventory.RecipeChoice> cm = s.getChoiceMap();
+                for (String h : s.getShape()) for (char ch : h.toCharArray()) if (cm.get(ch) != null) vao.add(luaChon(cm.get(ch)));
+            } else if (r instanceof org.bukkit.inventory.ShapelessRecipe s) for (var c : s.getChoiceList()) vao.add(luaChon(c));
+            else if (r instanceof org.bukkit.inventory.CookingRecipe<?> c) vao.add(luaChon(c.getInputChoice()));
+            else if (r instanceof org.bukkit.inventory.StonecuttingRecipe c) vao.add(luaChon(c.getInputChoice()));
+            else continue;
+            if (!vao.isEmpty() && r.getResult().getAmount() > 0) cach.add(new CachLam(vao, r.getResult().getType(), r.getResult().getAmount()));
+        }
+        for (Object[] t : TACH) {
+            Material a = Material.matchMaterial((String) t[0]), b = Material.matchMaterial((String) t[1]);
+            if (a != null && b != null) cach.add(new CachLam(List.of(List.of(a)), b, (double) t[2]));
+        }
+        for (Material m : ds.keySet()) if (m.name().endsWith("_CONCRETE_POWDER")) {
+            Material b = Material.matchMaterial(m.name().replace("_POWDER", ""));
+            if (b != null) cach.add(new CachLam(List.of(List.of(m)), b, 1));
+        }
+        Map<Material, Double> von = new HashMap<>();
+        ds.forEach((m, x) -> { if (x.bat() && x.mua() > 0) von.put(m, x.mua()); });
+        boolean doi = true;
+        for (int vong = 0; doi && vong < 24; vong++) {
+            doi = false;
+            for (CachLam c : cach) {
+                double tong = 0;
+                for (List<Material> o : c.vao()) {
+                    double re = Double.POSITIVE_INFINITY;
+                    for (Material m : o) re = Math.min(re, von.getOrDefault(m, Double.POSITIVE_INFINITY));
+                    tong += re;
+                }
+                double g = tong / c.sl();
+                if (g < von.getOrDefault(c.ra(), Double.POSITIVE_INFINITY) - 1e-6) { von.put(c.ra(), g); doi = true; }
+            }
+        }
+        int ha = 0;
+        for (Material m : new ArrayList<>(ds.keySet())) {
+            Muc x = ds.get(m);
+            double tran = Math.floor(von.getOrDefault(m, Double.POSITIVE_INFINITY) * 0.9 * 100) / 100;
+            if (x.ban() > tran) { ds.put(m, new Muc(m, x.cat(), x.mua(), tran, x.bat())); ha++; }
+        }
+        if (ha > 0) pl.getLogger().info("Shop: hạ giá thu mua " + ha + " món để chặn mua đi bán lại kiếm lời.");
     }
 
     void datGia(Material m, double mua, double ban, boolean bat) {
@@ -150,6 +222,7 @@ final class ShopKhoi {
         yaml.set("gia." + m.name() + ".ban", ban);
         yaml.set("gia." + m.name() + ".bat", bat);
         luuFile();
+        kepGia();
     }
 
     void xoaOverride(Material m) {
@@ -262,6 +335,14 @@ final class ShopKhoi {
             case REDSTONE_BLOCK -> round2(6.0 * 9.0 * k);
             case COAL, CHARCOAL -> round2(6.0 * k);
             case COAL_BLOCK -> round2(6.0 * 9.0 * k);
+            // Khối nén / quặng phải đắt hơn tổng món tách ra được, nếu không mua khối về tách bán sẽ có lãi
+            case HAY_BLOCK -> round2(1.5 * 9.0 * k);
+            case CLAY -> round2(1.8 * 4.0 * k);
+            case MELON -> round2(1.5 * 9.0 * k);
+            case EMERALD_ORE, DEEPSLATE_EMERALD_ORE -> round2(140.0 * k);
+            case LAPIS_ORE, DEEPSLATE_LAPIS_ORE -> round2(120.0 * k);
+            case REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE -> round2(48.0 * k);
+            case GOLD_ORE, DEEPSLATE_GOLD_ORE -> round2(60.0 * k);
             case OBSIDIAN -> round2(15.0 * k);
             case CRYING_OBSIDIAN -> round2(24.0 * k);
             case SEA_LANTERN, GLOWSTONE, SHROOMLIGHT -> round2(12.0 * k);
@@ -419,6 +500,7 @@ final class ShopKhoi {
         if (!pl.tien.co()) { T.gui(p, "&cServer chưa nối Vault/Economy!"); return; }
         double tongTien = 0;
         int tongSl = 0;
+        Map<Integer, ItemStack> daLay = new HashMap<>();
         for (int i = 0; i < 36; i++) {
             ItemStack it = p.getInventory().getItem(i);
             if (it == null || it.getType().isAir() || it.hasItemMeta() || VatPham.cua(it) != null) continue;
@@ -427,11 +509,16 @@ final class ShopKhoi {
             int sl = it.getAmount();
             tongTien += muc.ban() * sl;
             tongSl += sl;
+            daLay.put(i, it.clone());
             p.getInventory().setItem(i, null);
         }
         if (tongSl == 0) { T.gui(p, "&8Không có vật phẩm nào bán được trong túi."); return; }
         tongTien = round2(tongTien);
-        pl.tien.cong(p, tongTien);
+        if (!pl.tien.cong(p, tongTien)) {
+            daLay.forEach((o, it) -> p.getInventory().setItem(o, it)); // cùng một tick nên các ô vẫn trống
+            T.gui(p, "&cPlugin tiền tệ từ chối giao dịch, đã trả lại toàn bộ đồ!");
+            return;
+        }
         T.gui(p, "&aĐã bán nhanh &f" + tongSl + " vật phẩm &anhận &e+" + fmt(tongTien) + " " + pl.tien.ten() + "&a!");
     }
 

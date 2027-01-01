@@ -13,6 +13,8 @@ final class Menu implements InventoryHolder {
     private final Inventory inv;
     final Map<Integer, Consumer<ClickType>> bam = new HashMap<>();
     java.util.function.BiConsumer<Integer, ClickType> bamO;
+    /** Bấm vào túi đồ bên dưới menu: số ô túi và kiểu bấm. */
+    java.util.function.BiConsumer<Integer, ClickType> bamTui;
     Menu(String ten, int hang) { inv = Bukkit.createInventory(this, hang * 9, T.c(ten)); }
     @Override public Inventory getInventory() { return inv; }
     void dat(int o, ItemStack i) { dat(o, i, null); }

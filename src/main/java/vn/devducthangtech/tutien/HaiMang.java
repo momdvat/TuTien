@@ -94,7 +94,7 @@ final class HaiMang {
                 ph.mienThuongDenMs = now + 700L;
                 if (ph.soHitConLai > 0) {
                     p.setHealth(Math.max(1.0, pl.mauToiDa(p) * 0.25));
-                    p.setNoDamageTicks(18);
+                    p.setNoDamageTicks(25);
                     HieuUng.vongXoan(p.getLocation(), "SOUL_FIRE_FLAME", 1.8, 24, 1.5);
                     p.getWorld().playSound(p.getLocation(), "entity.vex.hurt", 1.0f, 0.7f);
                     T.gui(p, "&d&l✦ THẦN HỒN CHẤN ĐỘNG! &cCòn lại &f" + ph.soHitConLai + " hit &cđể diệt tuyệt!");

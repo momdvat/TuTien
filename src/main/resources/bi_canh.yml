@@ -1,0 +1,150 @@
+# ===== BÍ CẢNH (v1.19.0) — sửa xong gõ /ttop reload =====
+# vat-pham nhận: mã vật phẩm, mã Pháp Khí (TRAN_NHAC_AN), BI_TICH_<kỹ năng>, VAN_HON_PHIEN (phẩm ngẫu nhiên Hạ đến Cực),
+#   PHAP_BAO:<phẩm thấp nhất>:<phẩm cao nhất>, <PHÁP BẢO>:<phẩm>:<phẩm>
+chung:
+  world: tutien_bi_canh
+  giu-do-khi-chet: true
+  toi-da-nguoi: 4
+  cho-vao-giay: 60                 # sau khi mở, người khác được theo vào trong bấy nhiêu giây (không cần lệnh bài)
+  so-dot: 4                        # số đợt quái trước boss
+  gio-mo-tu-do: [12, 20]           # giờ server mở cửa tự do trong 60 phút, không cần lệnh bài. [] = tắt
+  mau-boss-nhan: 4.0               # nhân máu boss
+  mau-boss-moi-nguoi: 0.6          # mỗi người thêm vào cộng 60% máu boss
+
+bi-canh:
+  THAO_DUOC_COC:
+    ten: "&a&lThảo Dược Cốc"
+    khu: THAO_DUOC
+    canh-gioi-min: 1
+    tang-min: 1
+    canh-gioi-max: 1
+    tang-max: 9
+    thoi-gian-phut: 15
+    hoi-chieu-vao-phut: 60
+    lenh-bai: BI_CANH_THAO_DUOC
+    gia-lenh-bai: 60
+    ti-le-bot: 25
+    quai:
+      - {type: SPIDER,      ten: "Độc Tri Thù",    he: DOC, tv: "1.2-1.6", weight: 40, drop: TRUNG_KY}
+      - {type: CAVE_SPIDER, ten: "Bích Độc Thù",   he: DOC, tv: "1.3-1.7", weight: 25, drop: TRUNG_KY}
+      - {type: HUSK,        ten: "Mộc Yêu",        he: DOC, tv: "1.3-1.8", weight: 35, drop: TRUNG_KY}
+    boss: {type: CAVE_SPIDER, ten: "&2&lBích Lân Xà Vương", cg: 1, tang: 9, he: DOC, to: 3.2}
+    drop-doc-quyen:
+      - {vat-pham: LINH_THAO,       ti-le: 100.0, sl: "3-6"}
+      - {vat-pham: HUYET_SAM,       ti-le: 70.0, sl: "1-3"}
+      - {vat-pham: BANG_TAM_LIEN,   ti-le: 60.0, sl: "1-3"}
+      - {vat-pham: TU_DUONG_HOA,    ti-le: 45.0, sl: "1-2"}
+      - {vat-pham: THIEN_LINH_QUA,  ti-le: 18.0, sl: "1"}
+      - {vat-pham: TRUNG_NOAN,      ti-le: 4.0,  sl: "1"}
+      - {vat-pham: THANH_PHONG_KIEM, ti-le: 4.0, sl: "1"}
+      - {vat-pham: TRAM_TIEN_PHIEN, ti-le: 4.0,  sl: "1"}
+      - {vat-pham: LINH_THACH_HA,   ti-le: 60.0, sl: "2-5"}
+      - {vat-pham: BI_CANH_CHIEN_TRUONG, ti-le: 15.0, sl: "1"}
+
+  CO_CHIEN_TRUONG:
+    ten: "&6&lCổ Chiến Trường"
+    khu: CHIEN_TRUONG
+    canh-gioi-min: 1
+    tang-min: 5
+    canh-gioi-max: 2
+    tang-max: 5
+    thoi-gian-phut: 20
+    hoi-chieu-vao-phut: 120
+    lenh-bai: BI_CANH_CHIEN_TRUONG
+    gia-lenh-bai: 150
+    ti-le-bot: 40
+    quai:
+      - {type: SKELETON,   ten: "Bạch Cốt Binh",   he: AM,  tv: "1.6-1.9", weight: 45, drop: TRUNG_KY}
+      - {type: ZOMBIE,     ten: "Chiến Hồn Thi",   he: AM,  tv: "1.6-1.9", weight: 30, drop: TRUNG_KY}
+      - {type: VINDICATOR, ten: "Hắc Thiết Ác Tu", he: THO, tv: "1.8-2.2", weight: 25, drop: HAU_KY}
+    boss: {type: EVOKER, ten: "&6&lHuyết Giáp Cốt Tướng", cg: 2, tang: 5, he: THO, to: 2.0}
+    drop-doc-quyen:
+      - {vat-pham: TINH_THIET,       ti-le: 100.0, sl: "3-6"}
+      - {vat-pham: HUYEN_THIET,      ti-le: 80.0, sl: "2-4"}
+      - {vat-pham: HON_THACH,        ti-le: 35.0, sl: "1-2"}
+      - {vat-pham: TRAN_NHAC_AN,     ti-le: 10.0, sl: "1"}
+      - {vat-pham: PHACH_HON_CHUNG,  ti-le: 10.0, sl: "1"}
+      - {vat-pham: TRUNG_NOAN,       ti-le: 12.0, sl: "1"}
+      - {vat-pham: "TRUNG_HAP:HA:THUONG", ti-le: 2.0, sl: "1"}
+      - {vat-pham: LINH_THACH_HA,    ti-le: 70.0, sl: "5-10"}
+      - {vat-pham: BI_CANH_HOA_DIEM, ti-le: 15.0, sl: "1"}
+
+  HOA_DIEM_MA_QUAT:
+    ten: "&c&lHỏa Diễm Ma Quật"
+    khu: HOA_DIEM
+    canh-gioi-min: 2
+    tang-min: 1
+    canh-gioi-max: 2
+    tang-max: 9
+    thoi-gian-phut: 20
+    hoi-chieu-vao-phut: 150
+    lenh-bai: BI_CANH_HOA_DIEM
+    gia-lenh-bai: 300
+    ti-le-bot: 25
+    quai:
+      - {type: BLAZE,           ten: "Hỏa Viêm Yêu",   he: HOA, tv: "2.1-2.5", weight: 40, drop: HAU_KY}
+      - {type: MAGMA_CUBE,      ten: "Dung Nham Ma",   he: HOA, tv: "2.1-2.5", weight: 35, drop: HAU_KY}
+      - {type: WITHER_SKELETON, ten: "U Minh Kiếm Ma", he: HOA, tv: "2.3-2.8", weight: 25, drop: HAU_KY}
+    boss: {type: BLAZE, ten: "&c&lCửu U Viêm Vương", cg: 2, tang: 9, he: HOA, to: 2.8}
+    drop-doc-quyen:
+      - {vat-pham: NGOC_HOA,          ti-le: 25.0, sl: "1"}
+      - {vat-pham: HUYET_ANH_RIU,     ti-le: 12.0, sl: "1"}
+      - {vat-pham: XICH_HOA_TIEN,     ti-le: 12.0, sl: "1"}
+      - {vat-pham: LINH_THACH_TRUNG,  ti-le: 40.0, sl: "1"}
+      - {vat-pham: "PHAP_BAO:TRUNG:THUONG", ti-le: 6.0, sl: "1"}
+      - {vat-pham: HUYEN_NGOC,        ti-le: 70.0, sl: "1-3"}
+      - {vat-pham: HUYEN_QUANG_THUAN, ti-le: 5.0, sl: "1"}
+      - {vat-pham: BI_CANH_HON_UYEN,  ti-le: 15.0, sl: "1"}
+
+  U_MINH_HON_UYEN:
+    ten: "&5&lU Minh Hồn Uyên"
+    khu: HON_UYEN
+    canh-gioi-min: 2
+    tang-min: 4
+    canh-gioi-max: 3
+    tang-max: 5
+    thoi-gian-phut: 25
+    hoi-chieu-vao-phut: 180
+    lenh-bai: BI_CANH_HON_UYEN
+    gia-lenh-bai: 600
+    ti-le-bot: 40
+    quai:
+      - {type: WITHER_SKELETON, ten: "U Hồn",          he: AM, tv: "2.5-2.9", weight: 40, drop: HAU_KY}
+      - {type: STRAY,           ten: "Oán Linh Cốt",   he: AM, tv: "2.4-2.8", weight: 35, drop: HAU_KY}
+      - {type: ENDERMAN,        ten: "Hư Không Ảnh Ma", he: AM, tv: "2.6-3.1", weight: 25, drop: HAU_KY}
+    boss: {type: WITHER_SKELETON, ten: "&5&lU Minh Hồn Tôn", cg: 3, tang: 3, he: AM, to: 2.2}
+    drop-doc-quyen:
+      - {vat-pham: U_HON_CHAU,        ti-le: 35.0, sl: "1-2"}
+      - {vat-pham: HON_THACH,         ti-le: 45.0, sl: "1-2"}
+      - {vat-pham: VAN_HON_PHIEN,     ti-le: 5.0,  sl: "1"}
+      - {vat-pham: NGU_HON_DAN,       ti-le: 30.0, sl: "1"}
+      - {vat-pham: "PHAP_BAO:THUONG:CUC", ti-le: 5.0, sl: "1"}
+      - {vat-pham: LINH_THACH_TRUNG,  ti-le: 60.0, sl: "1-3"}
+      - {vat-pham: BI_CANH_TIEN_PHU,  ti-le: 12.0, sl: "1"}
+
+  TIEN_PHU_TAN_TICH:
+    ten: "&b&lTiên Phủ Tàn Tích"
+    khu: TIEN_PHU
+    canh-gioi-min: 3
+    tang-min: 1
+    canh-gioi-max: 4
+    tang-max: 9
+    thoi-gian-phut: 25
+    hoi-chieu-vao-phut: 240
+    lenh-bai: BI_CANH_TIEN_PHU
+    gia-lenh-bai: 1500
+    ti-le-bot: 35
+    quai:
+      - {type: IRON_GOLEM, ten: "Khôi Lỗi Đá", he: THO,  tv: "3.1-3.5", weight: 40, drop: HAU_KY}
+      - {type: VINDICATOR, ten: "Đạo Binh",    he: LOI,  tv: "3.1-3.6", weight: 60, drop: HAU_KY}
+    boss: {type: WARDEN, ten: "&b&lTiên Tôn Tàn Hồn", cg: 4, tang: 1, he: LOI, to: 1.3}
+    drop-doc-quyen:
+      - {vat-pham: LINH_THACH_THUONG, ti-le: 35.0, sl: "1"}
+      - {vat-pham: BI_TICH_DON_QUANG, ti-le: 15.0, sl: "1"}
+      - {vat-pham: BAT_QUAI_KINH,     ti-le: 15.0, sl: "1"}
+      - {vat-pham: LOI_LENH,          ti-le: 8.0, sl: "1"}
+      - {vat-pham: "PHAP_BAO:CUC:CUC", ti-le: 4.0, sl: "1"}
+      - {vat-pham: "PHAP_BAO:TIEN:TIEN", ti-le: 0.8, sl: "1"}
+      - {vat-pham: "TRUNG_HAP:THUONG:CUC", ti-le: 3.0, sl: "1"}
+      - {vat-pham: HUYEN_QUANG_THUAN, ti-le: 8.0, sl: "1"}
+      - {vat-pham: DON_QUANG_PHU,     ti-le: 50.0, sl: "1-3"}

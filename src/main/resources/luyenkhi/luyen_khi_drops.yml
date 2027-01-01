@@ -69,3 +69,17 @@ roi-tu-yeu-thu:
     - {vat-pham: TINH_HUYET, ti-le: 40.0, so-luong: "1"}
     - {vat-pham: NOI_DAN_VIEN_MAN, ti-le: 65.0, so-luong: "1"}
     - {vat-pham: LINH_THACH_HA, ti-le: 80.0, so-luong: "2-4"}
+
+# ================= VẬT LIỆU HỆ PHÁI (v1.24.0) =================
+# Tỉ lệ gốc: thường 12%, vừa 6%, quý 2.5%; nhân thêm theo cảnh giới quái, boss x3, và chinh-ta.he-so-roi trong config.yml.
+vat-lieu-he-phai:
+  KIEM: {ten: "Kiếm Tu", phe: CHINH_DAO, thuong: THANH_VAN_THIET, vua: KIEM_Y_TOAI_PHIEN, quy: KIEM_COT, roi-tu: "kiếm tu, Khô Lâu, Vindicator"}
+  THE: {ten: "Thể Tu", phe: CHINH_DAO, thuong: MAN_HOANG_BI, vua: HUYET_KHI_TINH_PHACH, quy: CUONG_COT, roi-tu: "thể tu, Thi Quỷ, Hoglin, Ravager"}
+  DAO: {ten: "Đạo Tu", phe: CHINH_DAO, thuong: THANH_TAM_THAO_PHACH, vua: PHU_VAN_LINH_THACH, quy: DAO_VAN_NGOC, roi-tu: "đạo tu, Enderman, yêu thú hệ Thủy"}
+  PHAT: {ten: "Phật Tu", phe: CHINH_DAO, thuong: KIM_QUANG_TRO, vua: BO_DE_TU, quy: XA_LOI_TOAI_PHIEN, roi-tu: "phật tu, Husk, Blaze"}
+  LOI: {ten: "Lôi Hệ", phe: CHINH_DAO, thuong: LOI_KIEP_HOI, vua: LOI_VAN_DONG, quy: LOI_TINH, roi-tu: "lôi tu, Creeper, Phantom, yêu thú hệ Lôi"}
+  MA: {ten: "Ma Tu", phe: TA_DAO, thuong: MA_KHI_KET_TINH, vua: MA_COT, quy: DA_MAT_MA_TU, roi-tu: "ma tu, Phù Thủy, Khô Lâu Wither, Pillager"}
+  HUYET: {ten: "Huyết Hải", phe: TA_DAO, thuong: HUYET_MA_NHA, vua: NGUNG_HUYET_DAN_PHACH, quy: HUYET_TINH_THACH, roi-tu: "huyết tu, Piglin, Zoglin"}
+  HON: {ten: "Vạn Hồn", phe: TA_DAO, thuong: QUY_HOA_HACH, vua: BACH_COT_TINH, quy: OAN_HON_TOAI_PHIEN, roi-tu: "hồn tu, Vex, Stray, thây ma ban đêm"}
+  CUU_TRUNG: {ten: "Cửu U / Phệ Trùng", phe: TA_DAO, thuong: TU_KIM_DOC_TUYEN, vua: TRUNG_XAC_VANG, quy: U_ANH_THIET, roi-tu: "đao tu, trùng tu, nhện, Silverfish"}
+  CHUNG: {ten: "Yêu Thú và Khoáng Thạch", phe: TRUNG_LAP, thuong: HUYEN_TINH_THACH, vua: LINH_BI_NHI_GIAI, quy: YEU_DAN_NHI_GIAI, roi-tu: "yêu thú từ Trúc Cơ"}

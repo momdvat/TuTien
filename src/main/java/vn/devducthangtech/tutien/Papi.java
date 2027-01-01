@@ -39,18 +39,19 @@ final class Papi extends PlaceholderExpansion {
             case "can" -> T.so(pl.luat.can(n));
             case "linhcan" -> n.linhCan == null ? "Chưa có" : n.linhCan.ten;
             case "linhthach" -> String.valueOf(n.vi);
-            case "linhluc" -> T.so(n.linhLuc);
-            case "ll_max" -> T.so(c.linhLuc());
-            case "hp" -> T.so(c.hp());
-            case "st" -> String.format(Locale.US, "%.2f", c.satThuong());
+            case "linhluc" -> T.soLon(n.linhLuc);
+            case "ll_max" -> T.soLon(c.linhLuc());
+            case "hp" -> T.soLon(c.hp());
+            case "st" -> T.heSo(c.satThuong());
             case "pn" -> T.so(c.phongNgu());
-            case "kn_mult" -> String.format(Locale.US, "%.2f", c.kyNang());
+            case "kn_mult" -> T.heSo(c.kyNang());
             case "money" -> p instanceof Player plOnline && pl.tien.co() ? T.so(pl.tien.du(plOnline)) : "0";
             case "diem_kn" -> String.valueOf(n.diemKyNang);
             case "diem_tn" -> String.valueOf(n.diemTiemNang);
             case "phapbao" -> {
                 PhaBao.ThongTin t = p instanceof Player q ? PhaBao.doc(q.getInventory().getItemInMainHand()) : null;
                 if (t == null && p instanceof Player q) t = PhaBao.doc(q.getInventory().getItemInOffHand());
+                if (t == null) for (OTrangBi.Mon m : n.oMon) if (m != null && m.pb() != null) { t = m.pb(); break; }
                 yield t == null ? "Không" : T.c(t.ten());
             }
             case "danlevel" -> String.valueOf(LuyenDan.cap(n));

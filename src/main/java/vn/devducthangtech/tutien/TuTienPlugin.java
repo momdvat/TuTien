@@ -14,10 +14,14 @@ import java.util.*;
 public final class TuTienPlugin extends JavaPlugin {
     Luat luat; Kho kho; Tien tien = new Tien() {}; TuLuyen tuLuyen; DoKiep doKiep; ThiTrien thiTrien; PhiHanh phiHanh;
     VanKiem vanKiem; UyAp uyAp; PhapThien phapThien; LoiHai loiHai;
-    HaiMang haiMang; PhapKhi phapKhi; PhuLuc phuLuc; LuyenKhiMenu luyenKhiMenu;
+    HaiMang haiMang; PhapKhi phapKhi; PhuLuc phuLuc; LuyenKhiMenu luyenKhiMenu; OpItemMenu opItemMenu;
     ChoDen choDen; GiaoDien giaoDien; MenuEditor menuEditor; TrieuKhongGian khongGian;
     ShopKhoi shopKhoi; GiaEditor giaEditor; CongCuPhamNhan congCu;
-    PhaBao phaBao; TuiTruVat tui; LuyenDan luyenDan; NpcTuTien npc; NhiemVu nhiemVu; YeuThu yeuThu; YamlConfiguration linhDia;
+    PhapThuat phapThuat; DocQuyen docQuyen; AnhChieu anhChieu; boolean phaPhu; // phaPhu: đang tự bắn BlockBreakEvent để hỏi plugin bảo vệ đất
+    HieuLuc hieuLuc; BatTat batTat; DaiCanh daiCanh; ChieuCongPhap congPhapKhi; HoThan hoThan; DanDuoc danDuoc; LinhDuoc linhDuoc;
+    PhaBao phaBao; TuiTruVat tui; LuyenDan luyenDan; NpcTuTien npc; NhiemVu nhiemVu; YeuThu yeuThu;
+    TranBan tranBan; BiCanh biCanh; DonQuang donQuang; VanHonPhien vanHonPhien; PheKimTrung pheKimTrung; TanTuBot tanTu; DauGia dauGia; PhaDiaHinh phaDiaHinh; TruTienTran truTien;
+    private final Map<UUID, Long> lanGiaoChien = new HashMap<>(); YamlConfiguration linhDia;
     private Attribute mauMax; private final Map<UUID, BossBar> thanh = new HashMap<>(); private int dem;
 
     @Override public void onEnable() {
@@ -30,7 +34,10 @@ public final class TuTienPlugin extends JavaPlugin {
         BiTich.KEY_LOAI = new NamespacedKey(this, "tt_bitich_loai");
         BiTich.KEY_MA = new NamespacedKey(this, "tt_bitich_ma");
         CongCuPhamNhan.KEY_LOAI = new NamespacedKey(this, "tt_cong_cu_pn");
-        saveDefaultConfig();
+        HoThan.KEY = new NamespacedKey(this, "tt_ho_than"); DanDuoc.KEY = new NamespacedKey(this, "tt_dan_pham"); LinhDuoc.K_NIEN = new NamespacedKey(this, "tt_nien"); LinhDuoc.K_GIONG = new NamespacedKey(this, "tt_giong");
+        kMauThuc = new NamespacedKey(this, "tt_mau_thuc");
+        saveDefaultConfig(); SieuPham.boSungCauHinh(this, "can-bang-1-24", "# ===== v1.24.0", "# ===== hết v1.24.0", "v1.24.0 (chiến đấu, tầm xa, thời gian chiêu, chính tà, linh dược, hộ thân)"); SieuPham.boSungCauHinh(this, "sieu-pham", "# ===== v1.25.0", "# ===== hết v1.25.0", "sieu-pham (phá khối thật, Tru Tiên Kiếm Trận)"); reloadConfig();
+        DiTru.chay(this);
         Lang.init(this);
         luat = new Luat(getConfig());
         // tên thuộc tính đổi ở 1.21.2, thử cả hai
@@ -38,7 +45,8 @@ public final class TuTienPlugin extends JavaPlugin {
         if (mauMax == null) mauMax = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("generic.max_health"));
         linhDia = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "linhdia.yml"));
         kho = new Kho(this); tuLuyen = new TuLuyen(this); doKiep = new DoKiep(this);
-        thiTrien = new ThiTrien(this); phiHanh = new PhiHanh(this); vanKiem = new VanKiem(this); uyAp = new UyAp(this); phapThien = new PhapThien(this); loiHai = new LoiHai(this); haiMang = new HaiMang(this); phapKhi = new PhapKhi(this); phuLuc = new PhuLuc(this); luyenKhiMenu = new LuyenKhiMenu(this); choDen = new ChoDen(this); giaoDien = new GiaoDien(this);
+        hieuLuc = new HieuLuc(this); hoThan = new HoThan(this); danDuoc = new DanDuoc(this);
+        phapThuat = new PhapThuat(this); daiCanh = new DaiCanh(this); congPhapKhi = new ChieuCongPhap(this); docQuyen = new DocQuyen(this); anhChieu = new AnhChieu(this); thiTrien = new ThiTrien(this); phiHanh = new PhiHanh(this); vanKiem = new VanKiem(this); uyAp = new UyAp(this); phapThien = new PhapThien(this); loiHai = new LoiHai(this); haiMang = new HaiMang(this); phapKhi = new PhapKhi(this); phuLuc = new PhuLuc(this); luyenKhiMenu = new LuyenKhiMenu(this); moiTruong = new MoiTruongChieu(this); oTrangBi = new OTrangBi(this); chieuPhapBao = new ChieuPhapBao(this); phapBaoBay = new PhapBaoBay(this); opItemMenu = new OpItemMenu(this); choDen = new ChoDen(this); giaoDien = new GiaoDien(this);
         menuEditor = new MenuEditor(this);
         shopKhoi = new ShopKhoi(this);
         giaEditor = new GiaEditor(this);
@@ -46,6 +54,9 @@ public final class TuTienPlugin extends JavaPlugin {
         congCu.dangKyCongThuc();
         khongGian = new TrieuKhongGian(this);
         phaBao = new PhaBao(this); tui = new TuiTruVat(this); luyenDan = new LuyenDan(this); npc = new NpcTuTien(this); nhiemVu = new NhiemVu(this); yeuThu = new YeuThu(this);
+        sieuPham = new SieuPham(this); phaDiaHinh = new PhaDiaHinh(this); truTien = new TruTienTran(this); donQuang = new DonQuang(this); vanHonPhien = new VanHonPhien(this); pheKimTrung = new PheKimTrung(this); tranBan = new TranBan(this); tanTu = new TanTuBot(this); biCanh = new BiCanh(this); dauGia = new DauGia(this);
+        batTat = new BatTat(this); linhDuoc = new LinhDuoc(this); getServer().getPluginManager().registerEvents(linhDuoc, this);
+        yeuThu.tai(); biCanh.tai(); Bukkit.getScheduler().runTask(this, biCanh::chuanBi);
         if (getServer().getPluginManager().getPlugin("Vault") != null) {
             tien = new TienVault();
             getLogger().info("Đã nối Vault (" + tien.nguon() + ").");
@@ -61,8 +72,14 @@ public final class TuTienPlugin extends JavaPlugin {
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) new Papi(this).register();
         getServer().getPluginManager().registerEvents(new SuKien(this), this);
         getServer().getPluginManager().registerEvents(tui, this);
+        getServer().getPluginManager().registerEvents(docQuyen, this);
+        getServer().getPluginManager().registerEvents(phapThien, this);
         getServer().getPluginManager().registerEvents(npc, this);
         getServer().getPluginManager().registerEvents(yeuThu, this);
+        getServer().getPluginManager().registerEvents(donQuang, this);
+        getServer().getPluginManager().registerEvents(moiTruong, this);
+        getServer().getPluginManager().registerEvents(tanTu, this);
+        getServer().getPluginManager().registerEvents(biCanh, this);
         Lenh l = new Lenh(this);
         for (String c : getDescription().getCommands().keySet()) {
             if (getCommand(c) != null) {
@@ -81,15 +98,20 @@ public final class TuTienPlugin extends JavaPlugin {
     }
 
     @Override public void onDisable() {
-        if (nhiemVu == null) return; // onEnable chưa chạy xong
+        if (dauGia == null) return; // onEnable chưa chạy xong
         // Menu còn mở sau /reload sẽ mất listener chặn lấy đồ
         for (Player p : Bukkit.getOnlinePlayers()) {
             var tren = p.getOpenInventory().getTopInventory();
             if (tren != null && tren.getHolder() instanceof Menu) p.closeInventory();
         }
+        if (truTien != null) truTien.tatHet(); if (phaDiaHinh != null) phaDiaHinh.tatHet();
+        if (phapBaoBay != null) phapBaoBay.tatHet();
+        if (moiTruong != null) moiTruong.tatHet();
+        if (hieuLuc != null) hieuLuc.tatHet();
+        biCanh.tatHet(); donQuang.tatHet(); vanHonPhien.tatHet(); tanTu.tatHet(); tranBan.tatHet();
         luyenDan.huyHet(); tui.dongHet(); npc.dungHet(); if (yeuThu != null) yeuThu.huyHet();
         if (congCu != null) congCu.xoaCongThucCu();
-        tuLuyen.dungHet(); phiHanh.tatHet(); if (vanKiem != null) vanKiem.dungHet(); if (uyAp != null) uyAp.tatHet(); if (phapThien != null) phapThien.tatHet(); if (loiHai != null) loiHai.tatHet(); if (haiMang != null) haiMang.huyHet(); if (phapKhi != null) phapKhi.tatHet(); thiTrien.huyHetServer(); doKiep.huyHet();
+        tuLuyen.dungHet(); phiHanh.tatHet(); if (vanKiem != null) vanKiem.dungHet(); if (uyAp != null) uyAp.tatHet(); if (phapThien != null) phapThien.tatHet(); if (loiHai != null) loiHai.tatHet(); if (haiMang != null) haiMang.huyHet(); if (phapKhi != null) phapKhi.tatHet(); thiTrien.huyHetServer(); phapThuat.pt.huyHet(); doKiep.huyHet();
         kho.luuHet(); thanh.values().forEach(BossBar::removeAll);
     }
 
@@ -100,6 +122,7 @@ public final class TuTienPlugin extends JavaPlugin {
         n.dangChonGanThanThong = null;
         n.dangChonGanNoiTai = null;
         n.kyNang.putIfAbsent(KyNang.TU_BAO, 1);
+        for (ItemStack i : n.oPhapBao) if (i != null) { if (PhapKhi.laPhapKhi(i)) PhapKhi.lamMoi(i); else PhaBao.lamMoi(i); }
         apDung(p, n);
         n.rank = tien.rank(p);
         if (!n.daNhanSach) {
@@ -112,6 +135,9 @@ public final class TuTienPlugin extends JavaPlugin {
             kho.luu(n);
             Bukkit.getScheduler().runTaskLater(this, () -> randomSpawn(p, true), 25L);
         }
+        BoCongPhap.kiemTra(this, p, n);
+        lamMoiDo(p.getInventory()); biCanh.vaoGame(p, n);
+        Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline()) dauGia.nhan(p); }, 60L);
         nhiemVu.lamMoi(p, n);
         if (congCu != null) congCu.moKhoaCongThuc(p);
         hienThi(p, n);
@@ -188,7 +214,8 @@ public final class TuTienPlugin extends JavaPlugin {
         kho.luu(n);
         HieuUng.chonLuuPhai(p, lp);
         p.sendTitle(T.c(lp.mau + "&l" + lp.ten()), T.c("&7" + lp.tenCongPhap()), 8, 60, 15);
-        T.gui(p, "&a" + Lang.fmt("path_chosen_msg", "Đã bái nhập {path}!", "path", lp.tenMau()));
+        T.gui(p, "&7Tu theo công pháp để ngộ ra chiêu đặc quyền, xem &f/congphap&7.");
+        T.gui(p, "&a" + Lang.fmt("path_chosen_msg", "Đã bái nhập {path}!", "path", lp.tenMau()) + " " + PhePhai.cua(lp).nhan()); luyenKhiMenu.baoMoKhoa(p, LuyenKhiMenu.boCua(lp));
         hienThi(p, n);
     }
 
@@ -212,7 +239,8 @@ public final class TuTienPlugin extends JavaPlugin {
         kho.luu(n);
         HieuUng.chonLuuPhai(p, target);
         p.sendTitle(T.c(target.mau + "&l" + target.ten()), T.c("&e" + Lang.raw("strength_label", "Căn cốt cường độ") + ": +" + T.so(n.cuongDo) + "%"), 10, 70, 20);
-        T.gui(p, "&d" + Lang.fmt("gongfa_respec_done", "Đã chuyển tu sang {path}!", "path", target.tenMau()));
+        phapThuat.pt.huy(p); BoCongPhap.kiemTra(this, p, n);
+        T.gui(p, "&d" + Lang.fmt("gongfa_respec_done", "Đã chuyển tu sang {path}!", "path", target.tenMau()) + " " + PhePhai.cua(target).nhan()); luyenKhiMenu.baoMoKhoa(p, LuyenKhiMenu.boCua(target));
         Bukkit.broadcastMessage(T.c(T.TIEN_TO + "&f" + p.getName() + " &dtán công chuyển tu, bái nhập " + target.tenMau() + "&d!"));
         hienThi(p, n);
     }
@@ -236,25 +264,71 @@ public final class TuTienPlugin extends JavaPlugin {
         kho.luu(n);
     }
 
+    /** Đồ phát hành từ bản trước: cập nhật mô tả để cùng loại xếp chồng được với đồ mới. */
+    static void lamMoiDo(org.bukkit.inventory.Inventory inv) {
+        VatPham.capNhatTui(inv);
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack it = inv.getItem(i); if (it == null) continue;
+            boolean pk = PhapKhi.laPhapKhi(it); if (!pk && PhaBao.doc(it) == null) continue;
+            ItemStack moi = it.clone(); if (pk) PhapKhi.lamMoi(moi); else PhaBao.lamMoi(moi);
+            if (!moi.isSimilar(it)) inv.setItem(i, moi);
+        }
+    }
+
+    void danhDauGiaoChien(UUID id) { lanGiaoChien.put(id, System.currentTimeMillis()); }
+    /** Có đánh hoặc bị đánh trong khoảng ms gần đây không. */
+    boolean giaoChien(UUID id, long ms) { Long t = lanGiaoChien.get(id); return t != null && System.currentTimeMillis() - t < ms; }
+
     void ra(Player p) {
         NguoiChoi n = kho.lay(p.getUniqueId()); if (n == null) return;
-        luyenDan.huy(p, n); tui.ra(p); thiTrien.huyTatCa(p);
+        biCanh.thoatGame(p); donQuang.tat(p, null, false); vanHonPhien.xoa(p.getUniqueId()); pheKimTrung.xoa(p.getUniqueId()); phapBaoBay.ra(p.getUniqueId()); phapKhi.thuPhiKiem(p.getUniqueId()); lanGiaoChien.remove(p.getUniqueId());
+        luyenDan.huy(p, n); tui.ra(p); thiTrien.huyTatCa(p); phapThuat.pt.huy(p); docQuyen.xoa(p.getUniqueId()); hieuLuc.xoa(p.getUniqueId()); linhDuoc.quen(p.getUniqueId());
         if (congCu != null) congCu.xoaNguoi(p.getUniqueId());
         tuLuyen.dung(p, null); phiHanh.tat(p, null); if (vanKiem != null) vanKiem.dung(p, null); if (uyAp != null) uyAp.tat(p.getUniqueId()); if (phapThien != null) phapThien.tat(p, null); if (loiHai != null) loiHai.tat(p, null); if (haiMang != null) haiMang.huy(p, false); doKiep.hong(p, n, "bỏ trốn khỏi thiên đạo"); kho.luu(n); kho.ds.remove(p.getUniqueId());
         BossBar b = thanh.remove(p.getUniqueId()); if (b != null) b.removeAll();
         xoaNametag(p);
     }
 
+    SieuPham sieuPham; MoiTruongChieu moiTruong; OTrangBi oTrangBi; PhapBaoBay phapBaoBay; ChieuPhapBao chieuPhapBao;
+    private NamespacedKey kMauThuc;
+    double mauToiDa2(org.bukkit.entity.LivingEntity e) { AttributeInstance a = mauMax == null ? null : e.getAttribute(mauMax); return a == null ? 20 : a.getValue(); }
     double mauToiDa(Player p) { AttributeInstance a = mauMax == null ? null : p.getAttribute(mauMax); return a == null ? 20 : a.getValue(); }
+
+
+    // ---------- máu tu tiên thực <-> thanh tim Minecraft (v1.20.0) ----------
+    /** Đòn lớn nhất đưa vào Minecraft: đủ giết mọi thứ mà chưa làm float tràn thành Infinity/NaN khi qua giáp. */
+    private static final double DON_TRAN = 1e7;
+    /** Máu thực tối đa. Quái thường không có tu vi nên máu thực đúng bằng máu Minecraft. */
+    double mauThucToiDa(org.bukkit.entity.LivingEntity e) {
+        if (e instanceof Player p) { NguoiChoi n = kho.lay(p.getUniqueId()); return n == null ? mauToiDa(p) : Math.max(1, luat.chiSoTong(p, n).hp()); }
+        Double x = e.getPersistentDataContainer().get(kMauThuc, org.bukkit.persistence.PersistentDataType.DOUBLE);
+        if (x != null && x > 0) return x;
+        return yeuThu != null && yeuThu.laYeuThu(e) ? yeuThu.mauThuc(e) : mauToiDa2(e);
+    }
+    void datMauThuc(org.bukkit.entity.LivingEntity e, double x) { e.getPersistentDataContainer().set(kMauThuc, org.bukkit.persistence.PersistentDataType.DOUBLE, Math.max(1, Luat.sach(x))); }
+    double mauThuc(Player p) { return mauThucToiDa(p) * Math.max(0, Math.min(1, p.getHealth() / Math.max(1, mauToiDa(p)))); }
+    /** Đổi sát thương hoặc lượng hồi thực ra đơn vị thanh tim của e. */
+    double raTim(org.bukkit.entity.LivingEntity e, double thuc) {
+        if (!(thuc > 0)) return 0;
+        double x = thuc / mauThucToiDa(e) * mauToiDa2(e); return Double.isNaN(x) ? 0 : Math.min(DON_TRAN, x);
+    }
+    /** Hồi máu cho p theo phần máu thực vừa rút của e (timMat tính bằng thanh tim của e). */
+    void hutMau(Player p, org.bukkit.entity.LivingEntity e, double timMat, double tiLe) {
+        if (p.isDead() || !(timMat > 0) || !(tiLe > 0)) return;
+        double max = mauToiDa(p), thuc = timMat / Math.max(1, mauToiDa2(e)) * mauThucToiDa(e) * tiLe;
+        p.setHealth(Math.min(max, p.getHealth() + Math.min(max * 0.25, raTim(p, thuc))));
+    }
 
     void apDung(Player p, NguoiChoi n) {
         Luat.ChiSo c = luat.chiSoTong(p, n);
-        double hp = c.hp();
+        double hp = c.thanh();
         AttributeInstance a = mauMax == null ? null : p.getAttribute(mauMax);
-        if (a != null && a.getBaseValue() != hp) a.setBaseValue(hp);
+        double tiLe = p.getHealth() / Math.max(1, mauToiDa(p));
+        if (a != null && a.getBaseValue() != hp) a.setBaseValue(hp); else tiLe = -1;
+        if (!p.isDead() && tiLe > 0) p.setHealth(Math.max(0.5, Math.min(1, tiLe) * mauToiDa(p))); // đổi độ dài thanh tim không làm mất hay lời % máu
         if (!p.isDead() && p.getHealth() > mauToiDa(p)) p.setHealth(mauToiDa(p));
         if (hp > 40) { p.setHealthScale(40); p.setHealthScaled(true); } else p.setHealthScaled(false);
-        n.linhLuc = Math.min(n.linhLuc, c.linhLuc());
+        n.linhLuc = n.linhLuc >= 0 ? Math.min(n.linhLuc, c.linhLuc()) : 0;
         if (Luat.laTichCoc(n)) {
             if (p.getFoodLevel() < 20) p.setFoodLevel(20);
             if (p.getSaturation() < 20f) p.setSaturation(20f);
@@ -279,9 +353,10 @@ public final class TuTienPlugin extends JavaPlugin {
 
     void lenTang(Player p, NguoiChoi n) {
         nhiemVu.tien(p, NhiemVu.Viec.DOT_PHA, 1);
+        BoCongPhap.kiemTra(this, p, n);
         apDung(p, n); Luat.ChiSo c = luat.chiSoTong(p, n);
         HieuUng.dotPha(p);
-        p.sendTitle(T.c(luat.tag(n)), T.c("&7Máu &c" + T.so(c.hp()) + " &7| ST &6x" + String.format(Locale.US, "%.2f", c.satThuong()) + " &7| PN &9" + T.so(c.phongNgu()) + "%"), 5, 50, 15);
+        p.sendTitle(T.c(luat.tag(n)), T.c("&7Máu &c" + T.soLon(c.hp()) + " &7| ST &6x" + T.heSo(c.satThuong()) + " &7| PN &9" + T.so(c.phongNgu()) + "%"), 5, 50, 15);
         T.gui(p, "&aLên " + luat.tag(n) + "&a! Còn &e" + n.diemTiemNang + "&a điểm tiềm năng (/tuvi), &e" + n.diemKyNang + "&a điểm kỹ năng (/kynang).");
         if (n.canhGioi == 1 && n.tang == 4) {
             T.gui(p, "&a✦ Đã tiến vào &e&lTÍCH CỐC&a! Từ nay bỏ thanh độ đói, không cần ăn uống!");
@@ -324,6 +399,18 @@ public final class TuTienPlugin extends JavaPlugin {
             return;
         }
         if (v.laVatLieu()) {
+            var tl = v.tinhLuyen();
+            if (tl != null) {
+                int bo = p.isSneaking() ? demVatPham(p, v) / 3 : Math.min(1, demVatPham(p, v) / 3);
+                if (bo < 1) { T.gui(p, "&7Cần 3 " + v.ten + " &7để tinh luyện thành " + tl.getValue() + " " + tl.getKey().ten + "&7."); return; }
+                truVatPham(p, v, bo * 3);
+                for (int con = bo * tl.getValue(); con > 0; con -= 64) cho(p, tl.getKey().tao(Math.min(64, con)));
+                p.playSound(p.getLocation(), "block.grindstone.use", 0.7f, 1.2f);
+                T.gui(p, "&aTinh luyện &f" + bo * 3 + " " + v.ten + " &athành &f" + bo * tl.getValue() + " " + tl.getKey().ten + (p.isSneaking() ? "" : " &8(Shift: tinh luyện hết)"));
+                return;
+            }
+            if (v == VatPham.TRUNG_NOAN) { T.gui(p, "&7Đem &6Phệ Kim Trùng Noãn &7tới &6Linh Trùng Sư&7: 3 quả đổi &fPhệ Kim Trùng Kinh&7, hoặc rèn thương và trùng hạp."); return; }
+            if (v == VatPham.U_HON_CHAU) { T.gui(p, "&7Đem &3U Hồn Châu &7tới &5Ma Đạo Ẩn Sĩ &7để luyện hoặc nâng phẩm Vạn Hồn Phiên, đổi Tà Đan."); return; }
             if (v == VatPham.PHU_NANG_CAP || v == VatPham.PHU_BAO_HO) {
                 giaoDien.nangCap(p);
             } else if (v.laLinhThao()) {
@@ -338,7 +425,10 @@ public final class TuTienPlugin extends JavaPlugin {
         if (v != VatPham.GIAY_LINH_CAN && v != VatPham.HOI_XUAN_DAN && n.canhGioi == 0) {
             T.gui(p, "&cPhàm nhân không chịu nổi linh khí trong vật này."); return;
         }
-        boolean day = n.canhGioi > 0 && n.tang >= CanhGioi.TANG_MAX && n.tuVi >= luat.can(n);
+        if (v.laLenhBai()) { biCanh.mo(p, biCanh.theoLenhBai(v)); return; } // mở được thì bí cảnh tự trừ lệnh bài
+        boolean day = n.canhGioi > 0 && n.tang >= CanhGioi.TANG_MAX && n.tuVi >= luat.can(n); double q = 1;
+        if (v == VatPham.DAN_DUOC_LA_BAN) { linhDuoc.doTim(p, p.isSneaking() ? 1000 : 100, 160); return; } if (v == VatPham.HAT_LINH_DUOC) { linhDuoc.menu(p); return; }
+        if (v.laDan()) { if (danDuoc.quaDoc(p, n, v)) return; q = DanDuoc.luc(n, tay); if (danDuoc.dung(p, n, v, tay)) { danDuoc.ngam(p, n, v, tay); tay.setAmount(tay.getAmount() - 1); kho.luu(n); return; } }
         switch (v) {
             case LINH_THACH_HA, LINH_THACH_TRUNG, LINH_THACH_THUONG, LINH_THACH_CUC -> {
                 double maxLl = luat.chiSoTong(p, n).linhLuc();
@@ -362,17 +452,38 @@ public final class TuTienPlugin extends JavaPlugin {
                 if (x > 0) themTuVi(p, n, x);
                 HieuUng.tuLuyen(p);
                 StringBuilder msg = new StringBuilder("Cắn " + v.ten + "&7: ");
-                if (hoiLl > 0) msg.append("&b+").append(T.so(hoiLl)).append(" linh lực");
+                if (hoiLl > 0) msg.append("&b+").append(T.soLon(hoiLl)).append(" linh lực");
                 if (x > 0) msg.append(hoiLl > 0 ? " &7| " : "").append("&a+").append(T.so(x)).append(" tu vi");
                 T.gui(p, msg.toString());
             }
             case TU_LINH_DAN, TU_KHI_DAN -> {
                 if (day) { T.gui(p, "&eTu vi đã đầy."); return; }
-                double x = (v == VatPham.TU_KHI_DAN ? 5 : 15) * luat.cg(n).tuLuyen() * n.linhCan.tocDo;
+                double x = (v == VatPham.TU_KHI_DAN ? 3.5 : 10) * q * luat.tuLuyen(n) * n.linhCan.tocDo;
                 themTuVi(p, n, x);
                 HieuUng.tuLuyen(p);
                 T.gui(p, "Dược lực tan ra: &b+" + T.so(x) + " tu vi&7.");
             }
+            case THANH_THAN_DAN -> {
+                n.thienLien = 0; n.thanhThanDen = System.currentTimeMillis() + 600_000; HieuUng.vongXoan(p.getLocation(), "END_ROD", 1.0, 20, 2.0);
+                T.gui(p, "&bĐan điền thanh thoát: &fhết Bão Hòa, hấp thu linh khí nhanh hơn 15% trong 10 phút&b.");
+            }
+            case NGU_HON_DAN -> {
+                if (VanHonPhien.cam(p) == null) { T.gui(p, "&cPhải đeo Vạn Hồn Phiên ở ô 1 (/phabao) hoặc cầm trên tay mới nạp hồn được."); return; }
+                if (!vanHonPhien.hon(p, 15)) { T.gui(p, "&eHồn Lực đã đầy."); return; }
+                HieuUng.hat(p.getLocation().add(0, 1.2, 0), "SOUL", 20, 0.4, 0.5, 0.4, 0.05); T.gui(p, "&3Oán hồn nhập phiên: &bHồn Lực " + (int) n.honLuc + "&3.");
+            }
+            case TA_DAN -> {
+                if (day) { T.gui(p, "&eTu vi đã đầy."); return; }
+                double x = 12 * luat.tuLuyen(n) * n.linhCan.tocDo; themTuVi(p, n, x); themNghiep(p, n, 20); HieuUng.hat(p.getLocation().add(0, 1, 0), "SOUL_FIRE_FLAME", 24, 0.4, 0.6, 0.4, 0.03);
+                T.gui(p, "&4Tà lực nhập thể: &c+" + T.so(x) + " tu vi&4, nghiệp lực &c" + n.nghiepLuc + "&4.");
+            }
+            case LINH_TRUNG_THUC -> {
+                if (!BoCongPhap.TRUNG.co(n)) { T.gui(p, "&cChưa tu &6Phệ Kim Trùng Kinh&c, không có trùng để nuôi."); return; }
+                pheKimTrung.tich(p, 25); BoCongPhap.ngo(this, p, n, BoCongPhap.TRUNG, 15); boolean hoi = pheKimTrung.hoiPhanThan(p);
+                p.playSound(p.getLocation(), "entity.bee.pollinate", 1f, 0.7f); T.gui(p, "&6Bầy trùng no nê: &eTrùng Số " + (int) n.trungSo + "/100" + (hoi ? "&6, phân thân đã hồi phục." : "&6."));
+            }
+            case DON_QUANG_PHU -> { if (!donQuang.luot(p)) return; }
+            case TU_LINH_TRAN_BAN -> { if (!tranBan.dat(p)) return; }
             case GIAY_LINH_CAN -> {
                 if (!n.daiThanh) { T.gui(p, "&cChưa Phàm Nhân Đại Thành, mở không ra."); return; }
                 if (n.linhCan != null) { T.gui(p, "&cNgươi đã có linh căn. Muốn đổi thì tìm Tẩy Linh Đan."); return; }
@@ -403,15 +514,16 @@ public final class TuTienPlugin extends JavaPlugin {
                 if (n.trucCoDan) { T.gui(p, "&cDược lực lần trước còn."); return; }
                 if (n.canhGioi >= 2) {
                     if (doKiep.dang(p) || luat.cg(n).doKiep() <= 0) { T.gui(p, "&cLúc này dùng cũng vô ích."); return; }
-                    n.trucCoDan = true; T.gui(p, "Tỉ lệ độ kiếp kế tiếp giờ là &e" + T.so(luat.tiLeDoKiep(n)) + "%&7.");
+                    n.trucCoDan = true; T.gui(p, doKiep.laDietThe(n) ? "Dược lực hộ mạch: Diệt Thế Lôi Kiếp kế tiếp sẽ bớt đau." : "Tỉ lệ độ kiếp kế tiếp giờ là &e" + T.so(luat.tiLeDoKiep(n)) + "%&7.");
                 } else { n.trucCoDan = true; T.gui(p, "Tỉ lệ Trúc Cơ giờ là &e" + T.so(luat.tiLeTrucCo(n)) + "%&7."); }
             }
             case HO_MACH_DAN -> { if (n.canhGioi != 1 || n.hoMachDan) { T.gui(p, n.hoMachDan ? "&cDược lực lần trước còn." : "&cChỉ có tác dụng ở Luyện Khí."); return; } n.hoMachDan = true; T.gui(p, "Kinh mạch được bảo hộ cho lần đột phá kế."); }
             case TI_LOI_DAN -> { if (n.canhGioi < 2 || n.tiLoiDan) { T.gui(p, n.tiLoiDan ? "&cDược lực lần trước còn." : "&cTừ Trúc Cơ mới cần độ kiếp."); return; } n.tiLoiDan = true; T.gui(p, "Lôi kiếp kế tiếp sẽ bớt đau."); }
-            case HOI_LINH_DAN -> { double m = luat.chiSoTong(p, n).linhLuc(); if (n.linhLuc >= m) { T.gui(p, "Linh lực đang đầy."); return; } n.linhLuc = Math.min(m, n.linhLuc + m * 0.5); }
-            case HOI_XUAN_DAN -> { double m = mauToiDa(p); if (p.getHealth() >= m) { T.gui(p, "Máu đang đầy."); return; } p.setHealth(Math.min(m, p.getHealth() + m * 0.4)); }
+            case HOI_LINH_DAN -> { double m = luat.chiSoTong(p, n).linhLuc(); if (n.linhLuc >= m) { T.gui(p, "Linh lực đang đầy."); return; } n.linhLuc = Math.min(m, n.linhLuc + m * 0.5 * q); }
+            case HOI_XUAN_DAN -> { double m = mauToiDa(p); if (p.getHealth() >= m) { T.gui(p, "Máu đang đầy."); return; } p.setHealth(Math.min(m, p.getHealth() + m * 0.4 * q)); }
             default -> { return; }
         }
+        if (v.laDan()) danDuoc.ngam(p, n, v, tay);
         tay.setAmount(tay.getAmount() - 1);
         kho.luu(n);
     }
@@ -534,7 +646,8 @@ public final class TuTienPlugin extends JavaPlugin {
     }
 
     private void giay() {
-        dem++; tuLuyen.giay(); phiHanh.giay(); if (vanKiem != null) vanKiem.giay(); if (uyAp != null) uyAp.giay(); if (phapThien != null) phapThien.giay(); if (loiHai != null) loiHai.giay(); if (haiMang != null) haiMang.giay(); doKiep.giay(); luyenDan.giay(); npc.giay(); thiTrien.giay(); if (yeuThu != null) yeuThu.giay();
+        dem++; hieuLuc.giay(); linhDuoc.giay(); docQuyen.giay(); tuLuyen.giay(); phiHanh.giay(); if (vanKiem != null) vanKiem.giay(); if (uyAp != null) uyAp.giay(); if (phapThien != null) phapThien.giay(); if (loiHai != null) loiHai.giay(); truTien.giay(); if (haiMang != null) haiMang.giay(); doKiep.giay(); luyenDan.giay(); npc.giay(); thiTrien.giay(); if (yeuThu != null) yeuThu.giay();
+        donQuang.giay(); vanHonPhien.giay(); pheKimTrung.giay(); tranBan.giay(); tanTu.giay(); biCanh.giay(); dauGia.giay();
         double hoiMacDinh = getConfig().getDouble("linh-luc.hoi-moi-giay", 0.0025);
         double hoiThien = getConfig().getDouble("linh-luc.hoi-thien-moi-giay", 0.012);
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -542,9 +655,10 @@ public final class TuTienPlugin extends JavaPlugin {
             Luat.ChiSo c = luat.chiSoTong(p, n);
             double m = c.linhLuc();
             // Đã giảm tốc độ hồi linh lực thụ động để khuyến khích cắn linh thạch; không hồi khi đang bay, bật Hô Phong hoặc Lôi Hải
-            if (!phiHanh.dangBay(p.getUniqueId()) && !thiTrien.dangHoPhong(p.getUniqueId()) && (loiHai == null || !loiHai.dangBat(p.getUniqueId()))) {
-                n.linhLuc = Math.min(m, n.linhLuc + m * (tuLuyen.ds.containsKey(p.getUniqueId()) ? hoiThien : hoiMacDinh) + m * NoiTai.hoiLinh(NoiTai.cap(n, NoiTai.TU_HOI_LINH)));
+            if (!donQuang.dangBay(p.getUniqueId()) && !phiHanh.dangBay(p.getUniqueId()) && !thiTrien.dangHoPhong(p.getUniqueId()) && (loiHai == null || !loiHai.dangBat(p.getUniqueId()))) {
+                n.linhLuc = Math.min(m, n.linhLuc + docQuyen.heSoHoi(p, n) * (m * (tuLuyen.ds.containsKey(p.getUniqueId()) ? hoiThien : hoiMacDinh) + m * NoiTai.hoiLinh(NoiTai.cap(n, NoiTai.TU_HOI_LINH)) + m * n.csHoThan.hoiLinh));
             }
+            danDuoc.giay(p, n); hoThan.giay(p, n);
             if (dem % 10 == 0) n.rank = tien.rank(p);
             if (dem % 60 == 0) nhiemVu.lamMoi(p, n);
             if (dem % 2 == 0 && TrangBi.congDon(p).duBo()) HieuUng.haoQuangBo(p);
@@ -563,10 +677,8 @@ public final class TuTienPlugin extends JavaPlugin {
             sb.append(k == null ? "&8[" + (i + 1) + "]- " : "&b[" + (i + 1) + "]&f" + rutGon(k.ten) + " ");
         }
         sb.append("&8|| ");
-        for (int i = 0; i < ThanThong.SO_O; i++) {
-            ThanThong t = n.oThanThong[i];
-            sb.append(t == null ? "&8[" + ThanThong.PHIM[i] + "] " : "&d[" + ThanThong.PHIM[i] + ":" + (5 + i) + "] ");
-        }
+        sb.append(oTrangBi.thanh(p, n));
+        if (VanHonPhien.cam(p) != null) sb.append("&3Hồn ").append((int) n.honLuc).append(' ');
         sb.append("&8(F thoát)");
         thanhNho(p, sb.toString());
     }
@@ -687,8 +799,8 @@ public final class TuTienPlugin extends JavaPlugin {
                         ? "&a▸ &fKỹ nghệ: &e" + n.tongNghe() + "/" + luat.mocDaiThanh() + " &8(" + pct + "%)"
                         : "&b▸ &fTu vi: &b" + T.so(n.tuVi) + "&8/&3" + T.so(can) + " &8(" + pct + "%)",
                 "&d▸ &fCăn: " + (n.linhCan == null ? "&8" + Lang.raw("sb_root_none", "Chưa có") : n.linhCan.mau + n.linhCan.ten),
-                "&c❤ &fMáu: &c" + T.so(c.hp()) + " &8| &9🛡 " + T.so(c.phongNgu()) + "%",
-                "&9⚡ &fLinh lực: &9" + T.so(n.linhLuc) + "&8/&3" + T.so(c.linhLuc()),
+                "&c❤ &c" + T.soLon(c.hp() * Math.max(0, Math.min(1, p.getHealth() / Math.max(1, mauToiDa(p))))) + "&8/&4" + T.soLon(c.hp()) + " &8| &9🛡 " + T.so(c.phongNgu()) + "%",
+                "&9⚡ &fLinh lực: &9" + T.soLon(n.linhLuc) + "&8/&3" + T.soLon(c.linhLuc()),
                 "&6♦ &fLinh thạch: &e" + T.so(n.vi),
                 "&4☠ &fNghiệp lực: " + (n.nghiepLuc >= 60 ? "&c" : "&f") + n.nghiepLuc,
                 "&8&m───────────────",
@@ -712,7 +824,7 @@ public final class TuTienPlugin extends JavaPlugin {
     void taiLai() {
         reloadConfig();
         luat = new Luat(getConfig());
-        choDen.taiLai();
+        choDen.taiLai(); yeuThu.tai(); biCanh.tai();
         if (menuEditor != null) menuEditor.tai();
         if (shopKhoi != null) shopKhoi.tai();
         for (Player p : Bukkit.getOnlinePlayers()) {

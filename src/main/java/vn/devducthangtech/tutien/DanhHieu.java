@@ -12,6 +12,7 @@ enum DanhHieu {
     SAT_YEU(Material.BONE, "&c[Sát Yêu Giả]", "Sát Yêu Giả", "Săn yêu thú đạt cấp Săn Yêu >= 5", true),
     THUONG_NHAN(Material.EMERALD, "&6[Thương Nhân]", "Thương Nhân", "Tích lũy >= 500 hạ phẩm linh thạch trong ví", true),
     TIEN_THANH(Material.LANTERN, "&d[Tiên Thành Khách]", "Tiên Thành Khách", "Ghé thăm Chủ Thành Triều Không Gian", true),
+    DIET_THE(Material.LIGHTNING_ROD, "&5&l[&4&lDiệt Thế Đại Tiên&5&l]", "Diệt Thế Đại Tiên", "Trụ đủ 60 giây Diệt Thế Lôi Kiếp, kết Kim Đan biến dị", true),
     CHI_TON(Material.NETHER_STAR, "&6&l[Chí Tôn]", "Chí Tôn", "Danh hiệu đặc biệt (OP / Sự kiện)", true),
     DOC_TON(Material.DRAGON_HEAD, "&c&l[Độc Tôn]", "Độc Tôn", "Danh hiệu đặc biệt (OP / Sự kiện)", true);
 

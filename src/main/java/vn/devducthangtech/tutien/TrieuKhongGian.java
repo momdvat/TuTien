@@ -77,9 +77,8 @@ final class TrieuKhongGian {
     }
 
     boolean trongVungBaoVe(Location l) {
+        if (l == null || world == null || l.getWorld() != world) return false;
         if (!pl.getConfig().getBoolean("trieu-khong-gian.khoa-vung", true)) return false;
-        if (l == null || l.getWorld() == null || world == null) return false;
-        if (!l.getWorld().equals(world)) return false;
         int bk = Math.max(5, pl.getConfig().getInt("trieu-khong-gian.ban-kinh-bao-ve", BAN_KINH_BAO_VE));
         int dx = Math.abs(l.getBlockX() - TAM_X), dz = Math.abs(l.getBlockZ() - TAM_Z);
         return dx <= bk && dz <= bk;

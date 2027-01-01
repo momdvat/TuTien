@@ -82,6 +82,8 @@ final class MenuEditor {
             new ChucNang("luyenkhi", Material.WOODEN_SWORD, "&6NPC Luyện Khí Sư", "&8Đổi trang bị Luyện Khí siêu buff"),
             new ChucNang("luyendan", Material.BREWING_STAND, "&6Luyện Đan (/luyendan)", "&8Mở lò luyện đan dược"),
             new ChucNang("nangcap", Material.ENCHANTED_BOOK, "&eCường Hóa (/nangcap)", "&8Dùng phù nâng cấp đồ +0 → +10"),
+            new ChucNang("bicanh", Material.END_PORTAL_FRAME, "&bBí Cảnh (/bicanh)", "&8Năm bí cảnh và lệnh bài"),
+            new ChucNang("daugia", Material.GOLD_INGOT, "&eĐấu Giá (/daugia)", "&8Nhà đấu giá giữa người chơi"),
             new ChucNang("tushop", Material.GOLD_BLOCK, "&aCửa Hàng Tu Tiên (/tushop)", "&8Mua đan dược & linh thạch"),
             new ChucNang("choden", Material.ENDER_EYE, "&5Chợ Đen (/choden)", "&8Mua vật phẩm hiếm đổi theo giờ"),
             new ChucNang("nhiemvu", Material.WRITABLE_BOOK, "&eNhiệm Vụ (/nhiemvu)", "&8Xem nhiệm vụ ngày, tuần & chính tuyến"),
@@ -247,7 +249,7 @@ final class MenuEditor {
                 them(c, "tuvi", 10, Material.NETHER_STAR, "&b&lThông Tin Tu Vi (/tuvi)",
                         List.of("&7Xem chỉ số tổng, linh căn, trang bị", "&7Cộng điểm tiềm năng & tẩy điểm"), "tuvi");
                 them(c, "thanthong", 11, Material.NETHER_STAR, "&d&lThần Thông (/thanthong)",
-                        List.of("&7Đã học: &f{than_thong} &7| Trang bị: &eZ / X / C / V / B", "&7Hoặc nhấn &eF &7rồi chọn ô &e5-9"), "thanthong");
+                        List.of("&7Đã học: &f{than_thong} &7| Trang bị: &eZ / X / C / V / B", "&7Hoặc nhấn &eF &7rồi bấm &eShift + 5-9"), "thanthong");
                 them(c, "kynang", 12, Material.BLAZE_POWDER, "&b&lPháp Thuật / Chiêu Thức (/kynang)",
                         List.of("&7Đã học: &f{ky_nang} &7| Còn &e{diem_kn} &7điểm", "&7Gán sách vào ô &e1-4 &7| Nhấn &eF &7vào Chế Độ Skill"), "kynang");
                 them(c, "noitai", 13, Material.TOTEM_OF_UNDYING, "&6&lKỹ Năng Bị Động (/noitai)",
@@ -259,7 +261,7 @@ final class MenuEditor {
                 them(c, "spam", 19, Material.BEACON, "&b&lChủ Thành (/spam)",
                         List.of("&7Dịch chuyển ngay tới Chủ Thành", "&7Trong &dTriều Không Gian"), "spam");
                 them(c, "phabao", 20, Material.HEART_OF_THE_SEA, "&d&lPháp Bảo (/phabao)",
-                        List.of("&7Luyện chế, tế luyện, khảm linh ngọc", "&7Cầm tay chính/phụ để nhận chỉ số"), "phabao");
+                        List.of("&7Luyện chế, tế luyện, khảm linh ngọc", "&74 ô trang bị bay quanh thân, dùng chiêu bằng phím F"), "phabao");
                 them(c, "khonggian", 21, Material.ENDER_PEARL, "&d&lTriều Không Gian (/khonggian)",
                         List.of("&7Di chuyển giữa Chủ Thành & Nhân Gian", "&7Cổng dịch chuyển bí cảnh"), "khonggian");
                 them(c, "tui", 22, Material.CHEST, "&3&lTúi Trữ Vật (/tui)",
@@ -428,7 +430,7 @@ final class MenuEditor {
                 .replace("{canh_gioi}", pl.luat.tag(n))
                 .replace("{vi}", T.so(n.vi))
                 .replace("{tien_line}", pl.tien.co() ? "&7Tiền server: &e" + T.so(pl.tien.du(p)) : "&8Chưa nối Vault")
-                .replace("{hp}", T.so(c.hp()))
+                .replace("{hp}", T.soLon(c.hp()))
                 .replace("{pn}", T.so(c.phongNgu()))
                 .replace("{ky_nang}", String.valueOf(n.kyNang.size()))
                 .replace("{diem_kn}", String.valueOf(n.diemKyNang))
@@ -472,7 +474,7 @@ final class MenuEditor {
             case "danhhieu" -> pl.giaoDien.danhHieu(p);
             case "thanthong" -> pl.giaoDien.thanThong(p);
             case "noitai" -> pl.giaoDien.noiTai(p);
-            case "phabao" -> pl.phaBao.menu(p);
+            case "phabao" -> pl.oTrangBi.menu(p);
             case "khamngoc" -> pl.phaBao.kham(p);
             case "tui" -> Bukkit.getScheduler().runTask(pl, () -> pl.tui.mo(p));
             case "luyendan" -> pl.luyenDan.menu(p);
@@ -481,6 +483,8 @@ final class MenuEditor {
             case "khonggian" -> pl.giaoDien.khongGianMenu(p);
             case "luyenkhi" -> pl.giaoDien.npcLuyenKhi(p);
             case "nangcap" -> pl.giaoDien.nangCap(p);
+            case "bicanh" -> pl.biCanh.menu(p);
+            case "daugia" -> pl.dauGia.menu(p, 0);
             case "tushop" -> pl.giaoDien.shop(p);
             case "choden" -> pl.giaoDien.choDen(p);
             case "linhthach" -> pl.giaoDien.viLinhThach(p);

@@ -242,6 +242,8 @@ final class PhiHanh {
 
     /** Luyện Khí ngự phong. Trả về false nếu không cất cánh được (người gọi không trừ linh lực). */
     boolean batDauNguKhi(Player p, NguoiChoi n, double llTon, double maxLl) {
+        pl.donQuang.tat(p, null, false);
+        if (pl.docQuyen.khoaBay(p.getUniqueId())) { pl.thanhNho(p, "&cĐang bị Thiên Đạo trấn áp, không thể rời mặt đất!"); return false; }
         if (n.canhGioi <= 0) {
             T.gui(p, "&cPhàm nhân chưa thể ngự phong. Hãy dùng &fLăng Ba Vi Bộ &c(/kynang lang_ba)!");
             return false;
@@ -280,6 +282,8 @@ final class PhiHanh {
     }
 
     void togglePhiHanh(Player p, NguoiChoi n, boolean nguKiem) {
+        if (pl.donQuang.dangBay(p.getUniqueId())) { pl.donQuang.tat(p, "&eĐã thu độn quang.", true); return; }
+        if (pl.docQuyen.khoaBay(p.getUniqueId())) { pl.thanhNho(p, "&cĐang bị Thiên Đạo trấn áp, không thể rời mặt đất!"); return; }
         if (p.getGameMode() == GameMode.SPECTATOR) return;
         if (ds.containsKey(p.getUniqueId())) {
             tat(p, "&eĐã hạ cánh, thu hồi phi hành.");
@@ -307,13 +311,13 @@ final class PhiHanh {
 
         if (n.canhGioi == 2) {
             double xpCan = pl.getConfig().getDouble("phi-hanh.truc-co.xp-moi-giay", 2.0) * hsGiam;
-            double llCan = pl.getConfig().getDouble("phi-hanh.truc-co.linh-luc-moi-giay", 8.0) * hsGiam;
+            double llCan = Luat.tonDiem(pl.getConfig().getDouble("phi-hanh.truc-co.linh-luc-moi-giay", 8.0) * hsGiam, 2, n.canhGioi, pl.luat.chiSoTong(p, n).linhLuc());
             if (xpCan > 0 && layTongXp(p) < Math.ceil(xpCan)) {
                 T.gui(p, "&cThiếu XP gốc để ngự phong bay (cần &f" + T.so(xpCan) + " XP/s&c)!");
                 return;
             }
             if (n.linhLuc < llCan) {
-                T.gui(p, "&cThiếu linh lực để ngự phong bay (&b" + T.so(n.linhLuc) + "/" + T.so(llCan) + "&c)!");
+                T.gui(p, "&cThiếu linh lực để ngự phong bay (&b" + T.soLon(n.linhLuc) + "/" + T.soLon(llCan) + "&c)!");
                 return;
             }
             float tocDo = tocDoTheoCanhGioi(n);
@@ -324,15 +328,15 @@ final class PhiHanh {
             p.setFallDistance(0);
             p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 20, 0.4, 0.15, 0.4, 0.05);
             p.getWorld().playSound(p.getLocation(), "entity.ender_dragon.flap", 0.7f, 1.2f);
-            T.gui(p, "&b✦ Trúc Cơ Ngự Phong!" + giamStr + " &7Tốn &f" + T.so(xpCan) + " XP/s &7+ &b" + T.so(llCan) + " LL/s &8(Giảm tại /tangkinh)");
+            T.gui(p, "&b✦ Trúc Cơ Ngự Phong!" + giamStr + " &7Tốn &f" + T.so(xpCan) + " XP/s &7+ &b" + T.soLon(llCan) + " LL/s &8(Giảm tại /tangkinh)");
             return;
         }
 
         // Kim Đan (canhGioi >= 3): bay bay bay tự do bằng linh lực!
         boolean rung = n.canhGioi == 3 && n.rungKimDan;
-        double llCan = pl.getConfig().getDouble("phi-hanh.kim-dan.linh-luc-moi-giay", 2.5) * hsGiam * (rung ? 1.5 : 1.0);
+        double llCan = Luat.tonDiem(pl.getConfig().getDouble("phi-hanh.kim-dan.linh-luc-moi-giay", 2.5) * hsGiam * (rung ? 1.5 : 1.0), 2, n.canhGioi, pl.luat.chiSoTong(p, n).linhLuc());
         if (n.linhLuc < llCan) {
-            T.gui(p, "&cThiếu linh lực để phi hành (&b" + T.so(n.linhLuc) + "/" + T.so(llCan) + "&c)!");
+            T.gui(p, "&cThiếu linh lực để phi hành (&b" + T.soLon(n.linhLuc) + "/" + T.soLon(llCan) + "&c)!");
             return;
         }
         float tocDo = tocDoTheoCanhGioi(n);
@@ -346,7 +350,7 @@ final class PhiHanh {
         p.setVelocity(dir.multiply(0.5));
         p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation(), 24, 0.5, 0.2, 0.5, 0.05);
         p.getWorld().playSound(p.getLocation(), "entity.blaze.shoot", 0.6f, 1.6f);
-        T.gui(p, "&6&l✦ Kim Đan Phi Hành!" + giamStr + " &7Bay tự do bằng linh lực (&b" + T.so(llCan) + " LL/s&7)." + (rung ? " &c[Rụng Đan]" : ""));
+        T.gui(p, "&6&l✦ Kim Đan Phi Hành!" + giamStr + " &7Bay tự do bằng linh lực (&b" + T.soLon(llCan) + " LL/s&7)." + (rung ? " &c[Rụng Đan]" : ""));
     }
 
     private static void traKiem(Player p, TrangThai st) {
@@ -369,16 +373,17 @@ final class PhiHanh {
 
     /** Đạp kiếm phi hành. Bắt buộc cầm kiếm trên tay; kiếm lập tức biến khỏi tay và xuất hiện dưới chân đúng mô hình kiếm đó. */
     String batDauNguKiem(Player p, NguoiChoi n) {
+        pl.donQuang.tat(p, null, false);
         if (n.canhGioi < 2) return "&cCần cảnh giới &bTrúc Cơ &cđể ngự kiếm phi hành!";
-        if (!n.kyNang.containsKey(KyNang.NGU_KIEM)) return "&cCần lĩnh ngộ &bNgự Kiếm Thuật &cđể ngự kiếm phi hành!";
+        if (n.layLuuPhai() != LuuPhai.KIEM_TU && !n.kyNang.containsKey(KyNang.NGU_KIEM)) return "&cCần lĩnh ngộ &bNgự Kiếm Thuật &cđể ngự kiếm phi hành! &7(Kiếm Tu không cần học)";
         if (pl.doKiep.dang(p)) return "&cĐang độ kiếp không thể phi hành!";
-        if (!camKiem(p)) return "&cNgự Kiếm Thuật bắt buộc phải cầm kiếm trên tay trước khi sử dụng!";
+        if (!camKiem(p)) return "&cNgự kiếm phải cầm kiếm trên tay!";
         double hsGiam = heSoTieuHao(n);
         if (p.getGameMode() != GameMode.CREATIVE) {
             double xpCan = n.canhGioi >= 3 ? 0 : pl.getConfig().getDouble("phi-hanh.ngu-kiem.xp-moi-giay", 1.0) * hsGiam;
-            double llCan = pl.getConfig().getDouble("phi-hanh.ngu-kiem.linh-luc-moi-giay", 6.0) * hsGiam;
+            double llCan = Luat.tonDiem(pl.getConfig().getDouble("phi-hanh.ngu-kiem.linh-luc-moi-giay", 6.0) * hsGiam, 2, n.canhGioi, pl.luat.chiSoTong(p, n).linhLuc());
             if (xpCan > 0 && layTongXp(p) < Math.ceil(xpCan)) return "&cKhông đủ XP gốc để ngự kiếm (cần &f" + T.so(xpCan) + " XP/s&c)!";
-            if (n.linhLuc < llCan) return "&cThiếu linh lực để ngự kiếm (&b" + T.so(n.linhLuc) + "/" + T.so(llCan) + "&c)!";
+            if (n.linhLuc < llCan) return "&cThiếu linh lực để ngự kiếm (&b" + T.soLon(n.linhLuc) + "/" + T.soLon(llCan) + "&c)!";
         }
         if (pl.tuLuyen.ds.containsKey(p.getUniqueId())) pl.tuLuyen.dung(p, null);
 
@@ -479,7 +484,7 @@ final class PhiHanh {
                     if (!p.isFlying()) continue;
                     String key = st.loai == Loai.NGU_KIEM ? "ngu-kiem" : "truc-co";
                     double xpRate = n.canhGioi >= 3 ? 0 : pl.getConfig().getDouble("phi-hanh." + key + ".xp-moi-giay", st.loai == Loai.NGU_KIEM ? 1.0 : 2.0) * hsGiam;
-                    double llCan = pl.getConfig().getDouble("phi-hanh." + key + ".linh-luc-moi-giay", st.loai == Loai.NGU_KIEM ? 6.0 : 8.0) * hsGiam;
+                    double llCan = Luat.tonDiem(pl.getConfig().getDouble("phi-hanh." + key + ".linh-luc-moi-giay", st.loai == Loai.NGU_KIEM ? 6.0 : 8.0) * hsGiam, 2, n.canhGioi, pl.luat.chiSoTong(p, n).linhLuc());
 
                     st.xpDu += xpRate;
                     int xpTru = (int) Math.floor(st.xpDu + 1e-6);
@@ -501,10 +506,10 @@ final class PhiHanh {
                     if (st.loai == Loai.NGU_KIEM) {
                         p.getWorld().spawnParticle(Particle.CRIT, p.getLocation().add(0, -0.1, 0), 6, 0.35, 0.05, 0.35, 0.01);
                         p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation().add(0, -0.1, 0), 3, 0.25, 0.05, 0.25, 0.01);
-                        pl.thanhNho(p, "&b✦ Ngự Kiếm" + giam + " &8| &fXP: " + layTongXp(p) + " &8| &bLL: " + T.so(n.linhLuc));
+                        pl.thanhNho(p, "&b✦ Ngự Kiếm" + giam + " &8| &fXP: " + layTongXp(p) + " &8| &bLL: " + T.soLon(n.linhLuc));
                     } else {
                         p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation().add(0, -0.1, 0), 5, 0.3, 0.05, 0.3, 0.02);
-                        pl.thanhNho(p, "&b✦ Ngự Phong" + giam + " &8| &fXP: " + layTongXp(p) + " &8| &bLL: " + T.so(n.linhLuc));
+                        pl.thanhNho(p, "&b✦ Ngự Phong" + giam + " &8| &fXP: " + layTongXp(p) + " &8| &bLL: " + T.soLon(n.linhLuc));
                     }
                 }
                 case KIM_DAN -> {
@@ -512,7 +517,7 @@ final class PhiHanh {
                     if (!p.isFlying()) continue;
                     boolean rung = n.canhGioi == 3 && n.rungKimDan;
                     double xpRate = pl.getConfig().getDouble("phi-hanh.kim-dan.xp-moi-giay", 0.0) * hsGiam;
-                    double llCan = pl.getConfig().getDouble("phi-hanh.kim-dan.linh-luc-moi-giay", 2.5) * hsGiam * (rung ? 1.5 : 1.0);
+                    double llCan = Luat.tonDiem(pl.getConfig().getDouble("phi-hanh.kim-dan.linh-luc-moi-giay", 2.5) * hsGiam * (rung ? 1.5 : 1.0), 2, n.canhGioi, pl.luat.chiSoTong(p, n).linhLuc());
                     st.xpDu += xpRate;
                     int xpTru = (int) Math.floor(st.xpDu + 1e-6);
                     if (xpTru > 0 && layTongXp(p) < xpTru) {
@@ -530,7 +535,7 @@ final class PhiHanh {
                     n.linhLuc = Math.max(0, n.linhLuc - llCan);
                     p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation().add(0, -0.1, 0), 5, 0.35, 0.05, 0.35, 0.02);
                     p.getWorld().spawnParticle(Particle.WAX_ON, p.getLocation().add(0, -0.1, 0), 3, 0.3, 0.05, 0.3, 0.02);
-                    pl.thanhNho(p, "&6✦ Kim Đan Phi Hành &8| &bLL: " + T.so(n.linhLuc) + (rung ? " &c[Rụng Đan]" : ""));
+                    pl.thanhNho(p, "&6✦ Kim Đan Phi Hành &8| &bLL: " + T.soLon(n.linhLuc) + (rung ? " &c[Rụng Đan]" : ""));
                 }
             }
         }

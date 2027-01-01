@@ -39,7 +39,7 @@ final class TuiTruVat implements Listener {
             }
             ds.put(p.getUniqueId(), t);
         }
-        if (t.inv.getViewers().isEmpty()) coGian(t, soO(n));
+        if (t.inv.getViewers().isEmpty()) { coGian(t, soO(n)); TuTienPlugin.lamMoiDo(t.inv); }
         p.openInventory(t.inv);
         p.playSound(p.getLocation(), "block.ender_chest.open", 0.6f, 1.3f);
     }

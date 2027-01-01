@@ -1,9 +1,9 @@
 name: TuTien
-version: 1.14.0
+version: 1.25.0
 main: vn.devducthangtech.tutien.TuTienPlugin
 api-version: '1.20'
 author: DevDucThangTech
-description: Tu tien v1.14.0 - Van Kiem Quy Tong khoa co dinh & ban truc tiep tang toc, Uy Ap muc 1-4/toanluc (chenh >=1 dai canh gioi), can bang chi so & tieu hao, 2 mang Nguyen Anh/Hoa Than, Phap Khi nhan chu + Loi Lenh + Ho Than Thuan, Phu Luc, Luyen Khi/Phu menu & NPC Ly Han
+description: "Tu tien v1.25.0 - Tru Tien Kiem Tran 320 khoi, pha khoi that"
 softdepend: [Vault, PlaceholderAPI, LuckPerms, Essentials, EssentialsChat, Geyser-Spigot, floodgate]
 commands:
   tutien: {description: Tro giup va lenh co ban, aliases: [tt]}
@@ -12,7 +12,8 @@ commands:
   hd: {description: Huong dan tan thu Tu Tien, aliases: [huongdan, help_tt]}
   sachhd: {description: Nhan sach huong dan tan thu, aliases: [sach, guide]}
   luuphai: {description: Chon ngu dai luu phai tu luyen, aliases: [lp, phai]}
-  tangkinh: {description: Tang Kinh Cac mua cong phap chuyen tu, aliases: [congphap, chuyentu]}
+  tangkinh: {description: Tang Kinh Cac mua cong phap chuyen tu, aliases: [chuyentu]}
+  congphap: {description: Tien do ngo dao va chieu dac quyen cua cong phap, aliases: [cp, ngodao]}
   quayruong: {description: Linh Bao Cac quay ruong ky ngo, aliases: [gacha, ruong]}
   rtp: {description: Random spawn the gioi chinh 10M block, aliases: [randomspawn]}
   spam: {description: Dich chuyen ve Chu Thanh (Trieu Khong Gian), aliases: [chuthanh, spawnthanh]}
@@ -29,6 +30,9 @@ commands:
   dokiep: {description: Do loi kiep}
   kynang: {description: Bang gan Phap Thuat (o 1-4), aliases: [skill, skills]}
   tubao: {description: Ky nang co san Tu Bao (300% ban kinh & sat thuong tuy tu vi), aliases: [tuhuy]}
+  donquang: {description: Bat tat Don Quang, aliases: [dq]}
+  bicanh: {description: Menu bi canh (/bicanh roi de roi khoi), aliases: [bc, dungeon]}
+  daugia: {description: Nha dau gia giua nguoi choi, aliases: [dg, auction]}
   uyap: {description: Bat/tat Uy Ap theo canh gioi va tang (0 linh khi), aliases: [apche]}
   thanthong: {description: Bang gan Than Thong (o Z/X/C/V/B), aliases: [ttskill, divine]}
   nghe: {description: Bang 10 ky nghe, aliases: [kynghe]}
@@ -37,7 +41,7 @@ commands:
   ttgia: {description: Menu OP set gia do Tu Tien va khoi Minecraft, aliases: [setgia, gia], permission: tutien.admin}
   choden: {description: Cho den, aliases: [blackmarket, cd]}
   linhthach: {description: Vi linh thach va doi tien te, aliases: [lt, vi]}
-  phabao: {description: Phap Bao Cac luyen che va te luyen phap bao, aliases: [pb, phapbao]}
+  phabao: {description: 4 o phap bao bay quanh than, dung chieu va luyen che, usage: "/phabao [deo|thao|skill|bay|luyen|thuvien|test]", aliases: [pb, phapbao]}
   phapkhi: {description: Menu trang bi phap khi (Ho Than Thuan), aliases: [pk, thuan]}
   luyenkhi: {description: Menu luyen che phap khi Luyen Khi ky, aliases: [lk, renkh]}
   luyenphu: {description: Menu ve phu luc tu giay, aliases: [phu, vephu]}
@@ -47,5 +51,8 @@ commands:
   nhiemvu: {description: Nhiem vu ngay va tuan, aliases: [quest, nv]}
   noitai: {description: Noi tai bi dong va lien chieu, aliases: [bidong, passive]}
   bangtuvi: {description: Bat tat bang ben phai}
+  chieu: {description: Bat tat tung chieu theo nhom, aliases: [battat, togglechieu]}
+  hothan: {description: 6 o trang bi ho than va bo theo he phai, aliases: [trangbi, hotthan]}
+  duocvien: {description: Duoc Vien ca nhan trong linh duoc, aliases: [dv, linhduoc]}
 permissions:
   tutien.admin: {description: Lenh admin/OP rieng, default: op}

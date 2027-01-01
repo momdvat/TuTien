@@ -19,7 +19,7 @@ import java.util.Locale;
  * Mua tại Tàng Kinh Các hoặc nhận thưởng Nhiệm Vụ Chính Tuyến -> Chuột phải để lĩnh ngộ!
  */
 final class BiTich {
-    enum Loai { KYNANG, THANTHONG, NOITAI }
+    enum Loai { KYNANG, THANTHONG, NOITAI, KYTHU }
 
     static NamespacedKey KEY_LOAI;
     static NamespacedKey KEY_MA;
@@ -30,7 +30,7 @@ final class BiTich {
         return tao(Loai.KYNANG, k.name(), "&b&lBí Tịch: &f" + k.ten,
                 "&7Phân loại: &bPháp Thuật / Chiêu Thức",
                 "&7" + k.moTa,
-                "&7Linh lực gốc: &b" + k.linhLuc + " &7| Hồi chiêu: &a0s",
+                "&7Linh lực gốc: &b" + k.linhLuc + " &7| Hồi chiêu: &a" + T.so(k.hoiChieu(1)) + "s",
                 "&7Cảnh giới yêu cầu: &e" + tenCanhGioi(k.canhGioi, k.tang),
                 "",
                 "&a» Chuột phải để lĩnh ngộ!",
@@ -59,6 +59,14 @@ final class BiTich {
                 "&8Sau khi học: mở /noitai để bật/tắt.");
     }
 
+    /** Kỳ thư: học xong thì chém giết / thi pháp theo đúng đường của sách sẽ dần ngộ ra chiêu. */
+    static ItemStack taoKyThu(BoCongPhap b) {
+        List<String> l = new ArrayList<>(List.of("&8Kỳ thư công pháp · tu kèm được với mọi lưu phái", PhePhai.cua(b).nhan() + " &7mở &f" + LuyenKhiMenu.congThuc(b).size() + " &7công thức pháp khí", "", "&7Cách ngộ: &f" + b.cachNgo, "&7Chiêu ẩn trong sách:"));
+        for (KyNang k : b.chieu()) l.add(" " + b.mau + "◆ " + k.ten + " &8(" + k.mocNgo + " " + b.tenNgo.toLowerCase(Locale.ROOT) + ")");
+        l.add(""); l.add("&eChuột phải để tu luyện &8(yêu cầu Luyện Khí)");
+        return tao(Loai.KYTHU, b.name(), b.mau + "&l《" + b.ten + "》", l.toArray(String[]::new));
+    }
+
     private static ItemStack tao(Loai loai, String ma, String ten, String... lore) {
         ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
         ItemMeta meta = it.getItemMeta();
@@ -84,6 +92,7 @@ final class BiTich {
         if (raw == null) return null;
         String id = raw.toUpperCase(Locale.ROOT);
         if (id.startsWith("BITICH_")) id = id.substring("BITICH_".length());
+        if (id.startsWith("CP_")) { BoCongPhap b = BoCongPhap.tim(id.substring(3)); return b == null || b.phai != null ? null : taoKyThu(b); }
         if (id.startsWith("TT_")) {
             ThanThong tt = ThanThong.tim(id.substring(3));
             return tt == null ? null : taoThanThong(tt);
@@ -114,6 +123,19 @@ final class BiTich {
         try { loai = Loai.valueOf(loaiStr); } catch (IllegalArgumentException e) { return false; }
 
         switch (loai) {
+            case KYTHU -> {
+                BoCongPhap b = BoCongPhap.tim(ma);
+                if (b == null || b.phai != null) return false;
+                if (n.canhGioi < 1) { T.gui(p, "&cPhàm thể không dung nạp nổi kỳ thư, cần &eLuyện Khí&c!"); return true; }
+                if (!n.kyThu.add(b)) { T.gui(p, "&eNgươi đã tu &f" + b.ten + " &erồi! Xem tiến độ ở &f/congphap&e."); return true; }
+                T.gui(p, PhePhai.cua(b).nhan() + " &7Kỳ thư thuộc " + PhePhai.cua(b).mau + PhePhai.cua(b).ten + "&7."); pl.luyenKhiMenu.baoMoKhoa(p, b);
+                pl.kho.luu(n);
+                pl.phapThuat.ngoDao(p, b);
+                p.sendTitle(T.c(b.mau + "&l" + b.ten), T.c("&7Kỳ thư nhận chủ"), 8, 60, 15);
+                T.gui(p, b.mau + "✦ Đã nhập môn &l" + b.ten + "&7. Cách ngộ chiêu: &f" + b.cachNgo + "&7. Tiến độ: &f/congphap&7.");
+                hand.setAmount(hand.getAmount() - 1);
+                BoCongPhap.kiemTra(pl, p, n);
+            }
             case KYNANG -> {
                 KyNang k;
                 try { k = KyNang.valueOf(ma); } catch (IllegalArgumentException e) { return false; }
@@ -121,6 +143,7 @@ final class BiTich {
                     T.gui(p, "&eNgươi đã lĩnh ngộ &b" + k.ten + " &erồi! Mở &f/kynang &eđể trang bị.");
                     return true;
                 }
+                if (k.bo != null && !k.bo.co(n)) { T.gui(p, "&cChiêu này thuộc &f" + k.bo.ten + "&c, chưa tu bộ đó thì không lĩnh ngộ được."); return true; }
                 if (!duCanhGioi(n, k.canhGioi, k.tang)) {
                     T.gui(p, "&cCảnh giới chưa đủ để học &b" + k.ten + "&c! Yêu cầu: &e" + tenCanhGioi(k.canhGioi, k.tang));
                     return true;
@@ -143,7 +166,8 @@ final class BiTich {
                     T.gui(p, "&eNgươi đã lĩnh ngộ thần thông &d" + tt.ten + " &erồi! Mở &f/thanthong &eđể trang bị.");
                     return true;
                 }
-                if (!duCanhGioi(n, tt.canhGioi, tt.tang)) {
+                boolean soKhuy = (tt == ThanThong.VAN_KIEM_QUY_TONG || tt == ThanThong.PHAP_THIEN_TUONG_DIA) && duCanhGioi(n, 1, 7); // bản tàn khuyết cho Luyện Khí hậu kỳ
+                if (!soKhuy && !duCanhGioi(n, tt.canhGioi, tt.tang)) {
                     T.gui(p, "&cCảnh giới chưa đủ để học &d" + tt.ten + "&c! Yêu cầu: &e" + tenCanhGioi(tt.canhGioi, tt.tang));
                     return true;
                 }
@@ -205,10 +229,22 @@ final class BiTich {
             case HOI_XUAN -> 140;
             case KIM_CANG -> 180;
             case NGU_KIEM -> 260;
+            case DON_QUANG -> 1500;
             case LOI_DINH -> 320;
             case HO_PHONG_HOAN_VU -> 120;
             case THUY_LONG_QUAN -> 180;
             case TU_BAO -> 0;
+            case KIM_QUANG_KIEM -> 90;
+            case CANH_KIM_TRAM -> 170;
+            case MOC_DANG_TRIEU -> 90;
+            case THANH_MOC_HOI_SINH -> 190;
+            case BANG_TRUI_THUAT -> 110;
+            case THUY_MAC_HO_THAN -> 170;
+            case HOA_XA_VU -> 140;
+            case LIET_HOA_PHAN_THIEN -> 240;
+            case THO_MAU_GIAP -> 110;
+            case DIA_THICH_DOT -> 200;
+            default -> 0; // chiêu đặc quyền: tự ngộ, không bán
         };
     }
 
@@ -220,6 +256,13 @@ final class BiTich {
             case TINH_THAN_HO_THE -> 800;
             case LOI_HAI -> 950;
             case PHA_KHONG_DON -> 1200;
+            case KIEM_VUC_PHONG_THIEN -> 700;
+            case TAM_HOA_TU_DINH -> 650;
+            case BAN_CO_KAI_THIEN -> 900;
+            case THUAT_SU_DU_THIEN -> 600;
+            case HUYET_MA_PHUONG_HOANG -> 1050;
+            case NGU_HANH_DIET_THE -> 1300;
+            case LOI_KIEM -> 680;
         };
     }
 

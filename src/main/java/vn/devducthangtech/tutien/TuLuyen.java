@@ -23,6 +23,8 @@ final class TuLuyen {
         float lockYaw, lockPitch;
         int hatBuoc;
         List<String> lyDo = List.of();
+        boolean trongTran, dong;
+        final List<DaiLua> lua = new ArrayList<>();
     }
 
     private final TuTienPlugin pl;
@@ -60,7 +62,7 @@ final class TuLuyen {
             }
             tinhDiaDiem(p, n, cu);
             double mp = moiPhut(n, cu);
-            T.gui(p, "&aNhập định thành công! &7Tốc độ: &b" + T.so(mp) + " tu vi/phút &8(+" + T.so(mp / 12.0) + "/5s)");
+            T.gui(p, "&aNhập định thành công! &7Tốc độ: &b" + T.so(mp) + " tu vi/phút &8(tắt hạt: /tuluyen hieuung)");
             for (String s : cu.lyDo) T.gui(p, " &8- " + s);
             T.gui(p, "&7Đã khóa tọa độ & độ cao (cách đất 0.1 khối). Bấm &fShift &7để xuất định.");
         } else {
@@ -224,29 +226,56 @@ final class TuLuyen {
         tatLockTaskNeuRong();
     }
 
+    /** Một dải linh khí Bezier đang chảy về đan điền: a -> b -> c -> d, k là vị trí đầu dải. */
+    private static final class DaiLua {
+        final Location a, b, c, d; final int rgb; double k;
+        DaiLua(Location a, Location b, Location c, Location d, int rgb) { this.a = a; this.b = b; this.c = c; this.d = d; this.rgb = rgb; }
+        Location tai(double t) {
+            double u = 1 - t, x = u * u * u, y = 3 * u * u * t, z = 3 * u * t * t, v = t * t * t;
+            return new Location(a.getWorld(), a.getX() * x + b.getX() * y + c.getX() * z + d.getX() * v, a.getY() * x + b.getY() * y + c.getY() * z + d.getY() * v, a.getZ() * x + b.getZ() * y + c.getZ() * z + d.getZ() * v);
+        }
+    }
+    private static final int NGOC = 0x44F0C8, KIM = 0xFFE699;
+    private static double rd(double a, double b) { return java.util.concurrent.ThreadLocalRandom.current().nextDouble(a, b); }
+
     private void hieuUngTuLuyen(World w, Phien s) {
-        double yBase = s.groundY + 0.12;
-        double goc = s.hatBuoc * 0.45;
-        // 2 tia linh khí xoáy quanh người chơi khi ngồi thiền
+        Location dan = new Location(w, s.lockX, s.groundY + 0.75, s.lockZ);
+        List<Player> xem = new ArrayList<>();
+        for (Player v : w.getPlayers()) {
+            NguoiChoi n = pl.kho.lay(v.getUniqueId());
+            if (n != null && n.hieuUngThien && v.getLocation().distanceSquared(dan) < 48 * 48) xem.add(v);
+        }
+        if (xem.isEmpty()) { s.lua.clear(); return; }
+        double yBase = s.groundY + 0.12, goc = s.hatBuoc * 0.45;
         for (int i = 0; i < 2; i++) {
-            double ang = goc + i * Math.PI;
-            double r = 0.85;
-            double yOff = ((s.hatBuoc * 0.18 + i * 0.9) % 1.9);
-            Location pt = new Location(w, s.lockX + Math.cos(ang) * r, yBase + yOff, s.lockZ + Math.sin(ang) * r);
-            HieuUng.hat(pt, "END_ROD", 1, 0, 0, 0, 0);
+            double ang = goc + i * Math.PI, yOff = (s.hatBuoc * 0.18 + i * 0.9) % 1.9;
+            HieuUng.hatCho(xem, new Location(w, s.lockX + Math.cos(ang) * 0.85, yBase + yOff, s.lockZ + Math.sin(ang) * 0.85), "END_ROD", 1, 0, 0, 0, 0);
         }
-        // Vòng tụ linh dưới chân sát mặt đất (mỗi 2 chu kỳ = 0.5s)
-        if (s.hatBuoc % 2 == 0) {
-            for (int i = 0; i < 6; i++) {
-                double ang = goc * 0.5 + (2.0 * Math.PI * i) / 6.0;
-                Location ring = new Location(w, s.lockX + Math.cos(ang) * 1.15, yBase, s.lockZ + Math.sin(ang) * 1.15);
-                HieuUng.hat(ring, "ENCHANT", 1, 0.05, 0.05, 0.05, 0.15);
+        if (s.hatBuoc % 2 == 0) for (int i = 0; i < 8; i++) {
+            double ang = goc * 0.5 + Math.PI * i / 4;
+            HieuUng.mauCho(xem, new Location(w, s.lockX + Math.cos(ang) * 1.25, yBase, s.lockZ + Math.sin(ang) * 1.25), i % 2 == 0 ? NGOC : KIM, 0.9f);
+        }
+        // Đông người ngồi gần nhau thì mỗi người chỉ còn một dải
+        if (s.hatBuoc % 20 == 1) {
+            int dong = 0;
+            for (Phien x : ds.values()) if (x.tu && x.worldName.equals(s.worldName) && Math.hypot(x.lockX - s.lockX, x.lockZ - s.lockZ) < 24) dong++;
+            s.dong = dong > 5;
+        }
+        int toiDa = s.dong ? 1 : 2 + (int) Math.round(2 * Math.max(0, Math.min(1, (s.nhan - 1) / 0.65))); // linh khí càng đậm càng nhiều dải
+        if (s.hatBuoc % 3 == 0 && s.lua.size() < toiDa) {
+            double g = rd(0, Math.PI * 2), r = rd(12, 22), cuon = rd(0, 1) < 0.5 ? 1 : -1;
+            Location a = dan.clone().add(Math.cos(g) * r, rd(1.5, 8), Math.sin(g) * r);
+            Location b = dan.clone().add(Math.cos(g + cuon * 0.9) * r * 0.75, rd(3, 7), Math.sin(g + cuon * 0.9) * r * 0.75);
+            Location c = dan.clone().add(Math.cos(g + cuon * 2.2) * r * 0.3, rd(0.5, 3), Math.sin(g + cuon * 2.2) * r * 0.3);
+            s.lua.add(new DaiLua(a, b, c, dan, s.lua.size() % 2 == 0 ? NGOC : KIM));
+        }
+        for (Iterator<DaiLua> it = s.lua.iterator(); it.hasNext(); ) {
+            DaiLua l = it.next(); l.k += 0.09;
+            for (int i = 0; i < 12; i++) {
+                double t = l.k - i * 0.028;
+                if (t >= 0 && t <= 1) HieuUng.mauCho(xem, l.tai(t), l.rgb, (float) (1.7 - i * 0.1)); // đầu dải dày, đuôi mảnh dần
             }
-        }
-        // Đợt hạt nhẹ phía trên đầu mỗi 1s
-        if (s.hatBuoc % 4 == 0) {
-            Location center = new Location(w, s.lockX, yBase + 0.8, s.lockZ);
-            HieuUng.hat(center, "PORTAL", 4, 0.5, 0.4, 0.5, 0.1);
+            if (l.k > 1.33) { it.remove(); HieuUng.hatCho(xem, dan, "ENCHANT", 6, 0.25, 0.25, 0.25, 0.3); }
         }
     }
 
@@ -305,14 +334,31 @@ final class TuLuyen {
         tatLockTaskNeuRong();
     }
 
+    double heSoTieuCanhGioi(NguoiChoi n) {
+        double giam = Math.max(0.0, cf("giam-moi-tang")), san = Math.max(0.10, Math.min(1.0, cf("giam-moi-tang-min")));
+        double x = n.tang <= 1 ? 1.0 : Math.max(san, 1.0 - (n.tang - 1) * giam);
+        return n.tang % 3 == 0 && n.tang > 0 ? x * (1 - Math.max(0, Math.min(0.9, cf("binh-canh")))) : x;
+    }
+    /** Ngồi quá lâu thì đan điền bão hòa; nghỉ tay hoặc Thanh Thần Đan sẽ giải. */
+    boolean baoHoa(NguoiChoi n) { double m = cf("bao-hoa-sau-phut"); return m > 0 && n.thienLien >= m * 60; }
+    /** Hệ số linh khí địa hình, cộng thêm trận bàn nếu đang bày, kẹp ở trần. */
+    private double nongDo(Phien s) { return Math.min(Math.max(1, cf("tran-he-so-linh-khi")), s.nhan + (s.trongTran ? cf("tu-linh-tran") : 0)); }
+    static String tenNongDo(double x) { return x <= 1.125 ? "&7Mỏng manh" : x <= 1.255 ? "&bThanh tịnh" : x <= 1.405 ? "&eSung mãn" : x <= 1.555 ? "&6Nồng đậm" : "&d&lTiên gia phúc địa"; }
+
     double moiPhut(NguoiChoi n, Phien s) {
         LuuPhai lp = n.layLuuPhai();
         double lpMul = lp == null ? 1.0 : lp.sitMul;
         double rdMul = (n.canhGioi == 3 && n.rungKimDan) ? 0.85 : 1.0;
-        return pl.luat.cg(n).tuLuyen() * (n.linhCan == null ? 1 : n.linhCan.tocDo) * s.nhan * lpMul * rdMul;
+        double danMul = (n.thanhThanDen > System.currentTimeMillis() ? 1.15 : 1.0) * (baoHoa(n) ? Math.max(0.05, cf("bao-hoa-he-so")) : 1.0);
+        return pl.luat.tuLuyen(n) * heSoTieuCanhGioi(n) * (n.linhCan == null ? 1 : n.linhCan.tocDo) * nongDo(s) * lpMul * rdMul * danMul;
     }
 
     void giay() {
+        // Không ngồi thì đan điền vơi dần, nhanh gấp ba lúc nạp
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            NguoiChoi n = pl.kho.lay(p.getUniqueId()); Phien s = ds.get(p.getUniqueId());
+            if (n != null && n.thienLien > 0 && (s == null || !s.tu)) n.thienLien = Math.max(0, n.thienLien - 3);
+        }
         for (UUID u : new ArrayList<>(ds.keySet())) {
             Player p = Bukkit.getPlayer(u);
             Phien s = ds.get(u);
@@ -324,52 +370,89 @@ final class TuLuyen {
             }
             if (!s.tu) continue;
             s.giay++;
-            if (s.giay % 60 == 0) {
-                tinhDiaDiem(p, n, s);
-                pl.nhiemVu.tien(p, NhiemVu.Viec.THIEN, 1);
-            }
+            boolean truocBh = baoHoa(n); n.thienLien++;
+            if (!truocBh && baoHoa(n)) T.gui(p, "&e✦ Bão Hòa Đan Điền! &7Ngồi quá lâu, tốc độ chỉ còn &c" + T.so(cf("bao-hoa-he-so") * 100) + "%&7. Đi săn yêu thú, vượt bí cảnh hoặc cắn &bThanh Thần Đan&7.");
+            if (s.giay % 10 == 0) s.trongTran = trongTran(p);
+            if (s.giay % 60 == 0) pl.nhiemVu.tien(p, NhiemVu.Viec.THIEN, 1);
             if (s.giay % 5 == 0) {
-                double x = moiPhut(n, s) / 12.0, truoc = n.tuVi;
+                double mp = moiPhut(n, s), x = mp / 12.0, truoc = n.tuVi;
                 int tang = n.tang;
                 pl.themTuVi(p, n, x);
+                BoCongPhap.ngo(pl, p, n, BoCongPhap.DAO, 1);
+                if (DocQuyen.gapSao(p)) BoCongPhap.ngo(pl, p, n, BoCongPhap.TINH, 1);
                 if (n.tang == tang && n.tuVi <= truoc) {
                     dung(p, "&eBình cảnh! Tu vi đã đầy.");
                     continue;
                 }
                 s.tong += x;
-                Location burst = new Location(p.getWorld(), s.lockX, s.groundY + 1.0, s.lockZ);
-                HieuUng.vongXoan(new Location(p.getWorld(), s.lockX, s.groundY + 0.15, s.lockZ), "END_ROD", 1.1, 14, 1.8);
-                HieuUng.hat(burst, "ENCHANT", 12, 0.5, 0.5, 0.5, 0.2);
-                pl.thanhNho(p, "&bNhập định... &f+" + T.so(x) + " tu vi &8(tổng: +" + T.so(s.tong) + " | Shift để thoát)");
+            }
+            if (s.giay % 2 == 0) {
+                double nd = nongDo(s);
+                pl.thanhNho(p, "&a☯ Đả tọa &8| &bLinh khí: " + tenNongDo(nd) + " &7(x" + String.format(Locale.US, "%.2f", nd) + ") &8| &7+" + T.so(moiPhut(n, s)) + " tu vi/p"
+                        + (baoHoa(n) ? " &8| &cBão hòa" : "") + (n.thanhThanDen > System.currentTimeMillis() ? " &8| &bThanh Thần +15%" : "") + " &8(+" + T.so(s.tong) + ")");
             }
         }
         tatLockTaskNeuRong();
     }
 
+    private boolean trongTran(Player p) { return pl.tranBan.trong(p.getLocation()) || pl.biCanh.trongBiCanh(p.getWorld()); }
+
+    /** Đo nồng độ linh khí một lần lúc bắt đầu ngồi, không quét khối theo tick. */
     private void tinhDiaDiem(Player p, NguoiChoi n, Phien s) {
-        Location l = p.getLocation(); World w = l.getWorld(); double k = 1; List<String> ly = new ArrayList<>();
-        double b;
-        if (l.getY() >= 120 && (b = cf("nui-cao")) > 0) { k += b; ly.add("Núi cao &a+" + pt(b)); }
-        if (w.getEnvironment() == World.Environment.NORMAL && w.getTime() >= 13000 && w.getTime() < 23000 && (b = cf("ban-dem")) > 0) { k += b; ly.add("Đêm khuya &a+" + pt(b)); }
-        String biome = ((Keyed) l.getBlock().getBiome()).getKey().getKey();
-        for (NguHanh h : n.he) if (hop(h, biome, w) && (b = cf("cong-huong-ngu-hanh")) > 0) { k += b; ly.add("Cộng hưởng hệ " + h.mau + h.ten + " &a+" + pt(b)); break; }
-        int am = 0; Block g = l.getBlock();
-        for (int x = -4; x <= 4; x++) for (int y = -2; y <= 3; y++) for (int z = -4; z <= 4; z++) {
-            Material m = g.getRelative(x, y, z).getType();
-            if (m == Material.AMETHYST_BLOCK || m == Material.BUDDING_AMETHYST) am++;
+        List<String> ly = new ArrayList<>(); s.nhan = doNongDo(p.getLocation(), n, ly);
+        s.trongTran = trongTran(p); if (s.trongTran) ly.add("Tụ Linh Trận / Bí Cảnh &a+" + pt(cf("tu-linh-tran")));
+        double nd = nongDo(s);
+        if (nd < s.nhan + (s.trongTran ? cf("tu-linh-tran") : 0) - 1e-6) ly.add("Chạm trần linh khí &ex" + T.so(nd));
+        ly.add("Nồng độ linh khí: " + tenNongDo(nd) + " &7(x" + String.format(Locale.US, "%.2f", nd) + ")");
+        double tg = heSoTieuCanhGioi(n);
+        if (tg < 0.999) ly.add((n.tang % 3 == 0 ? "Bình cảnh" : "Áp lực") + " tầng " + n.tang + " &c-" + T.so((1.0 - tg) * 100.0) + "%");
+        if (baoHoa(n)) ly.add("Đan điền đang bão hòa &c-" + T.so((1 - cf("bao-hoa-he-so")) * 100) + "% &7(Thanh Thần Đan giải được)");
+        s.lyDo = ly;
+    }
+
+    /** Điểm linh khí của một chỗ đứng (chưa kẹp trần). Địa Mạch Trưởng Lão cũng dùng hàm này để dò linh mạch. */
+    double doNongDo(Location l, NguoiChoi n, List<String> ly) {
+        World w = l.getWorld(); double k = 1, b; boolean ngoai = w.getEnvironment() == World.Environment.NORMAL;
+        if (l.getY() >= 160 && (b = cf("dinh-nui")) > 0) { k += b; ly.add("Đỉnh núi mây mù &a+" + pt(b)); }
+        else if (l.getY() >= 120 && (b = cf("nui-cao")) > 0) { k += b; ly.add("Núi cao &a+" + pt(b)); }
+        if (ngoai && w.getHighestBlockYAt(l) <= l.getY() + 0.5 && (b = cf("troi-thoang")) > 0) { k += b; ly.add("Trời thoáng &a+" + pt(b)); }
+        if (ngoai && w.getTime() >= 13000 && w.getTime() < 23000 && (b = cf("ban-dem")) > 0) { k += b; ly.add("Đêm khuya &a+" + pt(b)); }
+        String biome = ((Keyed) l.getBlock().getBiome()).getKey().getKey(); boolean canLava = n != null && n.he.contains(NguHanh.HOA);
+        int cay = 0, nuoc = 0, ngoc = 0, am = 0; boolean lava = false; Block g = l.getBlock();
+        for (int x = -10; x <= 10; x += 2) for (int z = -10; z <= 10; z += 2) {
+            if (!w.isChunkLoaded((g.getX() + x) >> 4, (g.getZ() + z) >> 4)) continue;
+            for (int y = -4; y <= 6; y += 2) {
+                Material m = g.getRelative(x, y, z).getType(); if (m.isAir()) continue;
+                if (m == Material.WATER) nuoc++; else if (m == Material.LAVA) lava = true;
+                else if (Math.abs(x) <= 8 && Math.abs(z) <= 8 && (Tag.LEAVES.isTagged(m) || Tag.LOGS.isTagged(m) || Tag.FLOWERS.isTagged(m))) cay++;
+            }
         }
-        b = Math.min(cf("toi-da-thach-anh-tim"), am * cf("moi-khoi-thach-anh-tim"));
-        if (b > 0) { k += b; ly.add("Tụ linh trận thạch anh tím &a+" + pt(b)); }
-        ConfigurationSection ld = pl.linhDia;
+        for (int x = -4; x <= 4; x++) for (int y = -2; y <= 3; y++) for (int z = -4; z <= 4; z++) switch (g.getRelative(x, y, z).getType()) {
+            case AMETHYST_BLOCK, BUDDING_AMETHYST -> am++;
+            case EMERALD_BLOCK, DIAMOND_BLOCK, LAPIS_BLOCK -> ngoc++;
+            case BEACON -> ngoc += 4;
+            default -> {}
+        }
+        if (cay >= 6 && (b = cf("thuc-vat")) > 0) { k += b; ly.add("Mộc linh khí &a+" + pt(b)); }
+        if (nuoc >= 4 && (b = cf("thuy-linh")) > 0) { k += b; ly.add("Thủy linh khí &a+" + pt(b)); }
+        b = Math.min(cf("ngoc-thach"), ngoc * 0.02); if (b > 0) { k += b; ly.add("Linh mạch ngọc thạch &a+" + pt(b)); }
+        b = Math.min(cf("toi-da-thach-anh-tim"), am * cf("moi-khoi-thach-anh-tim")); if (b > 0) { k += b; ly.add("Tụ linh thạch anh tím &a+" + pt(b)); }
+        if (n != null) for (NguHanh h : n.he) if ((hop(h, biome, w) || h == NguHanh.HOA && canLava && lava) && (b = cf("cong-huong-ngu-hanh")) > 0) { k += b; ly.add("Cộng hưởng hệ " + h.mau + h.ten + " &a+" + pt(b)); break; }
         String tenMax = null; double max = 1;
-        for (String t : ld.getKeys(false)) {
-            ConfigurationSection c = ld.getConfigurationSection(t);
+        for (String t : pl.linhDia.getKeys(false)) {
+            ConfigurationSection c = pl.linhDia.getConfigurationSection(t);
             if (c == null || !w.getName().equals(c.getString("world"))) continue;
             double dx = c.getDouble("x") - l.getX(), dy = c.getDouble("y") - l.getY(), dz = c.getDouble("z") - l.getZ(), r = c.getDouble("ban-kinh");
             if (dx * dx + dy * dy + dz * dz <= r * r && c.getDouble("nhan") > max) { max = c.getDouble("nhan"); tenMax = t; }
         }
         if (tenMax != null) { k *= max; ly.add("Linh địa &d" + tenMax + " &ax" + T.so(max)); }
-        s.nhan = k; s.lyDo = ly;
+        return k;
+    }
+
+    /** /tuluyen hieuung: mỗi người tự tắt hạt thiền trên máy mình. */
+    void doiHieuUng(Player p, NguoiChoi n) {
+        n.hieuUngThien = !n.hieuUngThien; pl.kho.luu(n);
+        T.gui(p, n.hieuUngThien ? "&aĐã bật dải lụa linh khí." : "&eĐã tắt hiệu ứng thiền trên máy của ngươi &7(tốc độ tu luyện không đổi).");
     }
 
     private double cf(String k) { return pl.getConfig().getDouble("tu-luyen." + k); }

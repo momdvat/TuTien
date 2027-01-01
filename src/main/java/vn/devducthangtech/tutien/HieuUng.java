@@ -13,11 +13,15 @@ final class HieuUng {
             "TOTEM_OF_UNDYING", "TOTEM", "HAPPY_VILLAGER", "VILLAGER_HAPPY", "ENCHANT", "ENCHANTMENT_TABLE",
             "LARGE_SMOKE", "SMOKE_LARGE", "SMOKE", "SMOKE_NORMAL", "WITCH", "SPELL_WITCH",
             "SPLASH", "WATER_SPLASH", "DRIPPING_WATER", "DRIP_WATER", "FISHING", "WATER_WAKE");
+    /** Chiều ngược lại: tên cũ -> tên mới, để hạt không biến mất trên 1.20.5+. */
+    private static final java.util.Map<String, String> TEN_MOI = java.util.Map.of(
+            "EXPLOSION_LARGE", "EXPLOSION", "EXPLOSION_HUGE", "EXPLOSION_EMITTER", "SLIME", "ITEM_SLIME",
+            "ENCHANTMENT_TABLE", "ENCHANT", "TOTEM", "TOTEM_OF_UNDYING", "REDSTONE", "DUST");
     private static final java.util.Map<String, java.util.Optional<Particle>> NHO = new java.util.HashMap<>();
 
     private static Particle tim(String n) {
         return NHO.computeIfAbsent(n, k -> {
-            for (String x : new String[]{k, TEN_CU.getOrDefault(k, k)}) {
+            for (String x : new String[]{k, TEN_CU.getOrDefault(k, k), TEN_MOI.getOrDefault(k, k)}) {
                 try { return java.util.Optional.of(Particle.valueOf(x)); } catch (IllegalArgumentException ignored) {}
             }
             return java.util.Optional.empty();
@@ -28,8 +32,30 @@ final class HieuUng {
         if (l == null || l.getWorld() == null) return;
         Particle p = tim(name);
         if (p == null) return;
-        try { l.getWorld().spawnParticle(p, l, count, ox, oy, oz, speed); } catch (Throwable ignored) {}
+        try {
+            Object data = p.getDataType() == Color.class ? Color.WHITE : null; // FLASH từ 1.21.9 bắt buộc kèm màu
+            l.getWorld().spawnParticle(p, l, count, ox, oy, oz, speed, data, count <= 60 && XA.contains(name));
+        } catch (Throwable ignored) {}
     }
+    /** Hạt chỉ gửi cho một nhóm người xem (tôn trọng lựa chọn tắt hiệu ứng của từng người). */
+    static void hatCho(java.util.Collection<Player> xem, Location l, String name, int count, double ox, double oy, double oz, double speed) {
+        Particle p = tim(name); if (p == null) return;
+        try { for (Player v : xem) v.spawnParticle(p, l, count, ox, oy, oz, speed); } catch (Throwable ignored) {}
+    }
+    static void mauCho(java.util.Collection<Player> xem, Location l, int rgb, float co) {
+        try { Particle.DustOptions o = new Particle.DustOptions(Color.fromRGB(rgb), co); for (Player v : xem) v.spawnParticle(Particle.REDSTONE, l, 1, 0, 0, 0, 0, o); } catch (Throwable ignored) {}
+    }
+    /** Gửi thẳng cho một nhóm người xem, luôn hiện dù đặt chế độ hạt xa. Dùng cho trường vực siêu rộng. */
+    static void hatNhom(java.util.List<Player> xem, Location l, String name, int count, double ox, double oy, double oz, double speed) {
+        Particle p = tim(name); if (p == null || xem.isEmpty()) return;
+        try { l.getWorld().spawnParticle(p, xem, null, l.getX(), l.getY(), l.getZ(), count, ox, oy, oz, speed, p.getDataType() == Color.class ? Color.WHITE : null, true); } catch (Throwable ignored) {}
+    }
+    static void mauNhom(java.util.List<Player> xem, Location l, int rgb, float co, int count, double ox, double oy, double oz) {
+        if (xem.isEmpty()) return;
+        try { l.getWorld().spawnParticle(Particle.REDSTONE, xem, null, l.getX(), l.getY(), l.getZ(), count, ox, oy, oz, 0, new Particle.DustOptions(Color.fromRGB(rgb), co), true); } catch (Throwable ignored) {}
+    }
+    /** Các hạt của cảnh lớn cần nhìn thấy quá 32 khối. */
+    private static final java.util.Set<String> XA = java.util.Set.of("FLASH", "EXPLOSION_HUGE", "EXPLOSION_LARGE", "EXPLOSION_EMITTER", "SOUL", "TOTEM_OF_UNDYING", "SWEEP_ATTACK");
 
     static void vongXoan(Location tam, String particleName, double r, int diem, double cao) {
         if (tam == null || tam.getWorld() == null) return;
@@ -262,6 +288,65 @@ final class HieuUng {
     /** Góc quay theo thời gian thực, đủ một vòng sau chuKyMs. */
     private static double gocQuay(long chuKyMs) {
         return 2 * Math.PI * (System.currentTimeMillis() % chuKyMs) / chuKyMs;
+    }
+
+    /** Vẽ vòng tròn ngang tại tâm với bán kính r (dùng cho trận pháp / sóng xung kích). */
+    static void vongTron(Location tam, String particleName, double r, int diem) {
+        if (tam == null || tam.getWorld() == null) return;
+        Particle p = tim(particleName);
+        if (p == null) return;
+        for (int i = 0; i < diem; i++) {
+            double ang = (2 * Math.PI * i) / diem;
+            Location pt = tam.clone().add(Math.cos(ang) * r, 0, Math.sin(ang) * r);
+            try { tam.getWorld().spawnParticle(p, pt, 1, 0, 0, 0, 0); } catch (Throwable ignored) {}
+        }
+    }
+
+    /** Vẽ trụ quang thẳng đứng tại tâm (cao h, bán kính r). */
+    static void truQuang(Location tam, String particleName, double r, double cao, int buoc) {
+        if (tam == null || tam.getWorld() == null) return;
+        for (int i = 0; i <= buoc; i++) {
+            double y = (cao * i) / Math.max(1, buoc);
+            vongTron(tam.clone().add(0, y, 0), particleName, r, 10);
+        }
+    }
+
+    /** Hạt màu DustOptions an toàn cho mọi phiên bản Paper 1.20 - 1.21.11. */
+    static void hatMau(Location l, int r, int g, int b, float co, int count, double ox, double oy, double oz) {
+        if (l == null || l.getWorld() == null) return;
+        try {
+            Particle.DustOptions opt = new Particle.DustOptions(Color.fromRGB(r, g, b), co);
+            l.getWorld().spawnParticle(Particle.REDSTONE, l, count, ox, oy, oz, 0, opt, true); // true: thấy được từ xa, không chỉ 32 khối
+        } catch (Throwable ignored) {}
+    }
+
+    /** Vẽ vòng trận Ngũ Hành 5 màu (Kim vàng, Mộc xanh lá, Thủy lam, Hỏa đỏ, Thổ nâu vàng). */
+    static void tranNguHanh(Location tam, double r, double gocOffset) {
+        if (tam == null || tam.getWorld() == null) return;
+        int[][] mau = {{255, 220, 90}, {70, 210, 90}, {60, 170, 255}, {255, 80, 40}, {195, 145, 70}};
+        for (int i = 0; i < 5; i++) {
+            double a1 = gocOffset + i * (2 * Math.PI / 5);
+            double a2 = gocOffset + ((i + 2) % 5) * (2 * Math.PI / 5);
+            Location p1 = tam.clone().add(Math.cos(a1) * r, 0.25, Math.sin(a1) * r);
+            Location p2 = tam.clone().add(Math.cos(a2) * r, 0.25, Math.sin(a2) * r);
+            hatMau(p1, mau[i][0], mau[i][1], mau[i][2], 1.8f, 3, 0.1, 0.1, 0.1);
+            for (int j = 0; j <= 8; j++) {
+                double t = j / 8.0;
+                Location pt = p1.clone().add((p2.getX() - p1.getX()) * t, 0, (p2.getZ() - p1.getZ()) * t);
+                hatMau(pt, mau[i][0], mau[i][1], mau[i][2], 1.2f, 1, 0, 0, 0);
+            }
+        }
+    }
+
+    /** Chữ thập Canh Kim xoay ngang trên mục tiêu. */
+    static void chuThapKim(Location tam, double dai) {
+        if (tam == null || tam.getWorld() == null) return;
+        for (double d = -dai; d <= dai; d += 0.35) {
+            hatMau(tam.clone().add(d, 0, 0), 255, 230, 100, 1.5f, 1, 0.02, 0.02, 0.02);
+            hatMau(tam.clone().add(0, d * 0.7, 0), 255, 245, 180, 1.5f, 1, 0.02, 0.02, 0.02);
+            hatMau(tam.clone().add(0, 0, d), 255, 215, 70, 1.5f, 1, 0.02, 0.02, 0.02);
+        }
+        hat(tam, "ELECTRIC_SPARK", 18, 0.6, 0.6, 0.6, 0.12);
     }
 
     private static void amThanh(Location l, String ten, float to, float cao) {

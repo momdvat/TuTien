@@ -139,3 +139,70 @@ so-che:
     ten: "&6&lTinh Luyện Nội Đan Viên Mãn"
     dau-vao: {NOI_DAN_HAU_KY: 3, TINH_COT: 3, LINH_THACH_HA: 10}
     dau-ra: {NOI_DAN_VIEN_MAN: 1}
+
+# ================= PHÁP KHÍ THEO CÔNG PHÁP (v1.24.0) =================
+# Bản ghi tra cứu; số liệu chạy thật nằm trong PhapKhi.java. Phải học công pháp mới thấy và rèn được.
+phap-khi-cong-phap:
+  KIEM:
+    - {ten: "Thanh Vân Mộc Kiếm", canh-gioi: LUYEN_KHI, nguyen-lieu: {THANH_VAN_THIET: 3, MOC_LINH: 4}}
+    - {ten: "Kiếm Cốt Phi Kiếm", canh-gioi: LUYEN_KHI, nguyen-lieu: {KIEM_COT: 5, THANH_VAN_THIET: 3}}
+    - {ten: "Thanh Liên Kiếm Hạp", canh-gioi: TRUC_CO, nguyen-lieu: {KIEM_Y_TOAI_PHIEN: 4, KIEM_COT: 6, HUYEN_TINH_THACH: 2}}
+    - {ten: "Tứ Tượng Kiếm Phách", canh-gioi: TRUC_CO, nguyen-lieu: {KIEM_Y_TOAI_PHIEN: 6, THANH_VAN_THIET: 5, YEU_DAN_NHI_GIAI: 1}}
+  THE:
+    - {ten: "Man Hoang Thiết Quyền", canh-gioi: LUYEN_KHI, nguyen-lieu: {MAN_HOANG_BI: 4, CUONG_COT: 3}}
+    - {ten: "Huyền Thạch Hộ Uyển", canh-gioi: LUYEN_KHI, nguyen-lieu: {CUONG_COT: 5, HUYEN_THIET: 4}}
+    - {ten: "Long Tượng Trấn Ngục Chùy", canh-gioi: TRUC_CO, nguyen-lieu: {HUYET_KHI_TINH_PHACH: 4, CUONG_COT: 8, HUYEN_TINH_THACH: 2}}
+    - {ten: "Bất Diệt Đồng Chung", canh-gioi: TRUC_CO, nguyen-lieu: {MAN_HOANG_BI: 6, HUYET_KHI_TINH_PHACH: 3, LINH_BI_NHI_GIAI: 2}}
+  DAO:
+    - {ten: "Thanh Mộc Phất Trần", canh-gioi: LUYEN_KHI, nguyen-lieu: {THANH_TAM_THAO_PHACH: 3, MOC_LINH: 3}}
+    - {ten: "Thái Thanh La Bàn", canh-gioi: LUYEN_KHI, nguyen-lieu: {DAO_VAN_NGOC: 3, PHU_VAN_LINH_THACH: 3}}
+    - {ten: "Lưỡng Nghi Bát Quái Bàn", canh-gioi: TRUC_CO, nguyen-lieu: {DAO_VAN_NGOC: 6, PHU_VAN_LINH_THACH: 5, HUYEN_TINH_THACH: 2}}
+    - {ten: "Thái Cực Âm Dương Kính", canh-gioi: TRUC_CO, nguyen-lieu: {DAO_VAN_NGOC: 5, THANH_TAM_THAO_PHACH: 5, HAN_NGOC_TINH: 2}}
+  PHAT:
+    - {ten: "Bồ Đề Niệm Châu", canh-gioi: LUYEN_KHI, nguyen-lieu: {BO_DE_TU: 4, MOC_LINH: 2}}
+    - {ten: "Hàng Ma Kim Cang Chử", canh-gioi: LUYEN_KHI, nguyen-lieu: {KIM_QUANG_TRO: 5, BO_DE_TU: 2}}
+    - {ten: "Xá Lợi Phật Đăng", canh-gioi: TRUC_CO, nguyen-lieu: {XA_LOI_TOAI_PHIEN: 3, KIM_QUANG_TRO: 5, BO_DE_TU: 4}}
+    - {ten: "Đại Nhật Kim Chung", canh-gioi: TRUC_CO, nguyen-lieu: {XA_LOI_TOAI_PHIEN: 4, KIM_QUANG_TRO: 8, HUYEN_TINH_THACH: 2}}
+  LOI:
+    - {ten: "Dẫn Lôi Châm", canh-gioi: LUYEN_KHI, nguyen-lieu: {LOI_VAN_DONG: 4, LOI_TINH: 1}}
+    - {ten: "Tử Điện Phù Ấn", canh-gioi: LUYEN_KHI, nguyen-lieu: {LOI_TINH: 4, LOI_VAN_DONG: 3}}
+    - {ten: "Lôi Văn Thiên Cổ", canh-gioi: TRUC_CO, nguyen-lieu: {LOI_KIEP_HOI: 3, LOI_VAN_DONG: 8, LINH_BI_NHI_GIAI: 2}}
+    - {ten: "Cửu Thiên Lôi Lệnh", canh-gioi: TRUC_CO, nguyen-lieu: {LOI_KIEP_HOI: 5, LOI_TINH: 6, YEU_DAN_NHI_GIAI: 1}}
+  LIEN:
+    - {ten: "Thanh Liên Phiến", canh-gioi: LUYEN_KHI, nguyen-lieu: {THANH_TAM_THAO_PHACH: 3, LINH_THAO: 8}}
+    - {ten: "Cửu Kiếp Liên Đăng", canh-gioi: TRUC_CO, nguyen-lieu: {THANH_TAM_THAO_PHACH: 6, HAN_NGOC_TINH: 3, THIEN_LINH_QUA: 1}}
+  PHUONG:
+    - {ten: "Phượng Vũ Tiễn", canh-gioi: LUYEN_KHI, nguyen-lieu: {KIM_QUANG_TRO: 3, HUYET_KHI_TINH_PHACH: 2}}
+    - {ten: "Niết Bàn Hỏa Linh", canh-gioi: TRUC_CO, nguyen-lieu: {KIM_QUANG_TRO: 6, HUYET_KHI_TINH_PHACH: 4, YEU_DAN_NHI_GIAI: 2}}
+  TINH:
+    - {ten: "Tinh Quang La Bàn", canh-gioi: LUYEN_KHI, nguyen-lieu: {PHU_VAN_LINH_THACH: 4, HUYEN_NGOC: 2}}
+    - {ten: "Chu Thiên Tinh Bàn", canh-gioi: TRUC_CO, nguyen-lieu: {PHU_VAN_LINH_THACH: 6, HUYEN_TINH_THACH: 3, HAN_NGOC_TINH: 2}}
+  TAOHOA:
+    - {ten: "Tạo Hóa Tiểu Lô", canh-gioi: LUYEN_KHI, nguyen-lieu: {THANH_TAM_THAO_PHACH: 2, HUYEN_THIET: 5}}
+    - {ten: "Âm Dương Tạo Hóa Đỉnh", canh-gioi: TRUC_CO, nguyen-lieu: {HUYEN_TINH_THACH: 4, YEU_DAN_NHI_GIAI: 2, THANH_TAM_THAO_PHACH: 4}}
+  LUANHOI:
+    - {ten: "Luân Hồi Ngọc Giản", canh-gioi: LUYEN_KHI, nguyen-lieu: {DAO_VAN_NGOC: 2, PHU_VAN_LINH_THACH: 3}}
+    - {ten: "Lục Đạo Luân Bàn", canh-gioi: TRUC_CO, nguyen-lieu: {DAO_VAN_NGOC: 5, XA_LOI_TOAI_PHIEN: 2, HUYEN_TINH_THACH: 3}}
+  MA:
+    - {ten: "Huyết Bì Phiên", canh-gioi: LUYEN_KHI, nguyen-lieu: {DA_MAT_MA_TU: 3, MA_KHI_KET_TINH: 2}}
+    - {ten: "Phệ Hồn Trảo", canh-gioi: LUYEN_KHI, nguyen-lieu: {MA_COT: 4, U_HON_TINH: 2}}
+    - {ten: "Thiên Ma Cốt Phiến", canh-gioi: TRUC_CO, nguyen-lieu: {MA_COT: 8, MA_KHI_KET_TINH: 5, YEU_DAN_NHI_GIAI: 1}}
+    - {ten: "Cửu U Hồn Đăng", canh-gioi: TRUC_CO, nguyen-lieu: {U_HON_TINH: 5, MA_KHI_KET_TINH: 6, HUYEN_TINH_THACH: 2}}
+  HUYET:
+    - {ten: "Huyết Sát Đao", canh-gioi: LUYEN_KHI, nguyen-lieu: {HUYET_TINH_THACH: 4, HUYET_MA_NHA: 2}}
+    - {ten: "Ngưng Huyết Hồ Lô", canh-gioi: LUYEN_KHI, nguyen-lieu: {NGUNG_HUYET_DAN_PHACH: 3, HUYET_TINH_THACH: 3}}
+    - {ten: "Huyết Liên Bảo Tháp", canh-gioi: TRUC_CO, nguyen-lieu: {NGUNG_HUYET_DAN_PHACH: 5, HUYET_MA_NHA: 5, HUYEN_TINH_THACH: 2}}
+    - {ten: "Vạn Huyết Ma Phiên", canh-gioi: TRUC_CO, nguyen-lieu: {HUYET_TINH_THACH: 8, NGUNG_HUYET_DAN_PHACH: 4, LINH_BI_NHI_GIAI: 3}}
+  HON:
+    - {ten: "Chiêu Hồn Linh", canh-gioi: LUYEN_KHI, nguyen-lieu: {OAN_HON_TOAI_PHIEN: 4, TINH_THIET: 3}}
+    - {ten: "Bạch Cốt Kiếm", canh-gioi: LUYEN_KHI, nguyen-lieu: {OAN_HON_TOAI_PHIEN: 3, QUY_HOA_HACH: 2, COT_CUNG: 6}}
+    - {ten: "Bách Quỷ Dạ Hành Phiên", canh-gioi: TRUC_CO, nguyen-lieu: {BACH_COT_TINH: 4, OAN_HON_TOAI_PHIEN: 8, QUY_HOA_HACH: 4}}
+    - {ten: "U Minh Tỏa Liên", canh-gioi: TRUC_CO, nguyen-lieu: {BACH_COT_TINH: 3, QUY_HOA_HACH: 5, HUYEN_TINH_THACH: 2}}
+  CUUDAO:
+    - {ten: "Đoạn Thủy Đoản Đao", canh-gioi: LUYEN_KHI, nguyen-lieu: {U_ANH_THIET: 3, TINH_THIET: 4}}
+    - {ten: "U Ảnh Trọng Đao", canh-gioi: LUYEN_KHI, nguyen-lieu: {U_ANH_THIET: 6, HUYEN_THIET: 4}}
+    - {ten: "Cửu U Trảm Hồn Đao", canh-gioi: TRUC_CO, nguyen-lieu: {U_ANH_THIET: 10, YEU_DAN_NHI_GIAI: 2, HUYEN_TINH_THACH: 3}}
+  TRUNG:
+    - {ten: "Dưỡng Trùng Hồ Lô", canh-gioi: LUYEN_KHI, nguyen-lieu: {TRUNG_XAC_VANG: 5, MOC_LINH: 2}}
+    - {ten: "Kim Trùng Châm", canh-gioi: LUYEN_KHI, nguyen-lieu: {TU_KIM_DOC_TUYEN: 3, TRUNG_XAC_VANG: 3}}
+    - {ten: "Tử Kim Trùng Hạp", canh-gioi: TRUC_CO, nguyen-lieu: {TU_KIM_DOC_TUYEN: 6, TRUNG_XAC_VANG: 8, YEU_DAN_NHI_GIAI: 2}}

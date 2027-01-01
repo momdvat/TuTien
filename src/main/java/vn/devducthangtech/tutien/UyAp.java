@@ -220,7 +220,7 @@ final class UyAp {
                     if (satThuong > 0) {
                         double hpSau = victim.getHealth() - satThuong;
                         if (hpSau <= 0) {
-                            pl.thiTrien.danh(p, victim, maxHp * 10.0);
+                            pl.thiTrien.danh(p, victim, pl.mauThucToiDa(victim) * 1000);
                         } else {
                             victim.setHealth(Math.max(0.0, hpSau));
                             HieuUng.hat(victim.getLocation().add(0, 1.0, 0), "DAMAGE_INDICATOR", 2, 0.2, 0.3, 0.2, 0.02);
@@ -229,7 +229,7 @@ final class UyAp {
                 } else if (pl.thiTrien.trung(p, le)) {
                     le.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 35, Math.min(4, muc), false, false, false));
                     if (muc >= 3) {
-                        double dmg = (muc == 3 ? 2.0 : muc == 4 ? 5.0 : 12.0) * cgPhat + n.tang * 1.5;
+                        double dmg = (muc == 3 ? 1.5 : muc == 4 ? 4.0 : 9.0) * pl.luat.chiSo(n).satThuong();
                         pl.thiTrien.danh(p, le, dmg);
                     }
                 }
